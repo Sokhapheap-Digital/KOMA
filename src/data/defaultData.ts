@@ -18,7 +18,7 @@ export const DEMO_PARENT: ParentProfile = {
 };
 
 export function createInitialChildren(): Child[] {
-  return [];
+  return createDemoChildren();
 }
 
 export function createDemoChildren(): Child[] {

@@ -22,6 +22,7 @@ import { AddGrowthModal } from './components/AddGrowthModal';
 import { ChangePasswordModal } from './components/ChangePasswordModal';
 import { AddVaccineModal } from './components/AddVaccineModal';
 import { LoginView } from './components/LoginView';
+import { QuickActionsModal } from './components/QuickActionsModal';
 
 const LOCAL_STORAGE_CHILDREN_KEY = 'koma_cambodia_children_v2';
 const LOCAL_STORAGE_PARENT_KEY = 'koma_cambodia_parent_v2';
@@ -100,6 +101,7 @@ export default function App() {
   const [isChangePasswordOpen, setIsChangePasswordOpen] = useState(false);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [isHelpModalOpen, setIsHelpModalOpen] = useState(false);
+  const [isQuickActionsOpen, setIsQuickActionsOpen] = useState(false);
 
   // Close drawer and modals on Escape key press
   useEffect(() => {
@@ -191,17 +193,20 @@ export default function App() {
     administeredDate: string,
     hospital: string,
     lotNumber?: string,
-    notes?: string
+    notes?: string,
+    targetChildId?: string,
+    targetVaccineId?: string
   ) => {
     if (!completingVaccine) return;
 
-    const { child, vaccine } = completingVaccine;
+    const childId = targetChildId || completingVaccine.child.id;
+    const vaccineId = targetVaccineId || completingVaccine.vaccine?.id;
 
     setChildrenList((prevList) => {
       return prevList.map((c) => {
-        if (c.id !== child.id) return c;
-        const updatedVaccines = c.vaccines.map((v) => {
-          if (v.id !== vaccine.id) return v;
+        if (c.id !== childId) return c;
+        const updatedVaccines = (c.vaccines || []).map((v) => {
+          if (v.id !== vaccineId) return v;
           return {
             ...v,
             isCompleted: true,
@@ -236,11 +241,12 @@ export default function App() {
   };
 
   // Add growth record
-  const handleSaveGrowthRecord = (rec: GrowthRecord) => {
-    if (!growthRecordingChild) return;
+  const handleSaveGrowthRecord = (rec: GrowthRecord, targetChildId?: string) => {
+    const childId = targetChildId || growthRecordingChild?.id;
+    if (!childId) return;
     setChildrenList((prev) =>
       prev.map((c) => {
-        if (c.id !== growthRecordingChild.id) return c;
+        if (c.id !== childId) return c;
         return {
           ...c,
           growthRecords: [...c.growthRecords, rec],
@@ -302,13 +308,17 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen bg-stone-100 flex justify-center selection:bg-emerald-100">
-      {/* Mobile Phone Container (max-w-md matching mobile phone requirement) */}
-      <div className="w-full max-w-md bg-stone-100 min-h-screen flex flex-col shadow-2xl relative border-x border-stone-200">
+    <div className="min-h-screen bg-[#FAF7EE] flex justify-center selection:bg-[#FABE2C]/30">
+      {/* Responsive Container: adapts from mobile phone to tablet and desktop */}
+      <div className="w-full max-w-md sm:max-w-lg md:max-w-xl bg-[#FAF7EE] min-h-screen flex flex-col shadow-2xl relative border-x-2 border-black/10">
         {/* Top Header */}
         <Header
           language={language}
           onLanguageChange={handleLanguageChange}
+          parent={parent}
+          activeChild={activeChild}
+          activeTab={activeTab}
+          onAddNewChild={() => setIsAddChildOpen(true)}
           titleBadge={activeTab === 'kid' && activeChild ? activeChild.name : undefined}
           onOpenMenu={() => setIsDrawerOpen(true)}
         />
@@ -371,6 +381,7 @@ export default function App() {
           onTabChange={(tab) => setActiveTab(tab)}
           language={language}
           dueNotificationCount={due1WeekCount}
+          onOpenQuickActions={() => setIsQuickActionsOpen(true)}
         />
 
         {/* White-themed Navigation Drawer with setting items unfolded */}
@@ -411,6 +422,7 @@ export default function App() {
           <CompletionConfirmModal
             child={completingVaccine.child}
             vaccine={completingVaccine.vaccine}
+            allChildren={childrenList}
             language={language}
             onConfirm={handleSaveCompletedVaccine}
             onClose={() => setCompletingVaccine(null)}
@@ -462,6 +474,7 @@ export default function App() {
         {growthRecordingChild && (
           <AddGrowthModal
             child={growthRecordingChild}
+            allChildren={childrenList}
             language={language}
             onSave={handleSaveGrowthRecord}
             onClose={() => setGrowthRecordingChild(null)}
@@ -487,6 +500,35 @@ export default function App() {
             language={language}
             onSave={handleSaveNewVaccine}
             onClose={() => setAddingVaccineChild(null)}
+          />
+        )}
+
+        {/* 10. Quick Actions Modal matching Image 4 */}
+        {activeChild && (
+          <QuickActionsModal
+            isOpen={isQuickActionsOpen}
+            onClose={() => setIsQuickActionsOpen(false)}
+            activeChild={activeChild}
+            language={language}
+            onRecordVaccine={() => {
+              const targetChild = activeChild || childrenList[0];
+              if (!targetChild) return;
+              const pendingVac =
+                targetChild.vaccines?.find((v) => !v.isCompleted) ||
+                targetChild.vaccines?.[0];
+              setCompletingVaccine({
+                child: targetChild,
+                vaccine: pendingVac,
+              });
+            }}
+            onRecordGrowth={() => {
+              const targetChild = activeChild || childrenList[0];
+              if (targetChild) setGrowthRecordingChild(targetChild);
+            }}
+            onOpenBooklet={() => {
+              const targetChild = activeChild || childrenList[0];
+              if (targetChild) setPhysicalBookletChild(targetChild);
+            }}
           />
         )}
       </div>

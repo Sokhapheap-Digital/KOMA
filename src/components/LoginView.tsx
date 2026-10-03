@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { Language } from '../types';
 import { Shield, Mail, Lock, ArrowRight, UserPlus, ChevronDown, Check } from 'lucide-react';
 import { CambodiaFlag, EnglishFlag } from './FlagIcons';
+import { KidMascot } from './KidMascot';
 
 interface LoginViewProps {
   language: Language;
@@ -59,16 +60,12 @@ export const LoginView: React.FC<LoginViewProps> = ({
   };
 
   return (
-    <div className="min-h-screen bg-stone-100 flex justify-center items-center p-4 selection:bg-emerald-100">
-      <div className="w-full max-w-md bg-white rounded-3xl shadow-xl border border-stone-200 p-6 sm:p-8 flex flex-col justify-between relative overflow-hidden">
-        {/* Background decorative elements */}
-        <div className="absolute top-0 right-0 w-40 h-40 bg-emerald-50 rounded-full blur-3xl -z-10 pointer-events-none"></div>
-        <div className="absolute bottom-0 left-0 w-40 h-40 bg-blue-50 rounded-full blur-3xl -z-10 pointer-events-none"></div>
-
+    <div className="min-h-screen bg-[#FAF7EE] flex justify-center items-center p-4 selection:bg-[#FABE2C]/30">
+      <div className="w-full max-w-md bg-white rounded-3xl border-2 border-black p-6 sm:p-7 shadow-lg flex flex-col justify-between relative overflow-hidden">
         {/* Top Header & Language Toggle */}
-        <div className="flex justify-between items-center mb-6">
-          <div className="flex items-center gap-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200">
-            <Shield className="w-3.5 h-3.5" />
+        <div className="flex justify-between items-center mb-4">
+          <div className="flex items-center gap-1.5 text-xs font-black text-[#1E7B53] bg-[#E8F8F0] px-3 py-1 rounded-full border border-[#36B37E]">
+            <Shield className="w-3.5 h-3.5 stroke-[2.5]" />
             <span>{isKh ? 'សុវត្ថិភាពទិន្នន័យ' : 'Secure & Private'}</span>
           </div>
 
@@ -77,24 +74,24 @@ export const LoginView: React.FC<LoginViewProps> = ({
               id="login-lang-dropdown"
               type="button"
               onClick={() => setIsLangOpen(!isLangOpen)}
-              className="flex items-center gap-1.5 p-1.5 pr-2 bg-stone-50 hover:bg-stone-100 border border-stone-200 rounded-xl shadow-2xs transition-all active:scale-95 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              className="flex items-center gap-1.5 px-2.5 py-1 bg-[#FAF7EE] hover:bg-stone-100 border-2 border-black rounded-full shadow-xs active:translate-y-0.5 transition-all"
               aria-label="Select Language"
               aria-expanded={isLangOpen}
             >
               {isKh ? (
-                <CambodiaFlag className="w-6 h-4 rounded-xs shadow-2xs" />
+                <CambodiaFlag className="w-5 h-3.5 rounded-xs" />
               ) : (
-                <EnglishFlag className="w-6 h-4 rounded-xs shadow-2xs" />
+                <EnglishFlag className="w-5 h-3.5 rounded-xs" />
               )}
               <ChevronDown
-                className={`w-3.5 h-3.5 text-stone-500 transition-transform duration-200 ${
-                  isLangOpen ? 'rotate-180 text-stone-800' : ''
+                className={`w-3 h-3 text-black stroke-[2.5] transition-transform duration-200 ${
+                  isLangOpen ? 'rotate-180' : ''
                 }`}
               />
             </button>
 
             {isLangOpen && (
-              <div className="absolute right-0 top-full mt-2 w-40 bg-white rounded-2xl shadow-xl border border-stone-200 py-1.5 z-50 animate-in fade-in zoom-in-95 duration-150">
+              <div className="absolute right-0 top-full mt-2 w-36 bg-white rounded-2xl shadow-xl border-2 border-black py-1.5 z-50 animate-in fade-in zoom-in-95 duration-150">
                 <button
                   id="login-dropdown-lang-kh"
                   type="button"
@@ -102,19 +99,15 @@ export const LoginView: React.FC<LoginViewProps> = ({
                     onLanguageChange('kh');
                     setIsLangOpen(false);
                   }}
-                  className={`w-full px-3 py-2 flex items-center justify-between text-left transition-colors ${
-                    isKh
-                      ? 'bg-emerald-50/80 text-emerald-900 font-bold'
-                      : 'text-stone-700 hover:bg-stone-50 font-medium'
+                  className={`w-full px-3 py-1.5 flex items-center justify-between text-left text-xs ${
+                    isKh ? 'bg-[#FABE2C]/20 font-black text-black' : 'text-stone-700 font-semibold hover:bg-stone-50'
                   }`}
                 >
-                  <div className="flex items-center gap-2.5">
-                    <CambodiaFlag className="w-6 h-4 rounded-xs shadow-2xs" />
-                    <span className="text-xs">ភាសាខ្មែរ</span>
+                  <div className="flex items-center gap-2">
+                    <CambodiaFlag className="w-5 h-3.5 rounded-xs" />
+                    <span>ភាសាខ្មែរ</span>
                   </div>
-                  {isKh && (
-                    <Check className="w-4 h-4 text-emerald-600 stroke-[2.5]" />
-                  )}
+                  {isKh && <Check className="w-3.5 h-3.5 text-black stroke-[3]" />}
                 </button>
 
                 <button
@@ -124,43 +117,37 @@ export const LoginView: React.FC<LoginViewProps> = ({
                     onLanguageChange('en');
                     setIsLangOpen(false);
                   }}
-                  className={`w-full px-3 py-2 flex items-center justify-between text-left transition-colors ${
-                    !isKh
-                      ? 'bg-emerald-50/80 text-emerald-900 font-bold'
-                      : 'text-stone-700 hover:bg-stone-50 font-medium'
+                  className={`w-full px-3 py-1.5 flex items-center justify-between text-left text-xs ${
+                    !isKh ? 'bg-[#FABE2C]/20 font-black text-black' : 'text-stone-700 font-semibold hover:bg-stone-50'
                   }`}
                 >
-                  <div className="flex items-center gap-2.5">
-                    <EnglishFlag className="w-6 h-4 rounded-xs shadow-2xs" />
-                    <span className="text-xs">English</span>
+                  <div className="flex items-center gap-2">
+                    <EnglishFlag className="w-5 h-3.5 rounded-xs" />
+                    <span>English</span>
                   </div>
-                  {!isKh && (
-                    <Check className="w-4 h-4 text-emerald-600 stroke-[2.5]" />
-                  )}
+                  {!isKh && <Check className="w-3.5 h-3.5 text-black stroke-[3]" />}
                 </button>
               </div>
             )}
           </div>
         </div>
 
-        {/* Brand Title Section with Logo */}
-        <div className="text-center mb-6 flex flex-col items-center">
-          <img
-            src="/logo.png"
-            alt="KOMA Logo"
-            className="w-20 h-20 object-contain mb-2 drop-shadow-xs select-none shrink-0"
-          />
-          <div className="flex items-center justify-center mb-2">
+        {/* Mascot & Brand Title */}
+        <div className="text-center mb-5 flex flex-col items-center">
+          <div className="w-24 h-28 flex items-center justify-center mb-1">
+            <KidMascot variant="boy" className="w-24 h-28" />
+          </div>
+          <div className="flex items-center justify-center mb-1">
             <img
               src="/koma-text.svg"
               alt="KOMA"
-              className="h-9 w-auto object-contain select-none"
+              className="h-8 w-auto object-contain select-none"
             />
           </div>
-          <p className="text-xs font-semibold text-emerald-600 mt-1 uppercase tracking-wider">
+          <p className="text-[11px] font-black text-[#1E7B53] uppercase tracking-wider">
             {isKh ? 'កម្មវិធីតាមដានសុខភាពនិងការចាក់វ៉ាក់សាំងកុមារ' : 'Child Health & Vaccine Tracker'}
           </p>
-          <p className="text-xs text-stone-500 mt-2 max-w-xs mx-auto leading-relaxed">
+          <p className="text-xs text-stone-500 font-bold mt-1 max-w-xs mx-auto leading-relaxed">
             {isCreatingAccount
               ? (isKh ? 'បង្កើតគណនីថ្មី និងកំណត់ពាក្យសម្ងាត់សម្រាប់កម្មវិធី' : 'Create account and set your app password')
               : (isKh ? 'ចូលគណនីរបស់អ្នកដោយប្រើប្រាស់អ៊ីមែល Gmail' : 'Log in securely with your Gmail')}
@@ -168,10 +155,10 @@ export const LoginView: React.FC<LoginViewProps> = ({
         </div>
 
         {/* Auth Form */}
-        <form onSubmit={handleAuth} className="space-y-4">
+        <form onSubmit={handleAuth} className="space-y-3.5">
           <div>
-            <label className="block text-xs font-semibold text-stone-700 mb-1.5 flex items-center gap-1.5">
-              <Mail className="w-3.5 h-3.5 text-stone-500" />
+            <label className="block text-xs font-black text-black mb-1 flex items-center gap-1.5">
+              <Mail className="w-3.5 h-3.5 text-stone-700 stroke-[2.5]" />
               {isKh ? 'អ៊ីមែល Gmail' : 'Gmail Address'}
             </label>
             <input
@@ -183,15 +170,15 @@ export const LoginView: React.FC<LoginViewProps> = ({
                 setError(false);
               }}
               placeholder="e.g. parent@gmail.com"
-              className="w-full px-4 py-3 bg-stone-50 border border-stone-200 rounded-xl text-stone-900 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition-all text-sm font-medium"
+              className="w-full px-4 py-2.5 bg-[#FAF7EE] border-2 border-black rounded-2xl text-black placeholder:text-stone-400 font-bold focus:outline-none focus:bg-white transition-all text-xs"
             />
           </div>
 
           {isCreatingAccount && (
             <div>
-              <label className="block text-xs font-semibold text-stone-700 mb-1.5 flex items-center gap-1.5">
-                <Lock className="w-3.5 h-3.5 text-stone-500" />
-                {isKh ? 'កំណត់ពាក្យសម្ងាត់សម្រាប់កម្មវិធី (App Password)' : 'Set App Password'}
+              <label className="block text-xs font-black text-black mb-1 flex items-center gap-1.5">
+                <Lock className="w-3.5 h-3.5 text-stone-700 stroke-[2.5]" />
+                {isKh ? 'កំណត់ពាក្យសម្ងាត់សម្រាប់កម្មវិធី' : 'Set App Password'}
               </label>
               <input
                 type="password"
@@ -202,40 +189,37 @@ export const LoginView: React.FC<LoginViewProps> = ({
                   setError(false);
                 }}
                 placeholder="••••••••"
-                className="w-full px-4 py-3 bg-stone-50 border border-stone-200 rounded-xl text-stone-900 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition-all text-sm font-medium"
+                className="w-full px-4 py-2.5 bg-[#FAF7EE] border-2 border-black rounded-2xl text-black placeholder:text-stone-400 font-bold focus:outline-none focus:bg-white transition-all text-xs"
               />
-              <p className="text-[11px] text-stone-400 mt-1">
-                {isKh ? 'ពាក្យសម្ងាត់នេះតម្រូវឱ្យបង្កើតតែម្តងគត់ពេលបង្កើតគណនី។' : 'Password is only required when creating an account.'}
-              </p>
             </div>
           )}
 
           {error && (
-            <p className="text-xs text-rose-600 font-medium text-center bg-rose-50 p-2.5 rounded-xl border border-rose-200">
+            <p className="text-xs font-bold text-[#EE6748] text-center bg-[#FDF0ED] p-2.5 rounded-xl border border-[#EE6748]">
               {errorMsg}
             </p>
           )}
 
           <button
             type="submit"
-            className="w-full py-3.5 px-4 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-semibold rounded-xl shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 group text-sm mt-2"
+            className="w-full py-3 px-4 bg-[#FABE2C] hover:bg-[#F5B51B] text-black font-black rounded-2xl border-2 border-black shadow-xs active:translate-y-0.5 transition-all flex items-center justify-center gap-2 text-xs mt-1"
           >
             <span>{isCreatingAccount ? (isKh ? 'បង្កើតគណនី' : 'Create Account') : (isKh ? 'ចូលគណនី' : 'Log In')}</span>
-            <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+            <ArrowRight className="w-4 h-4 stroke-[3]" />
           </button>
         </form>
 
         {/* Toggle between Login and Create Account */}
-        <div className="mt-5 text-center space-y-2.5">
+        <div className="mt-4 text-center space-y-2">
           <button
             type="button"
             onClick={() => {
               setIsCreatingAccount(!isCreatingAccount);
               setError(false);
             }}
-            className="text-xs font-bold text-emerald-700 hover:text-emerald-800 transition-colors inline-flex items-center gap-1.5"
+            className="text-xs font-black text-black hover:underline transition-colors inline-flex items-center gap-1"
           >
-            <UserPlus className="w-3.5 h-3.5" />
+            <UserPlus className="w-3.5 h-3.5 stroke-[2.5]" />
             <span>
               {isCreatingAccount
                 ? (isKh ? 'មានគណនីរួចហើយ? ចូលគណនី' : 'Already have an account? Log In')
@@ -243,21 +227,19 @@ export const LoginView: React.FC<LoginViewProps> = ({
             </span>
           </button>
 
-          {/* Demo Account Button */}
           <div>
             <button
               type="button"
               onClick={onDemoLogin}
-              className="w-full py-2.5 px-4 bg-amber-50 hover:bg-amber-100 text-amber-800 font-semibold rounded-xl border border-amber-200 transition-all flex items-center justify-center gap-2 text-xs shadow-2xs"
+              className="w-full py-2 px-3 bg-[#E8F8F0] hover:bg-[#DDF4E8] text-[#1E7B53] font-black rounded-xl border-2 border-black transition-all flex items-center justify-center gap-2 text-xs shadow-xs active:translate-y-0.5"
             >
-              <Shield className="w-3.5 h-3.5 text-amber-600" />
-              <span>{isKh ? '✨ សាកល្បងមើលគំរូគណនី (Demo Mode)' : '✨ Try Demo Account (Explore Features)'}</span>
+              <span>{isKh ? '✨ សាកល្បងមើលគំរូ (Demo Mode)' : '✨ Try Demo Mode (Explore App)'}</span>
             </button>
           </div>
         </div>
 
-        {/* Footer info */}
-        <div className="mt-6 text-center border-t border-stone-100 pt-4 text-[11px] text-stone-400">
+        {/* Footer */}
+        <div className="mt-4 text-center border-t-2 border-black/10 pt-3 text-[10px] text-stone-400 font-bold">
           <p>{isKh ? 'រក្សាទិន្នន័យដោយសុវត្ថិភាពក្នុងឧបករណ៍របស់អ្នក' : 'Offline-First & Secure Local Data Storage'}</p>
         </div>
       </div>

@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { X, UserPlus, Calendar, Clock, MapPin, Droplets, AlertCircle, Camera } from 'lucide-react';
 import { Child, Language } from '../types';
 import { translations } from '../data/translations';
-import { generateVaccineSchedule, CAMBODIAN_HOSPITALS } from '../data/cambodiaVaccineSchedule';
+import { generateVaccineSchedule } from '../data/cambodiaVaccineSchedule';
 import { compressImage } from '../lib/imageUtils';
 
 interface AddChildModalProps {
@@ -17,6 +17,7 @@ export const AddChildModal: React.FC<AddChildModalProps> = ({
   onClose,
 }) => {
   const t = translations[language];
+  const isKh = language === 'kh';
 
   const [name, setName] = useState('');
   const [gender, setGender] = useState<'male' | 'female'>('male');
@@ -41,18 +42,15 @@ export const AddChildModal: React.FC<AddChildModalProps> = ({
     }
   };
 
-  // Color themes for calendar representation
-  const colorThemes = ['#3b82f6', '#ec4899', '#10b981', '#f59e0b', '#8b5cf6', '#06b6d4'];
-  const [selectedColor, setSelectedColor] = useState(colorThemes[2]);
+  const colorThemes = ['#FABE2C', '#36B37E', '#4AAEE8', '#EE6748', '#8b5cf6', '#06b6d4'];
+  const [selectedColor, setSelectedColor] = useState(colorThemes[0]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim() || !birthDate.trim()) return;
 
-    // Algorithm automatically generates future vaccination reminders based on Cambodia's required child vaccination ages
     const generatedVaccines = generateVaccineSchedule(birthDate);
 
-    // If parent checked that child already received birth vaccines (BCG, HepB birth)
     if (hasReceivedBirthVaccines) {
       generatedVaccines.forEach((v) => {
         if (v.recommendedAgeMonths === 0) {
@@ -91,70 +89,70 @@ export const AddChildModal: React.FC<AddChildModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-900/60 backdrop-blur-xs overflow-y-auto">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs overflow-y-auto">
       <div 
         id="add-child-modal"
-        className="w-full max-w-sm bg-white rounded-3xl p-5 shadow-2xl border border-stone-200 relative my-6 animate-in fade-in zoom-in duration-200"
+        className="w-full max-w-sm bg-white rounded-3xl p-5 shadow-2xl border-2 border-black relative my-6 animate-in fade-in zoom-in-95 duration-150"
       >
-        <div className="flex items-center justify-between pb-3 border-b border-stone-100">
+        <div className="flex items-center justify-between pb-3 border-b-2 border-black/10">
           <div className="flex items-center gap-2.5">
-            <div className="p-2 rounded-xl bg-emerald-100 text-emerald-700">
-              <UserPlus className="w-5 h-5" />
+            <div className="w-10 h-10 rounded-full border-2 border-black bg-[#FABE2C] flex items-center justify-center text-black">
+              <UserPlus className="w-5 h-5 stroke-[2.5]" />
             </div>
             <div>
-              <h3 className="text-base font-bold text-stone-900">
-                {language === 'kh' ? 'ចុះឈ្មោះកូនថ្មី' : 'Register New Child'}
+              <h3 className="text-sm font-black text-black">
+                {isKh ? 'ចុះឈ្មោះកូនថ្មី' : 'Register New Child'}
               </h3>
-              <p className="text-xs text-stone-500">
-                {language === 'kh' ? 'បង្កើតកាលវិភាគចាក់ថ្នាំបង្ការស្វ័យប្រវត្តិ' : 'Auto-generates Cambodia vaccine schedule'}
+              <p className="text-[11px] text-stone-500 font-bold">
+                {isKh ? 'បង្កើតកាលវិភាគចាក់ថ្នាំបង្ការស្វ័យប្រវត្តិ' : 'Auto-generates Cambodia vaccine schedule'}
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-1 rounded-full text-stone-400 hover:text-stone-700 hover:bg-stone-100"
+            className="p-1 rounded-full border border-black bg-[#FAF7EE] text-black hover:bg-stone-100 transition-colors"
           >
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4 stroke-[2.5]" />
           </button>
         </div>
 
         <form onSubmit={handleSubmit} className="mt-4 space-y-3">
-          {/* Child Photo Upload */}
+          {/* Photo */}
           <div>
-            <label className="block text-xs font-semibold text-stone-700 mb-1.5 flex items-center justify-between">
-              <span>{language === 'kh' ? 'រូបថតកូន (Child Photo)' : 'Child Photo'}</span>
-              <label className="cursor-pointer text-[11px] text-emerald-600 font-bold hover:underline flex items-center gap-1 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200">
-                <Camera className="w-3.5 h-3.5" />
-                <span>{language === 'kh' ? 'បង្ហោះរូបភាព' : 'Upload Image'}</span>
+            <label className="block text-xs font-black text-black mb-1 flex items-center justify-between">
+              <span>{isKh ? 'រូបថតកូន' : 'Child Photo'}</span>
+              <label className="cursor-pointer text-[10px] text-black font-black flex items-center gap-1 bg-white px-2 py-0.5 rounded-full border border-black shadow-xs active:translate-y-0.5">
+                <Camera className="w-3 h-3 stroke-[2.5]" />
+                <span>{isKh ? 'បង្ហោះរូប' : 'Upload'}</span>
                 <input type="file" accept="image/*" onChange={handleFileUpload} className="hidden" />
               </label>
             </label>
             <div className="flex items-center gap-3">
-              <div className="w-14 h-14 rounded-full overflow-hidden border-2 border-emerald-500 bg-stone-100 flex items-center justify-center shrink-0 shadow-xs">
+              <div className="w-14 h-14 rounded-full overflow-hidden border-2 border-black bg-[#FAF7EE] flex items-center justify-center shrink-0 shadow-xs">
                 {selectedAvatar ? (
                   <img src={selectedAvatar} alt="Child" referrerPolicy="no-referrer" className="w-full h-full object-cover" />
                 ) : (
                   <Camera className="w-6 h-6 text-stone-400" />
                 )}
               </div>
-              <span className="text-xs text-stone-500">
-                {language === 'kh' ? 'ជ្រើសរើសរូបភាពពីឧបករណ៍របស់អ្នក' : 'Upload a profile picture for your child'}
+              <span className="text-[11px] text-stone-500 font-bold">
+                {isKh ? 'ជ្រើសរើសរូបថតកូនពីឧបករណ៍របស់អ្នក' : 'Upload a cute photo of your child'}
               </span>
             </div>
           </div>
 
           {/* Child Name */}
           <div>
-            <label className="block text-xs font-semibold text-stone-700 mb-1">
-              {language === 'kh' ? 'ឈ្មោះកូន *' : "Child's Name *"}
+            <label className="block text-xs font-black text-black mb-1">
+              {isKh ? 'ឈ្មោះកូន *' : "Child's Name *"}
             </label>
             <input
               type="text"
               required
-              placeholder="e.g. Keang, Dara, Srey Neang"
+              placeholder="e.g. Sophea, Keang, Dara"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="w-full px-3 py-2 text-sm bg-white border border-stone-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 text-stone-900"
+              className="w-full px-3 py-2 text-xs bg-[#FAF7EE] border-2 border-black rounded-2xl focus:outline-none focus:bg-white font-bold text-black"
             />
           </div>
 
@@ -163,81 +161,81 @@ export const AddChildModal: React.FC<AddChildModalProps> = ({
             <button
               type="button"
               onClick={() => setGender('male')}
-              className={`py-2 text-xs font-bold rounded-xl border transition-all ${
+              className={`py-2 text-xs font-black rounded-2xl border-2 border-black transition-all active:translate-y-0.5 shadow-xs ${
                 gender === 'male'
-                  ? 'bg-blue-50 border-blue-500 text-blue-800 ring-1 ring-blue-400'
-                  : 'bg-white border-stone-200 text-stone-600'
+                  ? 'bg-[#4AAEE8] text-white ring-2 ring-black ring-offset-1'
+                  : 'bg-white text-stone-700 hover:bg-stone-50'
               }`}
             >
-              {language === 'kh' ? 'ប្រុស (Boy)' : 'Boy'}
+              {isKh ? 'ប្រុស (Boy)' : 'Boy'}
             </button>
             <button
               type="button"
               onClick={() => setGender('female')}
-              className={`py-2 text-xs font-bold rounded-xl border transition-all ${
+              className={`py-2 text-xs font-black rounded-2xl border-2 border-black transition-all active:translate-y-0.5 shadow-xs ${
                 gender === 'female'
-                  ? 'bg-rose-50 border-rose-500 text-rose-800 ring-1 ring-rose-400'
-                  : 'bg-white border-stone-200 text-stone-600'
+                  ? 'bg-[#EE6748] text-white ring-2 ring-black ring-offset-1'
+                  : 'bg-white text-stone-700 hover:bg-stone-50'
               }`}
             >
-              {language === 'kh' ? 'ស្រី (Girl)' : 'Girl'}
+              {isKh ? 'ស្រី (Girl)' : 'Girl'}
             </button>
           </div>
 
           {/* Birth Date & Time */}
           <div className="grid grid-cols-2 gap-2">
             <div>
-              <label className="block text-xs font-semibold text-stone-700 mb-1 flex items-center gap-1">
-                <Calendar className="w-3 h-3 text-emerald-600" />
-                <span>{language === 'kh' ? 'ថ្ងៃខែឆ្នាំកំណើត' : 'Birth Date'}</span>
+              <label className="block text-xs font-black text-black mb-1 flex items-center gap-1">
+                <Calendar className="w-3.5 h-3.5 text-black stroke-[2.5]" />
+                <span>{isKh ? 'ថ្ងៃខែឆ្នាំកំណើត' : 'Birth Date'}</span>
               </label>
               <input
                 type="date"
                 required
                 value={birthDate}
                 onChange={(e) => setBirthDate(e.target.value)}
-                className="w-full px-2.5 py-1.5 text-xs bg-white border border-stone-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 font-medium text-stone-900"
+                className="w-full px-2.5 py-1.5 text-xs bg-[#FAF7EE] border-2 border-black rounded-2xl focus:outline-none focus:bg-white font-bold text-black"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-stone-700 mb-1 flex items-center gap-1">
-                <Clock className="w-3 h-3 text-emerald-600" />
-                <span>{language === 'kh' ? 'ម៉ោងកើត' : 'Birth Time'}</span>
+              <label className="block text-xs font-black text-black mb-1 flex items-center gap-1">
+                <Clock className="w-3.5 h-3.5 text-black stroke-[2.5]" />
+                <span>{isKh ? 'ម៉ោងកើត' : 'Birth Time'}</span>
               </label>
               <input
                 type="time"
                 value={birthTime}
                 onChange={(e) => setBirthTime(e.target.value)}
-                className="w-full px-2.5 py-1.5 text-xs bg-white border border-stone-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 font-medium text-stone-900"
+                className="w-full px-2.5 py-1.5 text-xs bg-[#FAF7EE] border-2 border-black rounded-2xl focus:outline-none focus:bg-white font-bold text-black"
               />
             </div>
           </div>
 
           {/* Birth Hospital / Location */}
           <div>
-            <label className="block text-xs font-semibold text-stone-700 mb-1 flex items-center gap-1">
-              <MapPin className="w-3 h-3 text-emerald-600" />
-              <span>{t.birthLocation}</span>
+            <label className="block text-xs font-black text-black mb-1 flex items-center gap-1">
+              <MapPin className="w-3.5 h-3.5 text-black stroke-[2.5]" />
+              <span>{t.birthLocation || 'Birth Hospital'}</span>
             </label>
             <input
               type="text"
               value={birthLocation}
               onChange={(e) => setBirthLocation(e.target.value)}
-              className="w-full px-3 py-1.5 text-xs bg-white border border-stone-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 text-stone-900"
+              className="w-full px-3 py-1.5 text-xs bg-[#FAF7EE] border-2 border-black rounded-2xl focus:outline-none focus:bg-white font-bold text-black"
             />
           </div>
 
           {/* Blood Type & Allergy */}
           <div className="grid grid-cols-2 gap-2">
             <div>
-              <label className="block text-xs font-semibold text-stone-700 mb-1 flex items-center gap-1">
-                <Droplets className="w-3 h-3 text-rose-500" />
-                <span>{t.bloodType}</span>
+              <label className="block text-xs font-black text-black mb-1 flex items-center gap-1">
+                <Droplets className="w-3.5 h-3.5 text-black stroke-[2.5]" />
+                <span>{t.bloodType || 'Blood Type'}</span>
               </label>
               <select
                 value={bloodType}
                 onChange={(e) => setBloodType(e.target.value as Child['bloodType'])}
-                className="w-full px-2.5 py-1.5 text-xs bg-white border border-stone-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 text-stone-900"
+                className="w-full px-2.5 py-1.5 text-xs bg-[#FAF7EE] border-2 border-black rounded-2xl focus:outline-none focus:bg-white font-bold text-black"
               >
                 {['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-', 'Unknown'].map((bt) => (
                   <option key={bt} value={bt}>{bt}</option>
@@ -245,41 +243,41 @@ export const AddChildModal: React.FC<AddChildModalProps> = ({
               </select>
             </div>
             <div>
-              <label className="block text-xs font-semibold text-stone-700 mb-1 flex items-center gap-1">
-                <AlertCircle className="w-3 h-3 text-amber-500" />
-                <span>{t.allergy}</span>
+              <label className="block text-xs font-black text-black mb-1 flex items-center gap-1">
+                <AlertCircle className="w-3.5 h-3.5 text-black stroke-[2.5]" />
+                <span>{t.allergy || 'Allergies'}</span>
               </label>
               <input
                 type="text"
                 placeholder="e.g. Eggs, None"
                 value={allergies}
                 onChange={(e) => setAllergies(e.target.value)}
-                className="w-full px-2.5 py-1.5 text-xs bg-white border border-stone-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 text-stone-900"
+                className="w-full px-2.5 py-1.5 text-xs bg-[#FAF7EE] border-2 border-black rounded-2xl focus:outline-none focus:bg-white font-bold text-black"
               />
             </div>
           </div>
 
           {/* Previous Vaccinations checkbox */}
-          <div className="p-2.5 bg-emerald-50/70 border border-emerald-200 rounded-xl flex items-start gap-2">
+          <div className="p-2.5 bg-[#E8F8F0] border-2 border-black rounded-2xl flex items-start gap-2">
             <input
               type="checkbox"
               id="chk-birth-vaccines"
               checked={hasReceivedBirthVaccines}
               onChange={(e) => setHasReceivedBirthVaccines(e.target.checked)}
-              className="mt-0.5 rounded text-emerald-600 focus:ring-emerald-500 w-4 h-4"
+              className="mt-0.5 rounded text-black focus:ring-0 w-4 h-4 border-2 border-black"
             />
-            <label htmlFor="chk-birth-vaccines" className="text-xs text-stone-700 leading-tight">
-              <strong>{language === 'kh' ? 'បានចាក់ថ្នាំបង្ការពេលកើត (BCG & HepB)' : 'Received birth vaccines (BCG & HepB)'}</strong>
-              <span className="block text-[11px] text-stone-500 mt-0.5">
-                {language === 'kh' ? 'សម្គាល់ថាបានចាក់រួចរាល់នៅមន្ទីរពេទ្យពេលសម្រាល' : 'Mark as completed at delivery hospital'}
+            <label htmlFor="chk-birth-vaccines" className="text-xs text-black font-bold leading-tight cursor-pointer">
+              <span>{isKh ? 'បានចាក់ថ្នាំបង្ការពេលកើត (BCG & HepB)' : 'Received birth vaccines (BCG & HepB)'}</span>
+              <span className="block text-[10px] text-stone-500 font-medium mt-0.5">
+                {isKh ? 'សម្គាល់ថាបានចាក់រួចរាល់នៅមន្ទីរពេទ្យពេលសម្រាល' : 'Mark as completed at delivery hospital'}
               </span>
             </label>
           </div>
 
           {/* Theme Color Tag */}
           <div>
-            <label className="block text-[11px] font-semibold text-stone-500 mb-1">
-              {language === 'kh' ? 'ពណ៌សម្គាល់លើប្រតិទិន' : 'Calendar Color Tag'}
+            <label className="block text-[11px] font-black text-black mb-1">
+              {isKh ? 'ពណ៌សម្គាល់លើប្រតិទិន' : 'Calendar Color Tag'}
             </label>
             <div className="flex gap-2">
               {colorThemes.map((c) => (
@@ -287,8 +285,8 @@ export const AddChildModal: React.FC<AddChildModalProps> = ({
                   key={c}
                   type="button"
                   onClick={() => setSelectedColor(c)}
-                  className={`w-6 h-6 rounded-full border-2 transition-all ${
-                    selectedColor === c ? 'border-stone-900 scale-110 shadow-xs' : 'border-transparent'
+                  className={`w-6 h-6 rounded-full border-2 border-black transition-all ${
+                    selectedColor === c ? 'scale-125 ring-2 ring-black ring-offset-1' : 'opacity-80'
                   }`}
                   style={{ backgroundColor: c }}
                 />
@@ -301,16 +299,16 @@ export const AddChildModal: React.FC<AddChildModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 py-2 text-xs font-semibold text-stone-600 bg-stone-100 hover:bg-stone-200 rounded-xl"
+              className="flex-1 py-2.5 text-xs font-black text-black bg-white hover:bg-stone-50 rounded-2xl border-2 border-black active:translate-y-0.5 transition-all"
             >
-              {t.cancel}
+              {t.cancel || 'Cancel'}
             </button>
             <button
               id="btn-save-new-child"
               type="submit"
-              className="flex-1 py-2 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-xs"
+              className="flex-1 py-2.5 text-xs font-black text-black bg-[#FABE2C] hover:bg-[#F5B51B] rounded-2xl border-2 border-black shadow-xs active:translate-y-0.5 transition-all"
             >
-              {language === 'kh' ? 'ចុះឈ្មោះ & បង្កើតកាលវិភាគ' : 'Register & Generate'}
+              {isKh ? 'ចុះឈ្មោះកូន' : 'Register Child'}
             </button>
           </div>
         </form>

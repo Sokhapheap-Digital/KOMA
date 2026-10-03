@@ -3,6 +3,8 @@
 @layer base {
   body {
     font-family: 'Plus Jakarta Sans', 'Kantumruy Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background-color: #FAF7EE;
+    color: #18181B;
   }
 }
 
@@ -15,6 +17,28 @@
   scrollbar-width: none;
 }
 
+/* Neo-brutalist cartoon card & button helpers */
+.cartoon-card {
+  background-color: #FFFFFF;
+  border: 2px solid #18181B;
+  border-radius: 1.5rem;
+}
+
+.cartoon-pill {
+  border: 2px solid #18181B;
+  border-radius: 9999px;
+}
+
+.cartoon-btn {
+  border: 2px solid #18181B;
+  font-weight: 700;
+  transition: transform 0.1s ease, background-color 0.15s ease;
+}
+
+.cartoon-btn:active {
+  transform: translateY(1.5px);
+}
+
 @media print {
   body {
     background-color: white !important;
@@ -23,4 +47,3 @@
     display: none !important;
   }
 }
-

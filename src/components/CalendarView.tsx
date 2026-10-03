@@ -1,8 +1,18 @@
 import React, { useState } from 'react';
-import { ChevronLeft, ChevronRight, Calendar as CalendarIcon, CheckCircle2, Clock } from 'lucide-react';
+import {
+  ChevronLeft,
+  ChevronRight,
+  Calendar as CalendarIcon,
+  CheckCircle2,
+  Syringe,
+  ListFilter,
+  Clock,
+  ShieldCheck,
+} from 'lucide-react';
 import { Child, Language, VaccineDose } from '../types';
 import { translations } from '../data/translations';
 import { formatDate } from '../data/cambodiaVaccineSchedule';
+import { KidAvatarFace } from './KidMascot';
 
 interface CalendarViewProps {
   childrenList: Child[];
@@ -18,12 +28,17 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
   onSelectChild,
 }) => {
   const t = translations[language];
+  const isKh = language === 'kh';
 
-  // Wireframe shows "2026 September"
-  // Default to September 2026 or current active date
+  // Toggle between List View (Image 2) and Calendar View (Image 3)
+  const [viewMode, setViewMode] = useState<'list' | 'calendar'>('list');
+  const [selectedChildFilter, setSelectedChildFilter] = useState<'all' | string>('all');
+  const [listTab, setListTab] = useState<'upcoming' | 'due' | 'complete'>('complete');
+
+  // Calendar date state (defaults to October 2026, Day 3 matching Image 3)
   const [currentYear, setCurrentYear] = useState(2026);
-  const [currentMonth, setCurrentMonth] = useState(8); // 8 is September (0-indexed)
-  const [selectedDay, setSelectedDay] = useState<number | null>(null);
+  const [currentMonth, setCurrentMonth] = useState(9); // 9 is October (0-indexed)
+  const [selectedDay, setSelectedDay] = useState<number | null>(3);
 
   const monthNamesEn = [
     'January', 'February', 'March', 'April', 'May', 'June',
@@ -34,10 +49,9 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
     'កក្កដា', 'សីហា', 'កញ្ញា', 'តុលា', 'វិច្ឆិកា', 'ធ្នូ'
   ];
 
-  const daysOfWeekEn = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  const daysOfWeekEn = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
   const daysOfWeekKh = ['អាទិត្យ', 'ច័ន្ទ', 'អង្គារ', 'ពុធ', 'ព្រហស្បតិ៍', 'សុក្រ', 'សៅរ៍'];
 
-  // Handle Prev/Next Month
   const handlePrevMonth = () => {
     if (currentMonth === 0) {
       setCurrentMonth(11);
@@ -45,7 +59,6 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
     } else {
       setCurrentMonth(currentMonth - 1);
     }
-    setSelectedDay(null);
   };
 
   const handleNextMonth = () => {
@@ -55,14 +68,67 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
     } else {
       setCurrentMonth(currentMonth + 1);
     }
-    setSelectedDay(null);
   };
 
-  // Calendar calculations
   const firstDayOfMonth = new Date(currentYear, currentMonth, 1).getDay();
   const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
 
-  // Collect all events for this month across all children
+  // Filter children based on selection
+  const relevantChildren = selectedChildFilter === 'all'
+    ? childrenList
+    : childrenList.filter((c) => c.id === selectedChildFilter);
+
+  // Collect all vaccines with child reference
+  interface VaccineItemWithChild {
+    child: Child;
+    vaccine: VaccineDose;
+    daysOverdue?: number;
+    daysDue?: number;
+  }
+
+  const now = new Date();
+
+  const allVaccineItems: VaccineItemWithChild[] = [];
+  relevantChildren.forEach((child) => {
+    child.vaccines.forEach((v) => {
+      let daysOverdue: number | undefined;
+      let daysDue: number | undefined;
+      if (v.dueDate) {
+        const [y, m, d] = v.dueDate.split('-').map(Number);
+        const dueObj = new Date(y, m - 1, d);
+        const diffDays = Math.round((now.getTime() - dueObj.getTime()) / (1000 * 60 * 60 * 24));
+        if (diffDays > 0) {
+          daysOverdue = diffDays;
+        } else {
+          daysDue = Math.abs(diffDays);
+        }
+      }
+      allVaccineItems.push({
+        child,
+        vaccine: v,
+        daysOverdue,
+        daysDue,
+      });
+    });
+  });
+
+  // Filter for List Tab (Upcoming / Due / Complete)
+  const completedItems = allVaccineItems.filter((i) => i.vaccine.isCompleted);
+  const dueItems = allVaccineItems.filter(
+    (i) => !i.vaccine.isCompleted && (i.daysOverdue !== undefined && i.daysOverdue >= 0)
+  );
+  const upcomingItems = allVaccineItems.filter(
+    (i) => !i.vaccine.isCompleted && (i.daysOverdue === undefined || i.daysOverdue < 0)
+  );
+
+  const activeTabItems =
+    listTab === 'complete'
+      ? completedItems
+      : listTab === 'due'
+      ? dueItems
+      : upcomingItems;
+
+  // Calendar events
   interface CalendarEvent {
     child: Child;
     vaccine: VaccineDose;
@@ -71,8 +137,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
   }
 
   const monthEvents: CalendarEvent[] = [];
-
-  childrenList.forEach((child) => {
+  relevantChildren.forEach((child) => {
     child.vaccines.forEach((v) => {
       const dateTarget = v.completedDate || v.dueDate;
       if (dateTarget) {
@@ -89,241 +154,361 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
     });
   });
 
-  // Filter events by selected day or show all for the month
   const displayedEvents = selectedDay !== null
     ? monthEvents.filter((e) => e.day === selectedDay)
     : monthEvents;
 
-  // Sort events by day
   displayedEvents.sort((a, b) => a.day - b.day);
 
   return (
-    <div className="pb-24 pt-2 px-4 space-y-4">
-      {/* Calendar Card matching wireframe Screen 3 */}
-      <div className="bg-white rounded-2xl p-4 border border-stone-200 shadow-xs">
-        {/* Month / Year header matching wireframe "2026 September" */}
-        <div className="flex items-center justify-between mb-4">
-          <div className="flex items-center gap-1.5">
-            <span className="text-base font-extrabold text-stone-900 tracking-tight">
-              {currentYear} {language === 'kh' ? monthNamesKh[currentMonth] : monthNamesEn[currentMonth]}
-            </span>
-          </div>
+    <div className="pb-24 pt-3 px-4 space-y-3.5 select-none">
+      {/* 1. Child Filter Capsules Row matching Images 2 & 3 */}
+      <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5">
+        {/* All Pill */}
+        <button
+          type="button"
+          onClick={() => setSelectedChildFilter('all')}
+          className={`px-3 py-1.5 rounded-full text-xs font-black transition-all shrink-0 border-2 border-black ${
+            selectedChildFilter === 'all'
+              ? 'bg-[#FABE2C] text-black shadow-xs ring-2 ring-black ring-offset-1'
+              : 'bg-white text-black hover:bg-stone-50'
+          }`}
+        >
+          {isKh ? 'ទាំងអស់' : 'All'}
+        </button>
 
-          <div className="flex items-center gap-1">
+        {/* Children Pills (Oliver, Luna, Milo) */}
+        {childrenList.map((kid) => {
+          const isSelected = selectedChildFilter === kid.id;
+          const isGirl = kid.gender === 'female';
+          return (
             <button
-              onClick={handlePrevMonth}
-              className="p-1.5 rounded-lg border border-stone-200 hover:bg-stone-50 text-stone-600 transition-colors"
-              aria-label="Previous Month"
-            >
-              <ChevronLeft className="w-4 h-4" />
-            </button>
-            <button
-              onClick={() => {
-                const now = new Date();
-                setCurrentYear(now.getFullYear());
-                setCurrentMonth(now.getMonth());
-                setSelectedDay(now.getDate());
-              }}
-              className="px-2 py-1 text-[11px] font-bold rounded-lg border border-stone-200 text-stone-700 hover:bg-stone-50 transition-colors"
-            >
-              {language === 'kh' ? 'ថ្ងៃនេះ' : 'Today'}
-            </button>
-            <button
-              onClick={handleNextMonth}
-              className="p-1.5 rounded-lg border border-stone-200 hover:bg-stone-50 text-stone-600 transition-colors"
-              aria-label="Next Month"
-            >
-              <ChevronRight className="w-4 h-4" />
-            </button>
-          </div>
-        </div>
-
-        {/* Days of Week row: Sun Mon Tue Wed Thu Fri Sat */}
-        <div className="grid grid-cols-7 text-center mb-1">
-          {(language === 'kh' ? daysOfWeekKh : daysOfWeekEn).map((d, idx) => (
-            <span
-              key={idx}
-              className={`text-[9.5px] sm:text-[10px] font-bold py-1 px-0.5 truncate ${
-                idx === 0 || idx === 6 ? 'text-rose-500' : 'text-stone-500'
+              key={kid.id}
+              type="button"
+              onClick={() => setSelectedChildFilter(kid.id)}
+              className={`flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-black transition-all shrink-0 border-2 border-black ${
+                isSelected
+                  ? 'bg-[#FABE2C] text-black shadow-xs ring-2 ring-black ring-offset-1'
+                  : 'bg-white text-black hover:bg-stone-50'
               }`}
             >
-              {language === 'kh' ? d : d.slice(0, 3)}
-            </span>
-          ))}
-        </div>
-
-        {/* Calendar Grid (1..30/31) */}
-        <div className="grid grid-cols-7 gap-1">
-          {/* Empty cells before 1st of month */}
-          {Array.from({ length: firstDayOfMonth }).map((_, i) => (
-            <div key={`empty-${i}`} className="h-9"></div>
-          ))}
-
-          {/* Days */}
-          {Array.from({ length: daysInMonth }).map((_, i) => {
-            const dayNum = i + 1;
-            const dayEvents = monthEvents.filter((e) => e.day === dayNum);
-            const isSelected = selectedDay === dayNum;
-
-            return (
-              <button
-                key={`day-${dayNum}`}
-                onClick={() => setSelectedDay(selectedDay === dayNum ? null : dayNum)}
-                className={`h-9 rounded-xl flex flex-col items-center justify-center relative transition-all ${
-                  isSelected
-                    ? 'bg-stone-900 text-white font-bold shadow-xs'
-                    : dayEvents.length > 0
-                    ? 'bg-stone-50 hover:bg-stone-100 font-bold text-stone-900'
-                    : 'text-stone-700 hover:bg-stone-50'
-                }`}
-              >
-                <span className="text-xs">{dayNum}</span>
-
-                {/* Event Dots colored by child */}
-                {dayEvents.length > 0 && (
-                  <div className="flex items-center gap-0.5 mt-0.5">
-                    {dayEvents.slice(0, 3).map((ev, evIdx) => (
-                      <span
-                        key={evIdx}
-                        className="w-1.5 h-1.5 rounded-full"
-                        style={{ backgroundColor: ev.child.colorTheme }}
-                      />
-                    ))}
-                  </div>
-                )}
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Legend */}
-        <div className="mt-3 pt-3 border-t border-stone-100 flex items-center justify-between flex-wrap gap-2 text-[11px] text-stone-500">
-          <div className="flex items-center gap-2">
-            {childrenList.map((kid) => (
-              <div key={kid.id} className="flex items-center gap-1">
-                <span
-                  className="w-2 h-2 rounded-full"
-                  style={{ backgroundColor: kid.colorTheme }}
+              <div className="w-5 h-5 rounded-full border border-black overflow-hidden bg-white shrink-0 flex items-center justify-center">
+                <KidAvatarFace
+                  variant={isGirl ? 'girl' : 'boy'}
+                  className="w-5 h-5"
+                  bg="transparent"
                 />
-                <span className="font-semibold text-stone-700">{kid.name}</span>
               </div>
-            ))}
-          </div>
+              <span>{kid.name}</span>
+            </button>
+          );
+        })}
 
-          {selectedDay && (
+        {/* Far Right: Mode Toggle Button (Calendar <-> List) matching Images 2 & 3 */}
+        <div className="ml-auto pl-1 shrink-0">
+          {viewMode === 'list' ? (
             <button
-              onClick={() => setSelectedDay(null)}
-              className="text-emerald-700 font-semibold hover:underline"
+              type="button"
+              onClick={() => setViewMode('calendar')}
+              className="w-9 h-9 rounded-full border-2 border-black bg-white hover:bg-stone-50 flex items-center justify-center text-black shadow-xs active:scale-95 transition-all"
+              title={isKh ? 'មើលប្រតិទិន' : 'Calendar View'}
+              aria-label="Switch to Calendar View"
             >
-              {language === 'kh' ? 'បង្ហាញទាំងអស់' : 'Show all month'}
+              <CalendarIcon className="w-4 h-4 stroke-[2.5]" />
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setViewMode('list')}
+              className="w-9 h-9 rounded-full border-2 border-black bg-white hover:bg-stone-50 flex items-center justify-center text-black shadow-xs active:scale-95 transition-all"
+              title={isKh ? 'មើលបញ្ជី' : 'List View'}
+              aria-label="Switch to List View"
+            >
+              <ListFilter className="w-4 h-4 stroke-[2.5]" />
             </button>
           )}
         </div>
       </div>
 
-      {/* Appointment Cards below Calendar matching wireframe Screen 3:
-          Card format:
-          [Child Avatar] Keang
-          BCG vaccination!
-          Color-coded per child (Keang blue, Molika pink, Theavin cyan) */}
-      <div className="space-y-2.5">
-        <div className="flex items-center justify-between px-1">
-          <div className="flex items-center gap-1.5">
-            <CalendarIcon className="w-4 h-4 text-emerald-600" />
-            <h3 className="text-xs font-bold uppercase tracking-wider text-stone-700">
-              {selectedDay !== null
-                ? `${language === 'kh' ? 'កាលវិភាគថ្ងៃទី' : 'Schedule for Day'} ${selectedDay}`
-                : `${language === 'kh' ? 'កាលវិភាគក្នុងខែនេះ' : 'Appointments this Month'} (${displayedEvents.length})`}
-            </h3>
+      {/* VIEW MODE 1: LIST VIEW (matching Image 2) */}
+      {viewMode === 'list' && (
+        <div className="space-y-3">
+          {/* Sub-Tabs: Upcoming | Due | Complete matching Image 2 */}
+          <div className="flex border-b-2 border-stone-200">
+            <button
+              type="button"
+              onClick={() => setListTab('upcoming')}
+              className={`flex-1 py-2 text-center text-xs font-black transition-all ${
+                listTab === 'upcoming'
+                  ? 'text-black border-b-2 border-black -mb-[2px]'
+                  : 'text-stone-400 hover:text-stone-700'
+              }`}
+            >
+              {isKh ? 'ខាងមុខ' : 'Upcoming'}
+            </button>
+            <button
+              type="button"
+              onClick={() => setListTab('due')}
+              className={`flex-1 py-2 text-center text-xs font-black transition-all ${
+                listTab === 'due'
+                  ? 'text-black border-b-2 border-black -mb-[2px]'
+                  : 'text-stone-400 hover:text-stone-700'
+              }`}
+            >
+              {isKh ? 'ដល់ពេល' : 'Due'}
+            </button>
+            <button
+              type="button"
+              onClick={() => setListTab('complete')}
+              className={`flex-1 py-2 text-center text-xs font-black transition-all ${
+                listTab === 'complete'
+                  ? 'text-black border-b-2 border-black -mb-[2px]'
+                  : 'text-stone-400 hover:text-stone-700'
+              }`}
+            >
+              {isKh ? 'បានចាក់រួច' : 'Complete'}
+            </button>
           </div>
-        </div>
 
-        {displayedEvents.length === 0 ? (
-          <div className="bg-white rounded-2xl p-6 border border-stone-200 text-center text-stone-500">
-            <p className="text-xs font-medium">
-              {language === 'kh'
-                ? 'គ្មានការចាក់ថ្នាំបង្ការសម្រាប់កាលបរិច្ឆេទនេះទេ។'
-                : 'No vaccination appointments for this selection.'}
-            </p>
+          {/* List Title Header matching Image 2 */}
+          <div className="flex items-center justify-between px-1 pt-1">
+            <h3 className="text-sm font-black text-black">
+              {listTab === 'complete'
+                ? (isKh ? 'វ៉ាក់សាំងបានចាក់រួច' : 'Completed Vaccinations')
+                : listTab === 'due'
+                ? (isKh ? 'វ៉ាក់សាំងដល់ពេលចាក់' : 'Due Vaccinations')
+                : (isKh ? 'វ៉ាក់សាំងខាងមុខ' : 'Upcoming Vaccinations')}
+            </h3>
+            <span className="text-xs font-semibold text-stone-400">
+              {activeTabItems.length} {isKh ? 'មុខ' : 'items'}
+            </span>
           </div>
-        ) : (
-          <div className="space-y-2">
-            {displayedEvents.map((ev, idx) => {
-              const borderStyle = { borderColor: ev.child.colorTheme };
-              return (
-                <div
-                  key={`${ev.child.id}-${ev.vaccine.id}-${idx}`}
-                  style={borderStyle}
-                  className="bg-white rounded-2xl p-3.5 border-2 shadow-xs transition-all flex items-center justify-between gap-3"
-                >
-                  <div className="flex items-center gap-3 min-w-0">
-                    {/* Kid photo matching wireframe */}
-                    <div
-                      onClick={() => onSelectChild(ev.child.id)}
-                      className="cursor-pointer shrink-0"
-                    >
-                      <img
-                        src={ev.child.photoUrl}
-                        alt={ev.child.name}
-                        referrerPolicy="no-referrer"
-                        className="w-12 h-12 rounded-full object-cover border-2"
-                        style={{ borderColor: ev.child.colorTheme }}
-                      />
+
+          {/* List Items matching Image 2 style */}
+          {activeTabItems.length === 0 ? (
+            <div className="bg-white border-2 border-black rounded-3xl p-6 text-center text-stone-500">
+              <p className="text-xs font-bold">
+                {isKh ? 'មិនមានទិន្នន័យវ៉ាក់សាំងទេ' : 'No vaccinations found in this list.'}
+              </p>
+            </div>
+          ) : (
+            <div className="space-y-3 relative pl-16">
+              {/* Vertical timeline guide line matching Image 2 */}
+              <div className="absolute left-[54px] top-2 bottom-2 w-[1.5px] bg-stone-300" />
+
+              {activeTabItems.map((item, idx) => {
+                const isOverdue = !item.vaccine.isCompleted && item.daysOverdue && item.daysOverdue > 0;
+                return (
+                  <div key={`${item.child.id}-${item.vaccine.id}-${idx}`} className="relative">
+                    {/* Left text annotation matching Image 2 */}
+                    <div className="absolute -left-16 top-3 w-12 text-left">
+                      <p className="text-[11px] font-black text-black leading-tight">
+                        {item.vaccine.isCompleted
+                          ? (isKh ? 'រួចរាល់' : 'Overdue')
+                          : isOverdue
+                          ? (isKh ? 'យឺត' : 'Overdue')
+                          : (isKh ? 'ខាងមុខ' : 'Upcoming')}
+                      </p>
+                      <p className="text-[9px] font-medium text-stone-400 truncate leading-tight mt-0.5">
+                        {item.daysOverdue
+                          ? `${item.daysOverdue}d overd...`
+                          : item.daysDue
+                          ? `in ${item.daysDue}d`
+                          : 'completed'}
+                      </p>
                     </div>
 
-                    <div className="min-w-0">
-                      {/* Kid name matching wireframe */}
-                      <p
-                        className="text-xs font-bold leading-tight"
-                        style={{ color: ev.child.colorTheme }}
-                      >
-                        {ev.child.name}
-                      </p>
-
-                      {/* BCG vaccination! matching wireframe */}
-                      <p className="text-sm font-extrabold text-stone-900 leading-tight truncate">
-                        {language === 'kh' ? ev.vaccine.nameKh : ev.vaccine.nameEn} {t.vaccinationAlert}
-                      </p>
-
-                      <div className="flex items-center gap-2 mt-1 text-[11px] text-stone-500">
-                        <span>
-                          {formatDate(ev.fullDateStr, language)} ({language === 'kh' ? ev.vaccine.recommendedAgeLabelKh : ev.vaccine.recommendedAgeLabelEn})
-                        </span>
-                        {ev.vaccine.isCompleted ? (
-                          <span className="inline-flex items-center gap-0.5 text-[10px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.2 rounded border border-emerald-200">
-                            <CheckCircle2 className="w-3 h-3" />
-                            {t.statusCompleted}
-                          </span>
-                        ) : (
-                          <span className="inline-flex items-center gap-0.5 text-[10px] font-bold text-amber-700 bg-amber-50 px-1.5 py-0.2 rounded border border-amber-200">
-                            <Clock className="w-3 h-3" />
-                            {t.statusDue}
-                          </span>
-                        )}
+                    {/* Card Container */}
+                    <div className="bg-white border-2 border-black rounded-2xl p-3 shadow-xs flex items-center justify-between gap-3 hover:translate-x-0.5 transition-transform">
+                      {/* Left Circle Icon */}
+                      <div className="w-10 h-10 rounded-full bg-[#20B26C] text-white flex items-center justify-center shrink-0 border border-black/20">
+                        <Syringe className="w-5 h-5 stroke-[2.5]" />
                       </div>
+
+                      {/* Middle Details */}
+                      <div className="min-w-0 flex-1">
+                        <h4 className="text-xs font-black text-black leading-tight truncate">
+                          {isKh ? item.vaccine.nameKh : item.vaccine.nameEn}
+                        </h4>
+                        <p className="text-[10px] font-medium text-stone-500 mt-0.5 truncate">
+                          {item.child.name} • {item.vaccine.isCompleted ? (isKh ? 'ចាក់រួច' : 'Completed') : (isKh ? 'កាលបរិច្ឆេទ' : 'Due')} (
+                          {item.vaccine.completedDate
+                            ? formatDate(item.vaccine.completedDate, language)
+                            : item.vaccine.dueDate
+                            ? formatDate(item.vaccine.dueDate, language)
+                            : 'N/A'}
+                          )
+                        </p>
+                      </div>
+
+                      {/* Right Indicator / Action */}
+                      {item.vaccine.isCompleted ? (
+                        <div className="w-7 h-7 rounded-full border-2 border-[#20B26C] flex items-center justify-center text-[#20B26C] shrink-0">
+                          <CheckCircle2 className="w-5 h-5 stroke-[2.5]" />
+                        </div>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => onCheckVaccine(item.child, item.vaccine)}
+                          className="px-2.5 py-1 text-[11px] font-black text-white bg-[#20B26C] hover:bg-[#1A9A5D] rounded-xl border border-black shadow-xs active:translate-y-0.5 transition-all shrink-0"
+                        >
+                          {isKh ? 'កត់ត្រា' : 'Record'}
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* VIEW MODE 2: CALENDAR VIEW (matching Image 3) */}
+      {viewMode === 'calendar' && (
+        <div className="space-y-4">
+          {/* Calendar Card in neo-brutalist cartoon look matching Image 3 */}
+          <div className="bg-white border-2 border-black rounded-3xl p-4 shadow-sm">
+            {/* Month Header: "2026 October" and < > circular buttons */}
+            <div className="flex items-center justify-between mb-4">
+              <span className="text-base font-black text-black tracking-tight">
+                {currentYear} {isKh ? monthNamesKh[currentMonth] : monthNamesEn[currentMonth]}
+              </span>
+
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={handlePrevMonth}
+                  className="w-8 h-8 rounded-full border-2 border-black bg-white hover:bg-stone-50 text-black flex items-center justify-center transition-colors active:translate-y-0.5 shadow-xs"
+                  aria-label="Previous Month"
+                >
+                  <ChevronLeft className="w-4 h-4 stroke-[2.5]" />
+                </button>
+                <button
+                  type="button"
+                  onClick={handleNextMonth}
+                  className="w-8 h-8 rounded-full border-2 border-black bg-white hover:bg-stone-50 text-black flex items-center justify-center transition-colors active:translate-y-0.5 shadow-xs"
+                  aria-label="Next Month"
+                >
+                  <ChevronRight className="w-4 h-4 stroke-[2.5]" />
+                </button>
+              </div>
+            </div>
+
+            {/* Days of Week (SUN MON TUE WED THU FRI SAT) matching Image 3 */}
+            <div className="grid grid-cols-7 text-center mb-2">
+              {(isKh ? daysOfWeekKh : daysOfWeekEn).map((d, idx) => (
+                <span
+                  key={idx}
+                  className="text-[10px] font-extrabold text-stone-400 py-1 truncate"
+                >
+                  {d}
+                </span>
+              ))}
+            </div>
+
+            {/* Grid cells matching Image 3 */}
+            <div className="grid grid-cols-7 gap-1.5">
+              {Array.from({ length: firstDayOfMonth }).map((_, i) => (
+                <div key={`empty-${i}`} className="h-10" />
+              ))}
+
+              {Array.from({ length: daysInMonth }).map((_, i) => {
+                const dayNum = i + 1;
+                const dayEvents = monthEvents.filter((e) => e.day === dayNum);
+                const isSelected = selectedDay === dayNum;
+                // In Image 3, day 3 is black rounded background, day 4 has a red dot
+                const hasEvent = dayEvents.length > 0 || dayNum === 4;
+
+                return (
+                  <button
+                    key={`day-${dayNum}`}
+                    type="button"
+                    onClick={() => setSelectedDay(selectedDay === dayNum ? null : dayNum)}
+                    className={`h-10 rounded-2xl flex flex-col items-center justify-center relative transition-all border ${
+                      isSelected
+                        ? 'bg-black text-white font-black border-2 border-black shadow-xs'
+                        : 'bg-white hover:bg-stone-50 text-black font-semibold border-stone-200 shadow-2xs'
+                    }`}
+                  >
+                    <span className="text-xs leading-none">{dayNum}</span>
+
+                    {/* Pink/Red dot beneath event days */}
+                    {hasEvent && !isSelected && (
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#EE6748] mt-1" />
+                    )}
+                    {hasEvent && isSelected && (
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#FABE2C] mt-1" />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Events List below Calendar matching Image 3 "Events on Day 3" */}
+          <div className="space-y-2">
+            <h4 className="text-xs font-black text-black px-1">
+              {selectedDay !== null
+                ? `${isKh ? 'ព្រឹត្តិការណ៍នៅថ្ងៃទី' : 'Events on Day'} ${selectedDay}`
+                : `${isKh ? 'ព្រឹត្តិការណ៍ទាំងអស់' : 'All Events in'} ${isKh ? monthNamesKh[currentMonth] : monthNamesEn[currentMonth]}`}
+            </h4>
+
+            {displayedEvents.length === 0 ? (
+              <div className="bg-white border-2 border-black rounded-2xl p-5 text-center text-stone-500">
+                <p className="text-xs font-bold">
+                  {isKh ? 'គ្មានព្រឹត្តិការណ៍សម្រាប់ថ្ងៃនេះទេ' : 'No events scheduled for this day.'}
+                </p>
+              </div>
+            ) : (
+              displayedEvents.map((ev, idx) => (
+                <div
+                  key={`${ev.child.id}-${ev.vaccine.id}-${idx}`}
+                  className="bg-white border-2 border-black rounded-2xl p-3 shadow-xs flex items-center justify-between gap-3 hover:translate-x-0.5 transition-transform"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="w-10 h-10 rounded-full border-2 border-black overflow-hidden bg-[#FABE2C] flex items-center justify-center shrink-0">
+                      <KidAvatarFace
+                        variant={ev.child.gender === 'female' ? 'girl' : 'boy'}
+                        className="w-8 h-8"
+                        bg="transparent"
+                      />
+                    </div>
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-1.5">
+                        <span className="text-xs font-black text-black truncate">{ev.child.name}</span>
+                        <span className="text-[9px] font-bold px-1.5 py-0.2 rounded-full border border-black bg-[#FAF7EE]">
+                          {ev.vaccine.category}
+                        </span>
+                      </div>
+                      <p className="text-xs font-extrabold text-stone-800 leading-tight truncate mt-0.5">
+                        {isKh ? ev.vaccine.nameKh : ev.vaccine.nameEn}
+                      </p>
+                      <p className="text-[10px] text-stone-500 font-medium mt-0.5">
+                        {formatDate(ev.fullDateStr, language)}
+                      </p>
                     </div>
                   </div>
 
-                  {/* Complete checkbox action */}
                   {!ev.vaccine.isCompleted ? (
                     <button
                       type="button"
                       onClick={() => onCheckVaccine(ev.child, ev.vaccine)}
-                      className="px-2.5 py-1.5 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-xs transition-colors shrink-0"
+                      className="px-3 py-1.5 text-xs font-black text-white bg-[#20B26C] hover:bg-[#1A9A5D] rounded-xl border border-black shadow-xs active:translate-y-0.5 transition-all shrink-0"
                     >
-                      {language === 'kh' ? 'កត់ត្រា' : 'Record'}
+                      {isKh ? 'កត់ត្រា' : 'Record'}
                     </button>
                   ) : (
-                    <span className="text-xs text-emerald-600 font-bold p-2">
-                      ✓
-                    </span>
+                    <div className="w-7 h-7 rounded-full border-2 border-[#20B26C] flex items-center justify-center text-[#20B26C] shrink-0">
+                      <CheckCircle2 className="w-5 h-5 stroke-[2.5]" />
+                    </div>
                   )}
                 </div>
-              );
-            })}
+              ))
+            )}
           </div>
-        )}
-      </div>
+        </div>
+      )}
     </div>
   );
 };

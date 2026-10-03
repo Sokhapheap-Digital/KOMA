@@ -2,27 +2,38 @@ import React, { useState } from 'react';
 import { X, TrendingUp, Calendar } from 'lucide-react';
 import { Child, GrowthRecord, Language } from '../types';
 import { translations } from '../data/translations';
+import { KidAvatarFace } from './KidMascot';
 
 interface AddGrowthModalProps {
   child: Child;
+  allChildren?: Child[];
   language: Language;
-  onSave: (record: GrowthRecord) => void;
+  onSave: (record: GrowthRecord, targetChildId?: string) => void;
   onClose: () => void;
 }
 
 export const AddGrowthModal: React.FC<AddGrowthModalProps> = ({
-  child,
+  child: initialChild,
+  allChildren,
   language,
   onSave,
   onClose,
 }) => {
   const t = translations[language];
+  const isKh = language === 'kh';
   const todayStr = new Date().toISOString().split('T')[0];
 
+  const [selectedChildId, setSelectedChildId] = useState(initialChild.id);
+  const currentChild = allChildren?.find((c) => c.id === selectedChildId) || initialChild;
+
+  const latestRec = currentChild.growthRecords[currentChild.growthRecords.length - 1];
+
   const [date, setDate] = useState(todayStr);
-  const [weightKg, setWeightKg] = useState('11.5');
-  const [heightCm, setHeightCm] = useState('85.0');
-  const [headCircumferenceCm, setHeadCircumferenceCm] = useState('47.0');
+  const [weightKg, setWeightKg] = useState(latestRec ? String(latestRec.weightKg) : '11.5');
+  const [heightCm, setHeightCm] = useState(latestRec ? String(latestRec.heightCm) : '85.0');
+  const [headCircumferenceCm, setHeadCircumferenceCm] = useState(
+    latestRec?.headCircumferenceCm ? String(latestRec.headCircumferenceCm) : '47.0'
+  );
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -32,8 +43,7 @@ export const AddGrowthModal: React.FC<AddGrowthModalProps> = ({
 
     if (isNaN(w) || isNaN(h)) return;
 
-    // Estimate age in months from birth date
-    const [by, bm, bd] = child.birthDate.split('-').map(Number);
+    const [by, bm, bd] = currentChild.birthDate.split('-').map(Number);
     const [ry, rm, rd] = date.split('-').map(Number);
     const bDate = new Date(by, bm - 1, bd);
     const rDate = new Date(ry, rm - 1, rd);
@@ -48,99 +58,152 @@ export const AddGrowthModal: React.FC<AddGrowthModalProps> = ({
       headCircumferenceCm: head,
     };
 
-    onSave(newRecord);
+    onSave(newRecord, currentChild.id);
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-900/60 backdrop-blur-xs">
-      <div className="w-full max-w-sm bg-white rounded-3xl p-5 shadow-2xl border border-stone-200 relative animate-in fade-in zoom-in duration-200">
-        <div className="flex items-center justify-between pb-3 border-b border-stone-100">
-          <div className="flex items-center gap-2">
-            <div className="p-2 rounded-xl bg-teal-100 text-teal-800">
-              <TrendingUp className="w-5 h-5" />
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs overflow-y-auto">
+      <div className="w-full max-w-md max-h-[92vh] bg-white rounded-3xl p-4 sm:p-5 shadow-2xl border-2 border-black relative my-auto animate-in fade-in zoom-in-95 duration-150 overflow-y-auto select-none">
+        <div className="flex items-center justify-between pb-3 border-b-2 border-black/10">
+          <div className="flex items-center gap-2.5">
+            <div className="w-10 h-10 rounded-full border-2 border-black bg-[#E8F8F0] flex items-center justify-center text-[#36B37E] shrink-0">
+              <TrendingUp className="w-5 h-5 stroke-[2.5]" />
             </div>
             <div>
-              <h3 className="text-base font-bold text-stone-900">
-                {t.addGrowthRecord}
+              <h3 className="text-sm font-black text-black leading-tight">
+                {isKh ? 'កត់ត្រាការលូតលាស់' : (t.addGrowthRecord || 'Log New Growth Measurement')}
               </h3>
-              <p className="text-xs text-stone-500">{child.name}</p>
+              <p className="text-xs text-stone-500 font-bold mt-0.5">{currentChild.name}</p>
             </div>
           </div>
-          <button onClick={onClose} className="p-1 rounded-full text-stone-400 hover:text-stone-700">
-            <X className="w-5 h-5" />
+          <button
+            onClick={onClose}
+            className="p-1.5 rounded-full border-2 border-black bg-[#FAF7EE] text-black hover:bg-stone-100 transition-colors shrink-0"
+            aria-label="Close"
+          >
+            <X className="w-4 h-4 stroke-[2.5]" />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="mt-4 space-y-3">
+        {/* Child Selector Pills for Parent */}
+        {allChildren && allChildren.length > 1 && (
+          <div className="mt-3">
+            <label className="block text-[11px] font-black text-black mb-1.5">
+              {isKh ? 'ជ្រើសរើសកូន' : 'Select Child to Record'}
+            </label>
+            <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5">
+              {allChildren.map((c) => {
+                const isSelected = c.id === currentChild.id;
+                return (
+                  <button
+                    key={c.id}
+                    type="button"
+                    onClick={() => {
+                      setSelectedChildId(c.id);
+                      const rec = c.growthRecords[c.growthRecords.length - 1];
+                      if (rec) {
+                        setWeightKg(String(rec.weightKg));
+                        setHeightCm(String(rec.heightCm));
+                        if (rec.headCircumferenceCm) {
+                          setHeadCircumferenceCm(String(rec.headCircumferenceCm));
+                        }
+                      }
+                    }}
+                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-black border-2 border-black transition-all shrink-0 cursor-pointer ${
+                      isSelected
+                        ? 'bg-[#FABE2C] text-black shadow-xs ring-2 ring-black ring-offset-1'
+                        : 'bg-white text-stone-700 hover:bg-stone-50'
+                    }`}
+                  >
+                    <div className="w-5 h-5 rounded-full border border-black overflow-hidden bg-white shrink-0 flex items-center justify-center">
+                      <KidAvatarFace
+                        variant={c.gender === 'female' ? 'girl' : 'boy'}
+                        className="w-5 h-5"
+                        bg="transparent"
+                      />
+                    </div>
+                    <span>{c.name}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        <form onSubmit={handleSubmit} className="mt-3.5 space-y-3">
           <div>
-            <label className="block text-xs font-semibold text-stone-700 mb-1 flex items-center gap-1">
-              <Calendar className="w-3 h-3 text-stone-500" />
-              <span>{language === 'kh' ? 'កាលបរិច្ឆេទវាស់' : 'Measurement Date'}</span>
+            <label className="block text-xs font-black text-black mb-1 flex items-center gap-1.5">
+              <Calendar className="w-3.5 h-3.5 text-black stroke-[2.5]" />
+              <span>{isKh ? 'កាលបរិច្ឆេទវាស់' : 'Measurement Date'}</span>
             </label>
             <input
               type="date"
               required
               value={date}
               onChange={(e) => setDate(e.target.value)}
-              className="w-full px-3 py-1.5 text-xs bg-white border border-stone-300 rounded-xl font-medium text-stone-900"
+              className="w-full px-3 py-2 text-xs bg-[#FAF7EE] border-2 border-black rounded-2xl focus:outline-none focus:bg-white font-bold text-black"
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-2 gap-2.5">
             <div>
-              <label className="block text-xs font-semibold text-stone-700 mb-1">
-                {t.weight} (kg) *
-              </label>
-              <input
-                type="number"
-                step="0.01"
-                required
-                value={weightKg}
-                onChange={(e) => setWeightKg(e.target.value)}
-                className="w-full px-3 py-1.5 text-xs bg-white border border-stone-300 rounded-xl font-bold text-stone-900"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-semibold text-stone-700 mb-1">
-                {t.height} (cm) *
+              <label className="block text-xs font-black text-black mb-1">
+                {isKh ? 'ទម្ងន់ (គីឡូក្រាម) *' : `${t.weightLabel || 'Weight (kg)'} *`}
               </label>
               <input
                 type="number"
                 step="0.1"
                 required
+                placeholder="11.5"
+                value={weightKg}
+                onChange={(e) => setWeightKg(e.target.value)}
+                className="w-full px-3 py-2 text-xs bg-[#FAF7EE] border-2 border-black rounded-2xl focus:outline-none focus:bg-white font-bold text-black"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-black text-black mb-1">
+                {isKh ? 'កម្ពស់ (សង់ទីម៉ែត្រ) *' : `${t.heightLabel || 'Height (cm)'} *`}
+              </label>
+              <input
+                type="number"
+                step="0.1"
+                required
+                placeholder="85.0"
                 value={heightCm}
                 onChange={(e) => setHeightCm(e.target.value)}
-                className="w-full px-3 py-1.5 text-xs bg-white border border-stone-300 rounded-xl font-bold text-stone-900"
+                className="w-full px-3 py-2 text-xs bg-[#FAF7EE] border-2 border-black rounded-2xl focus:outline-none focus:bg-white font-bold text-black"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-stone-700 mb-1">
-              {t.headCircumference} (cm)
+            <label className="block text-xs font-black text-black mb-1">
+              {isKh ? 'ទំហំក្បាល (សង់ទីម៉ែត្រ)' : `${t.headCircumferenceLabel || 'Head Circumference (cm)'}`}
             </label>
             <input
               type="number"
               step="0.1"
+              placeholder="47.0"
               value={headCircumferenceCm}
               onChange={(e) => setHeadCircumferenceCm(e.target.value)}
-              className="w-full px-3 py-1.5 text-xs bg-white border border-stone-300 rounded-xl text-stone-900"
+              className="w-full px-3 py-2 text-xs bg-[#FAF7EE] border-2 border-black rounded-2xl focus:outline-none focus:bg-white font-bold text-black"
             />
           </div>
 
-          <div className="flex gap-2 pt-2">
+          <div className="flex items-center gap-2 pt-2">
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 py-2 text-xs font-semibold text-stone-600 bg-stone-100 rounded-xl"
+              className="flex-1 py-2.5 px-3 bg-white hover:bg-stone-50 text-black border-2 border-black rounded-2xl font-black text-xs active:translate-y-0.5 transition-all cursor-pointer"
             >
-              {t.cancel}
+              {t.cancelAction || 'Cancel'}
             </button>
             <button
               type="submit"
-              className="flex-1 py-2 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-xs"
+              className="flex-1 py-2.5 px-3 bg-[#36B37E] hover:bg-[#2FA270] text-white border-2 border-black rounded-2xl font-black text-xs active:translate-y-0.5 transition-all shadow-xs cursor-pointer"
             >
-              {language === 'kh' ? 'កត់ត្រារង្វាស់' : 'Save Measurement'}
+              {t.saveRecord || 'Save'}
             </button>
           </div>
         </form>

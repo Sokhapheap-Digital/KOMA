@@ -8,6 +8,7 @@ import {
   ChevronRight 
 } from 'lucide-react';
 import { Language, ParentProfile } from '../types';
+import { KidAvatarFace } from './KidMascot';
 
 interface NavigationDrawerProps {
   isOpen: boolean;
@@ -37,57 +38,56 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
   return (
     <div className="fixed inset-0 z-50 flex justify-center bg-black/50 backdrop-blur-xs transition-opacity animate-in fade-in duration-200">
       <div className="w-full max-w-md h-full relative overflow-hidden pointer-events-none">
-        {/* Backdrop overlay - tap right dimmed area to dismiss */}
+        {/* Backdrop overlay */}
         <div
           className="absolute inset-0 pointer-events-auto"
           onClick={onClose}
           aria-label="Close menu"
         />
 
-        {/* Slide-out Drawer Panel (White Theme) */}
-        <div className="absolute inset-y-0 left-0 w-[80%] max-w-[320px] bg-white text-stone-900 shadow-2xl flex flex-col pointer-events-auto border-r border-stone-200 animate-in slide-in-from-left duration-300 select-none">
+        {/* Slide-out Drawer Panel with 2px black border */}
+        <div className="absolute inset-y-0 left-0 w-[82%] max-w-[320px] bg-[#FAF7EE] text-black shadow-2xl flex flex-col pointer-events-auto border-r-2 border-black animate-in slide-in-from-left duration-300 select-none">
           
-          {/* Top Section with Exit Arrow & Profile */}
-          <div className="pt-6 px-6 pb-2">
-            {/* Arrow that gets out from menu bar */}
+          {/* Top Section */}
+          <div className="pt-6 px-5 pb-3">
             <div className="flex items-center justify-between mb-3">
               <button
                 id="drawer-btn-exit"
                 type="button"
                 onClick={onClose}
-                className="p-2 -ml-2 text-stone-700 hover:text-stone-950 hover:bg-stone-100 rounded-full transition-colors flex items-center justify-center group"
+                className="p-2 -ml-2 text-black bg-white hover:bg-stone-100 border-2 border-black rounded-full transition-all flex items-center justify-center active:translate-y-0.5 shadow-xs"
                 title={isKh ? 'ចាកចេញពីម៉ឺនុយ' : 'Exit menu'}
                 aria-label="Exit menu"
               >
-                <ArrowLeft className="w-6 h-6 stroke-[2.2] group-hover:-translate-x-0.5 transition-transform" />
+                <ArrowLeft className="w-5 h-5 stroke-[2.5]" />
               </button>
             </div>
 
             {/* Circle Avatar */}
-            <div className="w-20 h-20 rounded-full overflow-hidden border-2 border-stone-200 shadow-sm bg-stone-100">
-              <img
-                src={parent.photoUrl || '/soucheav-avatar.png'}
-                alt={parent.name}
-                referrerPolicy="no-referrer"
-                className="w-full h-full object-cover"
-                onError={(e) => {
-                  (e.target as HTMLImageElement).src = '/soucheav-avatar.png';
-                }}
-              />
+            <div className="w-16 h-16 rounded-full overflow-hidden border-2 border-black shadow-xs bg-[#5CB8E4] flex items-center justify-center">
+              {parent.photoUrl ? (
+                <img
+                  src={parent.photoUrl}
+                  alt={parent.name}
+                  referrerPolicy="no-referrer"
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                <KidAvatarFace className="w-14 h-14" bg="#5CB8E4" />
+              )}
             </div>
 
             {/* User Name */}
-            <h2 className="text-[20px] font-bold text-stone-900 tracking-tight mt-3.5 leading-tight">
-              {parent.name || 'Sokha Chan'}
+            <h2 className="text-lg font-black text-black tracking-tight mt-3 leading-tight">
+              {parent.name || 'Parent User'}
             </h2>
+            <p className="text-xs text-stone-500 font-semibold">{parent.email || 'parent@gmail.com'}</p>
           </div>
 
-          {/* Divider Line */}
-          <div className="border-t border-stone-200 mt-4 mb-2" />
+          <div className="border-t-2 border-black/10 mx-5 my-1" />
 
-          {/* Menu Items */}
-          <div className="py-1 px-3 space-y-1 flex-1 overflow-y-auto">
-            
+          {/* Menu Items with 2px black border pills/cards */}
+          <div className="py-2 px-4 space-y-2 flex-1 overflow-y-auto">
             {/* 1. Edit Profile */}
             <button
               id="drawer-item-profile"
@@ -96,17 +96,17 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
                 onClose();
                 onEditProfile();
               }}
-              className="w-full py-3 px-3 flex items-center justify-between text-left text-stone-800 hover:text-stone-950 hover:bg-stone-100/80 rounded-2xl transition-colors group cursor-pointer"
+              className="w-full py-2.5 px-3 flex items-center justify-between bg-white hover:bg-stone-50 text-black border-2 border-black rounded-2xl transition-all shadow-xs active:translate-y-0.5 cursor-pointer"
             >
-              <div className="flex items-center gap-3.5">
-                <div className="p-2 rounded-xl bg-emerald-50 text-emerald-700 group-hover:bg-emerald-100 transition-colors">
-                  <User className="w-4.5 h-4.5 stroke-[2]" />
+              <div className="flex items-center gap-3">
+                <div className="p-1.5 rounded-xl bg-[#E8F8F0] border border-black text-[#36B37E]">
+                  <User className="w-4 h-4 stroke-[2.5]" />
                 </div>
-                <span className="text-[14px] font-semibold tracking-tight">
-                  {isKh ? 'កែប្រែព័ត៌មាន (Edit Profile)' : 'Edit Profile'}
+                <span className="text-xs font-black">
+                  {isKh ? 'កែប្រែព័ត៌មានឪពុកម្តាយ' : 'Edit Profile'}
                 </span>
               </div>
-              <ChevronRight className="w-4 h-4 text-stone-400 group-hover:text-stone-700 group-hover:translate-x-0.5 transition-all" />
+              <ChevronRight className="w-4 h-4 text-black stroke-[2.5]" />
             </button>
 
             {/* 2. Change Password */}
@@ -117,17 +117,17 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
                 onClose();
                 onOpenChangePassword();
               }}
-              className="w-full py-3 px-3 flex items-center justify-between text-left text-stone-800 hover:text-stone-950 hover:bg-stone-100/80 rounded-2xl transition-colors group cursor-pointer"
+              className="w-full py-2.5 px-3 flex items-center justify-between bg-white hover:bg-stone-50 text-black border-2 border-black rounded-2xl transition-all shadow-xs active:translate-y-0.5 cursor-pointer"
             >
-              <div className="flex items-center gap-3.5">
-                <div className="p-2 rounded-xl bg-amber-50 text-amber-700 group-hover:bg-amber-100 transition-colors">
-                  <KeyRound className="w-4.5 h-4.5 stroke-[2]" />
+              <div className="flex items-center gap-3">
+                <div className="p-1.5 rounded-xl bg-[#FEF3D6] border border-black text-[#FABE2C]">
+                  <KeyRound className="w-4 h-4 stroke-[2.5]" />
                 </div>
-                <span className="text-[14px] font-semibold tracking-tight">
-                  {isKh ? 'ប្តូរពាក្យសម្ងាត់ (Change Password)' : 'Change Password'}
+                <span className="text-xs font-black">
+                  {isKh ? 'ប្តូរពាក្យសម្ងាត់' : 'Change Password'}
                 </span>
               </div>
-              <ChevronRight className="w-4 h-4 text-stone-400 group-hover:text-stone-700 group-hover:translate-x-0.5 transition-all" />
+              <ChevronRight className="w-4 h-4 text-black stroke-[2.5]" />
             </button>
 
             {/* 3. Help & Support */}
@@ -138,45 +138,35 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
                 onClose();
                 onOpenHelp();
               }}
-              className="w-full py-3 px-3 flex items-center justify-between text-left text-stone-800 hover:text-stone-950 hover:bg-stone-100/80 rounded-2xl transition-colors group cursor-pointer"
+              className="w-full py-2.5 px-3 flex items-center justify-between bg-white hover:bg-stone-50 text-black border-2 border-black rounded-2xl transition-all shadow-xs active:translate-y-0.5 cursor-pointer"
             >
-              <div className="flex items-center gap-3.5">
-                <div className="p-2 rounded-xl bg-sky-50 text-sky-700 group-hover:bg-sky-100 transition-colors">
-                  <HelpCircle className="w-4.5 h-4.5 stroke-[2]" />
+              <div className="flex items-center gap-3">
+                <div className="p-1.5 rounded-xl bg-[#EBF5FC] border border-black text-[#4AAEE8]">
+                  <HelpCircle className="w-4 h-4 stroke-[2.5]" />
                 </div>
-                <span className="text-[14px] font-semibold tracking-tight">
-                  {isKh ? 'ជំនួយ (Help)' : 'Help'}
+                <span className="text-xs font-black">
+                  {isKh ? 'ជំនួយ & លេខសង្គ្រោះ' : 'Help & Hotlines'}
                 </span>
               </div>
-              <ChevronRight className="w-4 h-4 text-stone-400 group-hover:text-stone-700 group-hover:translate-x-0.5 transition-all" />
+              <ChevronRight className="w-4 h-4 text-black stroke-[2.5]" />
             </button>
           </div>
 
-          {/* Divider Line */}
-          <div className="border-t border-stone-200 my-2" />
-
-          {/* 4. Log Out */}
-          <div className="px-3 pb-6">
+          {/* Bottom Logout Button */}
+          <div className="p-4 border-t-2 border-black/10">
             <button
-              id="drawer-item-logout"
+              id="drawer-btn-logout"
               type="button"
               onClick={() => {
                 onClose();
                 onLogout();
               }}
-              className="w-full py-3.5 px-3 flex items-center justify-between text-left text-rose-600 hover:text-rose-700 hover:bg-rose-50 rounded-2xl transition-colors group cursor-pointer"
+              className="w-full py-3 px-3 flex items-center justify-center gap-2 bg-[#FDF0ED] hover:bg-[#FCE3DD] text-[#EE6748] border-2 border-black rounded-2xl font-black text-xs transition-all shadow-xs active:translate-y-0.5"
             >
-              <div className="flex items-center gap-3.5">
-                <div className="p-2 rounded-xl bg-rose-50 text-rose-600 group-hover:bg-rose-100 transition-colors">
-                  <LogOut className="w-4.5 h-4.5 stroke-[2]" />
-                </div>
-                <span className="text-[14px] font-semibold tracking-tight">
-                  {isKh ? 'ចាកចេញ (Log Out)' : 'Log Out'}
-                </span>
-              </div>
+              <LogOut className="w-4 h-4 stroke-[2.5]" />
+              <span>{isKh ? 'ចាកចេញពីគណនី (Log Out)' : 'Log Out'}</span>
             </button>
           </div>
-
         </div>
       </div>
     </div>

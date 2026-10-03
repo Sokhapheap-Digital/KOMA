@@ -55,36 +55,36 @@ export const AddVaccineModal: React.FC<AddVaccineModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-stone-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto animate-fadeIn">
-      <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-stone-200 relative my-auto">
+    <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+      <div className="bg-white rounded-3xl max-w-md w-full p-5 shadow-2xl border-2 border-black relative my-auto animate-in fade-in zoom-in-95 duration-150">
         {/* Close Button */}
         <button
           onClick={onClose}
-          className="absolute top-5 right-5 w-8 h-8 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-600 flex items-center justify-center transition-colors"
+          className="absolute top-4 right-4 p-1 rounded-full border border-black bg-[#FAF7EE] text-black hover:bg-stone-100 transition-colors"
         >
-          <X className="w-4 h-4" />
+          <X className="w-4 h-4 stroke-[2.5]" />
         </button>
 
         {/* Header */}
-        <div className="flex items-center gap-3 mb-5">
-          <div className="w-10 h-10 rounded-2xl bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold">
-            <ShieldPlus className="w-5 h-5" />
+        <div className="flex items-center gap-3 mb-4 pb-3 border-b-2 border-black/10">
+          <div className="w-10 h-10 rounded-full border-2 border-black bg-[#36B37E] text-white flex items-center justify-center font-bold">
+            <ShieldPlus className="w-5 h-5 stroke-[2.5]" />
           </div>
           <div>
-            <h2 className="text-lg font-extrabold text-stone-900 leading-tight">
+            <h2 className="text-sm font-black text-black leading-tight">
               {isKh ? 'បន្ថែមវ៉ាក់សាំងថ្មី' : 'Add Custom Vaccination'}
             </h2>
-            <p className="text-xs text-stone-500 font-medium">
+            <p className="text-[11px] text-stone-500 font-bold">
               {child.name}
             </p>
           </div>
         </div>
 
         {/* Form */}
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} className="space-y-3">
           <div>
-            <label className="block text-xs font-semibold text-stone-700 mb-1">
-              {isKh ? 'ឈ្មោះវ៉ាក់សាំង (អង់គ្លេស)' : 'Vaccine Name (English) *'}
+            <label className="block text-xs font-black text-black mb-1">
+              {isKh ? 'ឈ្មោះវ៉ាក់សាំង (អង់គ្លេស) *' : 'Vaccine Name (English) *'}
             </label>
             <input
               type="text"
@@ -92,32 +92,32 @@ export const AddVaccineModal: React.FC<AddVaccineModalProps> = ({
               value={nameEn}
               onChange={(e) => setNameEn(e.target.value)}
               placeholder="e.g. Hepatitis A Booster, COVID-19"
-              className="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-stone-900 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              className="w-full px-3 py-2 bg-[#FAF7EE] border-2 border-black rounded-2xl text-black text-xs font-bold focus:outline-none focus:bg-white"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-stone-700 mb-1">
-              {isKh ? 'ឈ្មោះវ៉ាក់សាំង (ភាសាខ្មែរ - ស្រេចចិត្ត)' : 'Vaccine Name (Khmer - Optional)'}
+            <label className="block text-xs font-black text-black mb-1">
+              {isKh ? 'ឈ្មោះវ៉ាក់សាំង (ភាសាខ្មែរ)' : 'Vaccine Name (Khmer - Optional)'}
             </label>
             <input
               type="text"
               value={nameKh}
               onChange={(e) => setNameKh(e.target.value)}
               placeholder="ឧ. វ៉ាក់សាំងការពារជំងឺរលាកថ្លើមប្រភេទ ក"
-              className="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-stone-900 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              className="w-full px-3 py-2 bg-[#FAF7EE] border-2 border-black rounded-2xl text-black text-xs font-bold focus:outline-none focus:bg-white"
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-2 gap-2">
             <div>
-              <label className="block text-xs font-semibold text-stone-700 mb-1">
+              <label className="block text-xs font-black text-black mb-1">
                 {isKh ? 'ប្រភេទ' : 'Category'}
               </label>
               <select
                 value={category}
                 onChange={(e) => setCategory(e.target.value as VaccineCategoryType)}
-                className="w-full px-3 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-stone-900 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                className="w-full px-2.5 py-2 bg-[#FAF7EE] border-2 border-black rounded-2xl text-black text-xs font-bold focus:outline-none focus:bg-white"
               >
                 <option value="BCG">BCG</option>
                 <option value="OPV">OPV (Polio)</option>
@@ -128,15 +128,15 @@ export const AddVaccineModal: React.FC<AddVaccineModalProps> = ({
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-stone-700 mb-1">
+              <label className="block text-xs font-black text-black mb-1">
                 {isKh ? 'ស្ថានភាព' : 'Status'}
               </label>
               <select
                 value={isCompleted ? 'completed' : 'scheduled'}
                 onChange={(e) => setIsCompleted(e.target.value === 'completed')}
-                className="w-full px-3 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-stone-900 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                className="w-full px-2.5 py-2 bg-[#FAF7EE] border-2 border-black rounded-2xl text-black text-xs font-bold focus:outline-none focus:bg-white"
               >
-                <option value="scheduled">{isKh ? 'បានកំណត់ពេល (Scheduled)' : 'Scheduled'}</option>
+                <option value="scheduled">{isKh ? 'គ្រោងទុក (Scheduled)' : 'Scheduled'}</option>
                 <option value="completed">{isKh ? 'បានចាក់រួច (Completed)' : 'Completed'}</option>
               </select>
             </div>
@@ -144,61 +144,61 @@ export const AddVaccineModal: React.FC<AddVaccineModalProps> = ({
 
           {!isCompleted ? (
             <div>
-              <label className="block text-xs font-semibold text-stone-700 mb-1 flex items-center gap-1">
-                <Calendar className="w-3.5 h-3.5 text-stone-500" />
-                {isKh ? 'ថ្ងៃកំណត់ចាក់ (Due Date)' : 'Due Date'}
+              <label className="block text-xs font-black text-black mb-1 flex items-center gap-1">
+                <Calendar className="w-3.5 h-3.5 text-black stroke-[2.5]" />
+                <span>{isKh ? 'ថ្ងៃកំណត់ចាក់' : 'Due Date'}</span>
               </label>
               <input
                 type="date"
                 required
                 value={dueDate}
                 onChange={(e) => setDueDate(e.target.value)}
-                className="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-stone-900 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                className="w-full px-3 py-2 bg-[#FAF7EE] border-2 border-black rounded-2xl text-black text-xs font-bold focus:outline-none focus:bg-white"
               />
             </div>
           ) : (
-            <div className="space-y-3 p-3 bg-emerald-50/50 rounded-2xl border border-emerald-200">
+            <div className="space-y-2.5 p-3 bg-[#E8F8F0] rounded-2xl border-2 border-black">
               <div>
-                <label className="block text-xs font-semibold text-stone-700 mb-1 flex items-center gap-1">
-                  <Calendar className="w-3.5 h-3.5 text-emerald-600" />
-                  {isKh ? 'កាលបរិច្ឆេទចាក់ (Administered Date)' : 'Administered Date'}
+                <label className="block text-xs font-black text-black mb-1 flex items-center gap-1">
+                  <Calendar className="w-3.5 h-3.5 text-black stroke-[2.5]" />
+                  <span>{isKh ? 'កាលបរិច្ឆេទចាក់' : 'Administered Date'}</span>
                 </label>
                 <input
                   type="date"
                   required
                   value={completedDate}
                   onChange={(e) => setCompletedDate(e.target.value)}
-                  className="w-full px-3.5 py-2 bg-white border border-stone-200 rounded-xl text-stone-900 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                  className="w-full px-3 py-1.5 bg-white border border-black rounded-xl text-black text-xs font-bold focus:outline-none"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-stone-700 mb-1 flex items-center gap-1">
-                  <Building2 className="w-3.5 h-3.5 text-emerald-600" />
-                  {isKh ? 'មន្ទីរពេទ្យ / មណ្ឌលសុខភាព' : 'Hospital / Health Center'}
+                <label className="block text-xs font-black text-black mb-1 flex items-center gap-1">
+                  <Building2 className="w-3.5 h-3.5 text-black stroke-[2.5]" />
+                  <span>{isKh ? 'មន្ទីរពេទ្យ / មណ្ឌលសុខភាព' : 'Hospital / Health Center'}</span>
                 </label>
                 <input
                   type="text"
                   value={hospital}
                   onChange={(e) => setHospital(e.target.value)}
                   placeholder="e.g. National Pediatric Hospital"
-                  className="w-full px-3.5 py-2 bg-white border border-stone-200 rounded-xl text-stone-900 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                  className="w-full px-3 py-1.5 bg-white border border-black rounded-xl text-black text-xs font-bold focus:outline-none"
                 />
               </div>
             </div>
           )}
 
           <div>
-            <label className="block text-xs font-semibold text-stone-700 mb-1 flex items-center gap-1">
-              <FileText className="w-3.5 h-3.5 text-stone-500" />
-              {isKh ? 'ចំណាំ (Notes)' : 'Notes (Optional)'}
+            <label className="block text-xs font-black text-black mb-1 flex items-center gap-1">
+              <FileText className="w-3.5 h-3.5 text-black stroke-[2.5]" />
+              <span>{isKh ? 'ចំណាំ' : 'Notes (Optional)'}</span>
             </label>
             <input
               type="text"
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              placeholder="e.g. Batch #, doctor remarks"
-              className="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-stone-900 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              placeholder="e.g. Batch #, remarks"
+              className="w-full px-3 py-2 bg-[#FAF7EE] border-2 border-black rounded-2xl text-black text-xs font-bold focus:outline-none focus:bg-white"
             />
           </div>
 
@@ -206,15 +206,15 @@ export const AddVaccineModal: React.FC<AddVaccineModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 py-3 px-4 bg-stone-100 hover:bg-stone-200 text-stone-700 font-semibold rounded-xl text-xs transition-colors"
+              className="flex-1 py-2.5 px-3 bg-white hover:bg-stone-50 text-black font-black rounded-2xl text-xs border-2 border-black active:translate-y-0.5 transition-all"
             >
-              {t.cancel}
+              {t.cancel || 'Cancel'}
             </button>
             <button
               type="submit"
-              className="flex-1 py-3 px-4 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl text-xs shadow-md transition-colors flex items-center justify-center gap-1.5"
+              className="flex-1 py-2.5 px-3 bg-[#36B37E] hover:bg-[#2FA270] text-white font-black rounded-2xl text-xs border-2 border-black shadow-xs active:translate-y-0.5 transition-all flex items-center justify-center gap-1.5"
             >
-              <CheckCircle2 className="w-4 h-4" />
+              <CheckCircle2 className="w-4 h-4 stroke-[2.5]" />
               <span>{isKh ? 'រក្សាទុកវ៉ាក់សាំង' : 'Save Vaccine'}</span>
             </button>
           </div>

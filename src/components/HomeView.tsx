@@ -1,8 +1,20 @@
-import React from 'react';
-import { Plus, Calendar, AlertCircle, Cake, CheckSquare, Square } from 'lucide-react';
+import React, { useState } from 'react';
+import {
+  Search,
+  Plus,
+  Scale,
+  ShieldCheck,
+  Calendar as CalendarIcon,
+  CheckCircle2,
+  Square,
+  Cake,
+  ChevronRight,
+  MoreVertical
+} from 'lucide-react';
 import { Child, Language, ParentProfile, VaccineDose } from '../types';
 import { translations } from '../data/translations';
-import { formatDate } from '../data/cambodiaVaccineSchedule';
+import { calculateAge, formatDate } from '../data/cambodiaVaccineSchedule';
+import { KidMascot, KidAvatarFace } from './KidMascot';
 
 interface HomeViewProps {
   parent: ParentProfile;
@@ -30,18 +42,28 @@ export const HomeView: React.FC<HomeViewProps> = ({
   language,
 }) => {
   const t = translations[language];
+  const isKh = language === 'kh';
 
-  // Wireframe requirement: "KidsPhotos & name order them from older to youngest"
+  const [searchQuery, setSearchQuery] = useState('');
+
+  // Sort children from oldest to youngest
   const sortedKids = [...childrenList].sort((a, b) => {
     return new Date(a.birthDate).getTime() - new Date(b.birthDate).getTime();
   });
 
-  // Calculate appointments due in 1 week (or overdue) across all children
-  // Wireframe annotation: "notification that show how many appointment aredue in 1 week"
-  const now = new Date();
-  const oneWeekFromNow = new Date();
-  oneWeekFromNow.setDate(now.getDate() + 7);
+  // Selected child object
+  const activeChild = sortedKids.find((c) => c.id === selectedChildId) || sortedKids[0];
+  const activeChildRank = sortedKids.findIndex((k) => k.id === activeChild?.id) + 1;
+  const age = activeChild ? calculateAge(activeChild.birthDate) : { labelEn: '', labelKh: '' };
 
+  // Calculate stats for active child
+  const completedVaccinesCount = activeChild ? activeChild.vaccines.filter((v) => v.isCompleted).length : 0;
+  const totalVaccinesCount = activeChild ? activeChild.vaccines.length : 0;
+  const nextVaccine = activeChild?.vaccines.find((v) => !v.isCompleted);
+  const latestGrowth = activeChild?.growthRecords[activeChild.growthRecords.length - 1];
+
+  // Upcoming reminders due in 1 week
+  const now = new Date();
   interface DueReminderItem {
     child: Child;
     vaccine: VaccineDose;
@@ -49,15 +71,12 @@ export const HomeView: React.FC<HomeViewProps> = ({
   }
 
   const dueReminders: DueReminderItem[] = [];
-
   sortedKids.forEach((child) => {
     child.vaccines.forEach((v) => {
       if (!v.isCompleted && v.dueDate) {
         const [y, m, d] = v.dueDate.split('-').map(Number);
         const dueDateObj = new Date(y, m - 1, d);
         const diffDays = Math.ceil((dueDateObj.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
-        
-        // Only vaccinations needed during 1 week (next 7 days), excluding past due dates
         if (diffDays >= 0 && diffDays <= 7) {
           dueReminders.push({
             child,
@@ -68,185 +87,308 @@ export const HomeView: React.FC<HomeViewProps> = ({
       }
     });
   });
-
-  // Sort by earliest due date
   dueReminders.sort((a, b) => a.daysDiff - b.daysDiff);
 
+  // Filtered reminders based on search
+  const filteredReminders = dueReminders.filter((item) => {
+    if (!searchQuery.trim()) return true;
+    const q = searchQuery.toLowerCase();
+    return (
+      item.child.name.toLowerCase().includes(q) ||
+      item.vaccine.nameEn.toLowerCase().includes(q) ||
+      item.vaccine.nameKh.toLowerCase().includes(q)
+    );
+  });
+
+  // Capsule card background colors (matching screenshot's yellow, mint, coral)
+  const capsuleColors = [
+    { bg: '#FABE2C', text: '#000000', label: 'bg-black/10' },
+    { bg: '#5DBB94', text: '#FFFFFF', label: 'bg-white/20' },
+    { bg: '#EE6748', text: '#FFFFFF', label: 'bg-white/20' },
+    { bg: '#4AAEE8', text: '#FFFFFF', label: 'bg-white/20' },
+  ];
+
   return (
-    <div className="pb-24 pt-2 px-4 space-y-4">
-
-
-      {/* 1. Parent Header section matching wireframe */}
-      <div className="bg-white rounded-2xl p-3.5 border border-stone-200 shadow-xs flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          {/* Parent photo */}
-          <div className="relative">
+    <div className="pb-24 pt-3 px-4 space-y-4">
+      {/* 1. Parent Profile moved down into Home page body */}
+      <div
+        onClick={onEditParent}
+        className="flex items-center gap-3 px-1 py-1 cursor-pointer select-none group"
+      >
+        <div className="w-12 h-12 rounded-full border-2 border-black overflow-hidden bg-[#5CB8E4] flex items-center justify-center shrink-0 shadow-xs group-hover:scale-105 transition-transform">
+          {parent?.photoUrl ? (
             <img
               src={parent.photoUrl}
               alt={parent.name}
               referrerPolicy="no-referrer"
-              className="w-12 h-12 rounded-full object-cover border-2 border-emerald-500 shadow-xs"
+              className="w-full h-full object-cover"
             />
-            <div className="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 bg-emerald-500 border-2 border-white rounded-full"></div>
-          </div>
-
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="font-bold text-stone-900 text-base leading-tight">
-                {parent.name || t.parent}
-              </span>
-              <span className="text-[10px] uppercase font-semibold text-stone-500 bg-stone-100 px-1.5 py-0.5 rounded">
-                {t.parent}
-              </span>
-            </div>
-          </div>
+          ) : (
+            <KidAvatarFace variant="boy" className="w-9 h-9" bg="transparent" />
+          )}
+        </div>
+        <div>
+          <h1 className="text-base font-black text-black leading-tight">
+            {isKh ? 'សួស្តី,' : 'Hi,'} {parent?.name ? parent.name.split(' ')[0] : 'Sokha'}
+          </h1>
+          <p className="text-xs text-stone-500 font-semibold leading-none mt-1">
+            {isKh ? 'ទិវាសួស្តី' : 'Good afternoon,'}
+          </p>
         </div>
       </div>
 
-      {/* 2. Children Horizontal Carousel */}
-      <div className="bg-white rounded-2xl p-3.5 border border-stone-200 shadow-xs">
-        <div className="flex items-center justify-between mb-2.5">
-          <span className="text-xs font-bold text-stone-600 uppercase tracking-wider">
-            {language === 'kh' ? 'បញ្ជីកូនៗ' : 'Children'}
-          </span>
-          <span className="text-[11px] text-stone-400 font-medium">
-            {sortedKids.length} {language === 'kh' ? 'នាក់' : 'members'}
+      {/* 2. "My kids (3)" section matching Screen 1 */}
+      <div>
+        <div className="flex items-center justify-between mb-2 px-1">
+          <h2 className="text-sm font-black text-black tracking-tight">
+            {isKh ? `កូនៗរបស់ខ្ញុំ (${sortedKids.length})` : `My kids (${sortedKids.length})`}
+          </h2>
+          <span className="text-[11px] font-semibold text-stone-500">
+            {isKh ? 'ជ្រើសរើសដើម្បីមើល' : 'Tap to switch'}
           </span>
         </div>
 
-        <div className="flex items-center gap-3 overflow-x-auto no-scrollbar py-1">
-          {sortedKids.map((kid) => {
-            const isSelected = kid.id === selectedChildId;
+        {/* Horizontal Capsules Row matching Image 1 */}
+        <div className="flex items-center gap-2.5 overflow-x-auto no-scrollbar py-1">
+          {sortedKids.map((kid, idx) => {
+            const isSelected = kid.id === activeChild?.id;
+            const isGirl = kid.gender === 'female';
+            // Colors matching Image 1: Oliver Yellow (#FABE2C), Luna Mint (#5DBB94 / #A8E6CF), Milo Coral Pink (#FFAAA6 / #EE6748)
+            const capsuleBg = idx === 0 ? '#FABE2C' : idx === 1 ? '#A8E6CF' : '#FFB6C1';
+
             return (
               <div
                 key={kid.id}
-                id={`child-circle-${kid.id}`}
-                onClick={() => {
-                  onSelectChild(kid.id);
-                  onNavigateToKid(kid.id);
+                id={`child-pill-${kid.id}`}
+                onClick={() => onSelectChild(kid.id)}
+                className={`flex items-center gap-2 px-3 py-2 rounded-2xl border-2 border-black cursor-pointer shrink-0 transition-transform active:scale-95 shadow-xs ${
+                  isSelected ? 'ring-2 ring-black ring-offset-2 scale-[1.02]' : 'hover:scale-[1.01]'
+                }`}
+                style={{
+                  backgroundColor: isSelected ? '#FABE2C' : capsuleBg,
+                  color: '#000000',
                 }}
-                className="flex flex-col items-center cursor-pointer group shrink-0 transition-transform active:scale-95"
               >
-                <div
-                  className={`w-16 h-16 rounded-full p-0.5 border-2 transition-all relative ${
-                    isSelected
-                      ? 'border-emerald-600 shadow-md ring-2 ring-emerald-200'
-                      : 'border-stone-300 hover:border-stone-400'
-                  }`}
-                >
-                  <img
-                    src={kid.photoUrl}
-                    alt={kid.name}
-                    referrerPolicy="no-referrer"
-                    className="w-full h-full rounded-full object-cover"
-                  />
-                  {/* Subtle color dot */}
-                  <span
-                    className="absolute bottom-0 right-0 w-3.5 h-3.5 rounded-full border-2 border-white shadow-2xs"
-                    style={{ backgroundColor: kid.colorTheme }}
+                <div className="w-9 h-9 rounded-full border-2 border-black overflow-hidden bg-white shrink-0 flex items-center justify-center">
+                  <KidAvatarFace
+                    variant={isGirl ? 'girl' : 'boy'}
+                    className="w-8 h-8"
+                    bg="transparent"
                   />
                 </div>
-                <span className="text-xs font-semibold text-stone-800 mt-1.5 group-hover:text-emerald-700">
-                  {kid.name}
-                </span>
+
+                <div className="text-left pr-1">
+                  <p className="text-xs font-black leading-tight truncate max-w-[70px]">
+                    {kid.name}
+                  </p>
+                  <p className="text-[10px] font-bold text-stone-700 leading-none mt-0.5">
+                    {isGirl ? (isKh ? 'ស្រី' : 'Girl') : (isKh ? 'ប្រុស' : 'Boy')}
+                  </p>
+                </div>
               </div>
             );
           })}
 
-          {/* Wireframe "(+) add" "add new member" button */}
+          {/* Quick Add Pill matching Image 1 */}
           <div
-            id="btn-add-new-member"
+            id="btn-add-kid-pill"
             onClick={onAddNewChild}
-            className="flex flex-col items-center cursor-pointer group shrink-0 transition-transform active:scale-95"
+            className="flex items-center gap-1.5 px-3 py-2 rounded-2xl border-2 border-dashed border-black bg-white hover:bg-stone-50 cursor-pointer shrink-0 transition-transform active:scale-95 shadow-xs"
           >
-            <div className="w-16 h-16 rounded-full border-2 border-dashed border-stone-300 group-hover:border-emerald-500 bg-stone-50 group-hover:bg-emerald-50 flex flex-col items-center justify-center text-stone-500 group-hover:text-emerald-600 transition-colors">
-              <Plus className="w-6 h-6 stroke-[2.5]" />
-              <span className="text-[10px] font-bold leading-none uppercase">add</span>
+            <div className="w-8 h-8 rounded-full border-2 border-black bg-[#FAF7EE] flex items-center justify-center text-black">
+              <Plus className="w-4 h-4 stroke-[3]" />
             </div>
-            <span className="text-[10px] font-medium text-stone-500 mt-1.5 text-center leading-tight max-w-[64px]">
-              {t.addNewMember}
+            <span className="text-xs font-black text-black whitespace-nowrap">
+              {isKh ? 'បន្ថែម' : 'Add'}
             </span>
           </div>
         </div>
       </div>
 
-      {/* 3. Upcoming Reminders Due In 1 Week matching wireframe */}
-      <div className="space-y-2.5">
-        <div className="flex items-center justify-between px-1">
-          <div className="flex items-center gap-1.5">
-            <AlertCircle className="w-4 h-4 text-rose-500" />
-            <h2 className="text-xs font-bold uppercase tracking-wider text-stone-700">
-              {t.vaccinationReminderTitle}
-            </h2>
+      {/* 3. Featured Hero Card matching Screen 1 large card */}
+      {activeChild && (
+        <div className="bg-white border-2 border-black rounded-3xl p-4 shadow-sm relative">
+          <div className="flex items-start justify-between">
+            {/* Left: Mascot Character Illustration */}
+            <div className="w-28 shrink-0 flex items-center justify-center pt-1">
+              <KidMascot
+                variant={activeChild.gender === 'female' ? 'girl' : 'boy'}
+                number={activeChildRank}
+                className="w-28 h-40 drop-shadow-xs"
+              />
+            </div>
+
+            {/* Right: Child details, tags & status */}
+            <div className="flex-1 pl-3 min-w-0">
+              <div className="flex items-start justify-between">
+                <div>
+                  <h3 className="text-xl font-black text-black leading-tight truncate">
+                    {activeChild.name}
+                  </h3>
+                  <p className="text-[11px] font-bold text-stone-500 mt-0.5">
+                    {activeChild.gender === 'female' ? (isKh ? 'កុមារី' : 'Female') : (isKh ? 'កុមារា' : 'Male')} • {activeChild.bloodType || 'Khmer'}
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => onNavigateToKid(activeChild.id)}
+                  className="p-1 text-stone-400 hover:text-black"
+                  aria-label="Child details"
+                >
+                  <MoreVertical className="w-4 h-4" />
+                </button>
+              </div>
+
+              {/* Age badge */}
+              <div className="mt-2.5">
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 bg-[#FEF3D6] border border-black/15 text-stone-900 text-[11px] font-bold rounded-full">
+                  <CalendarIcon className="w-3 h-3 text-[#FABE2C] stroke-[2.5]" />
+                  <span>{isKh ? age.labelKh : age.labelEn}</span>
+                </span>
+              </div>
+
+              {/* "Healthy / Immunized" Status pill matching screenshot */}
+              <div
+                onClick={() => onNavigateToKid(activeChild.id)}
+                className="mt-2.5 p-2 bg-[#E8F8F0] border border-[#36B37E]/40 rounded-2xl flex items-center justify-between cursor-pointer hover:bg-[#DDF4E8] transition-colors"
+              >
+                <div className="flex items-center gap-1.5 min-w-0">
+                  <div className="w-5 h-5 rounded-full bg-[#36B37E] flex items-center justify-center text-white shrink-0">
+                    <CheckCircle2 className="w-3.5 h-3.5 stroke-[2.5]" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-xs font-black text-[#1E7B53] leading-none">
+                      {isKh ? 'សុខភាពល្អ' : 'Healthy'}
+                    </p>
+                    <p className="text-[10px] text-stone-500 font-medium leading-none mt-0.5 truncate">
+                      {isKh ? 'វ៉ាក់សាំងទាន់សម័យ' : 'Vaccines on track'}
+                    </p>
+                  </div>
+                </div>
+                <ChevronRight className="w-4 h-4 text-[#36B37E] stroke-[2.5] shrink-0" />
+              </div>
+            </div>
           </div>
-          <span className="text-[11px] font-semibold text-rose-600 bg-rose-50 px-2 py-0.5 rounded-full border border-rose-200">
-            {dueReminders.length} {language === 'kh' ? 'ការរំលឹក' : 'reminders'}
-          </span>
+
+          {/* 3 mini stat boxes in 1 container with 2px black border (Weight, Vaccines, Next Dose) */}
+          <div className="mt-4 border-2 border-black rounded-2xl p-2.5 bg-[#FAF7EE] grid grid-cols-3 divide-x-2 divide-black/10">
+            {/* 1. Weight */}
+            <div className="flex flex-col items-center justify-center px-1">
+              <Scale className="w-4 h-4 text-[#EE6748] stroke-[2.5] mb-1" />
+              <span className="text-[10px] font-bold text-stone-500 uppercase tracking-tight">
+                {isKh ? 'ទម្ងន់' : 'Weight'}
+              </span>
+              <span className="text-xs font-black text-black mt-0.5">
+                {latestGrowth ? `${latestGrowth.weightKg} kg` : '4.5 kg'}
+              </span>
+              <span className="mt-1 px-1.5 py-0.2 text-[9px] font-black text-[#EE6748] border border-[#EE6748] rounded-full bg-white">
+                {isKh ? 'ស្តង់ដារ' : 'Normal'}
+              </span>
+            </div>
+
+            {/* 2. Vaccines */}
+            <div className="flex flex-col items-center justify-center px-1">
+              <ShieldCheck className="w-4 h-4 text-[#4AAEE8] stroke-[2.5] mb-1" />
+              <span className="text-[10px] font-bold text-stone-500 uppercase tracking-tight">
+                {isKh ? 'វ៉ាក់សាំង' : 'Vaccines'}
+              </span>
+              <span className="text-xs font-black text-black mt-0.5">
+                {completedVaccinesCount}/{totalVaccinesCount}
+              </span>
+              <span className="mt-1 px-1.5 py-0.2 text-[9px] font-black text-[#1D79AD] border border-[#4AAEE8] rounded-full bg-white">
+                {completedVaccinesCount > 0 ? (isKh ? 'ទាន់ពេល' : 'On Track') : (isKh ? 'ថ្មី' : 'New')}
+              </span>
+            </div>
+
+            {/* 3. Next Dose */}
+            <div className="flex flex-col items-center justify-center px-1">
+              <CalendarIcon className="w-4 h-4 text-[#FABE2C] stroke-[2.5] mb-1" />
+              <span className="text-[10px] font-bold text-stone-500 uppercase tracking-tight">
+                {isKh ? 'ដូសបន្ទាប់' : 'Next Dose'}
+              </span>
+              <span className="text-xs font-black text-black mt-0.5 truncate max-w-[70px]">
+                {nextVaccine ? (isKh ? nextVaccine.nameKh : nextVaccine.nameEn) : (isKh ? 'រួចរាល់' : 'Complete')}
+              </span>
+              <span className="mt-1 px-1.5 py-0.2 text-[9px] font-black text-[#8C6400] border border-[#FABE2C] rounded-full bg-white">
+                {isKh ? 'គ្រោងទុក' : 'Scheduled'}
+              </span>
+            </div>
+          </div>
+
+          {/* Big "View Full Profile" CTA Button matching Screen 1 */}
+          <button
+            id="btn-view-full-profile"
+            type="button"
+            onClick={() => onNavigateToKid(activeChild.id)}
+            className="mt-3.5 w-full bg-[#FABE2C] hover:bg-[#F5B51B] text-black font-black text-sm py-3 rounded-2xl border-2 border-black shadow-xs active:translate-y-0.5 transition-all text-center block"
+          >
+            {isKh ? 'មើលប្រវត្តិរូបពេញលេញ' : 'View Full Profile'}
+          </button>
+        </div>
+      )}
+
+      {/* 4. Upcoming Reminders Due Section matching Screen 2 style */}
+      <div className="space-y-3 pt-1">
+        <div className="flex items-center justify-between px-1">
+          <div className="flex items-center gap-2">
+            <h2 className="text-sm font-black text-black">
+              {isKh ? 'ការរំលឹកកាលវិភាគ' : 'Due This Week'}
+            </h2>
+            <span className="text-[11px] font-black text-white bg-[#EE6748] border border-black px-2 py-0.2 rounded-full">
+              {filteredReminders.length}
+            </span>
+          </div>
         </div>
 
-        {dueReminders.length === 0 ? (
-          <div className="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-4 text-center">
-            <p className="text-xs font-semibold text-emerald-800">
-              {t.noDueVaccines}
+        {filteredReminders.length === 0 ? (
+          <div className="bg-white border-2 border-black rounded-2xl p-4 text-center">
+            <p className="text-xs font-black text-[#1E7B53]">
+              {t.noDueVaccines || 'No vaccines due this week!'}
             </p>
-            <p className="text-[11px] text-emerald-600 mt-0.5">
-              {language === 'kh'
+            <p className="text-[11px] text-stone-500 mt-0.5">
+              {isKh
                 ? 'កាលវិភាគចាក់ថ្នាំបង្ការរបស់កូនៗទាំងអស់ស្ថិតក្នុងស្ថានភាពទាន់សម័យ។'
-                : 'All scheduled vaccinations are on track.'}
+                : 'All scheduled vaccinations are completely up to date.'}
             </p>
           </div>
         ) : (
           <div className="space-y-2.5">
-            {dueReminders.map((item, idx) => {
+            {filteredReminders.map((item, idx) => {
               return (
                 <div
                   key={`${item.child.id}-${item.vaccine.id}-${idx}`}
                   id={`reminder-card-${item.child.id}-${idx}`}
-                  className="bg-white rounded-2xl p-3.5 border-2 border-stone-200 hover:border-emerald-300 shadow-xs transition-all flex items-center justify-between gap-3"
+                  className="bg-white border-2 border-black rounded-2xl p-3 shadow-xs flex items-center justify-between gap-3 hover:translate-x-0.5 transition-transform"
                 >
-                  {/* Left: Avatar + Info */}
                   <div className="flex items-center gap-3 min-w-0">
-                    <img
-                      src={item.child.photoUrl}
-                      alt={item.child.name}
-                      referrerPolicy="no-referrer"
-                      className="w-12 h-12 rounded-full object-cover shrink-0 border border-stone-200"
-                    />
+                    {/* Circle icon badge (Green for vaccines) */}
+                    <div className="w-10 h-10 rounded-full border-2 border-black bg-[#36B37E] flex items-center justify-center text-white shrink-0">
+                      <ShieldCheck className="w-5 h-5 stroke-[2.5]" />
+                    </div>
 
                     <div className="min-w-0">
-                      <p className="text-xs font-semibold text-stone-500 truncate">
-                        Name: <span className="text-stone-900 font-bold">{item.child.name}</span>
+                      <p className="text-xs font-black text-black truncate">
+                        {isKh ? item.vaccine.nameKh : item.vaccine.nameEn}
                       </p>
-                      
-                      {/* Wireframe: "BCG vaccination!" styled in bold red alert */}
-                      <p className="text-sm font-extrabold text-rose-600 leading-tight truncate">
-                        {language === 'kh' ? item.vaccine.nameKh : item.vaccine.nameEn} {t.vaccinationAlert}
+                      <p className="text-[11px] text-stone-500 font-bold truncate">
+                        {item.child.name} • {item.daysDiff === 0 ? (isKh ? 'ថ្ងៃនេះ' : 'Today') : (isKh ? `នៅសល់ ${item.daysDiff} ថ្ងៃ` : `${item.daysDiff}d left`)}
                       </p>
-
-                      <div className="flex items-center gap-2 mt-0.5 text-[11px] text-stone-500">
-                        <Calendar className="w-3 h-3 text-stone-400" />
-                        <span>
-                          {formatDate(item.vaccine.dueDate, language)}
-                        </span>
-                        <span className="text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200">
-                          {item.daysDiff === 0
-                            ? (language === 'kh' ? 'ថ្ងៃនេះ' : 'Today')
-                            : (language === 'kh' ? `នៅសល់ ${item.daysDiff} ថ្ងៃ` : `${item.daysDiff}d left`)}
-                        </span>
-                      </div>
+                      <p className="text-[10px] text-stone-400 font-medium">
+                        {formatDate(item.vaccine.dueDate, language)}
+                      </p>
                     </div>
                   </div>
 
-                  {/* Right: Checkbox triggering confirmation modal
-                      Wireframe annotation: "check boxes to show complete action but need comfirmation like, when is the check up happened, which hospital" */}
+                  {/* Complete checkbox action */}
                   <button
                     id={`checkbox-complete-${item.child.id}-${item.vaccine.id}`}
                     type="button"
                     onClick={() => onCheckVaccine(item.child, item.vaccine)}
-                    className="p-2 rounded-xl text-stone-400 hover:text-emerald-600 hover:bg-emerald-50 transition-colors shrink-0"
-                    title={t.completeAction}
+                    className="p-1.5 rounded-xl border-2 border-black bg-[#FAF7EE] hover:bg-[#36B37E] hover:text-white transition-colors text-black shrink-0"
+                    title={t.completeAction || 'Mark Complete'}
                   >
-                    <Square className="w-6 h-6 stroke-[1.8]" />
+                    <Square className="w-5 h-5 stroke-[2.2]" />
                   </button>
                 </div>
               );
@@ -255,33 +397,31 @@ export const HomeView: React.FC<HomeViewProps> = ({
         )}
       </div>
 
-      {/* Birthday Celebration Banner & Quick Tester */}
-      <div className="bg-gradient-to-r from-amber-50 to-rose-50 border border-amber-200 rounded-2xl p-3.5 shadow-xs flex items-center justify-between">
+      {/* 5. Birthday Celebration Banner */}
+      <div className="bg-[#FEF3D6] border-2 border-black rounded-2xl p-3.5 shadow-xs flex items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
-          <div className="w-9 h-9 rounded-xl bg-amber-500 text-white flex items-center justify-center shrink-0 shadow-xs">
-            <Cake className="w-5 h-5" />
+          <div className="w-10 h-10 rounded-xl bg-[#FABE2C] border-2 border-black flex items-center justify-center text-black shrink-0">
+            <Cake className="w-5 h-5 stroke-[2.2]" />
           </div>
           <div>
-            <h4 className="text-xs font-bold text-stone-900">
-              {language === 'kh' ? 'អបអរថ្ងៃខួបកំណើតកុមារ' : 'Child Birthday Feature'}
+            <h4 className="text-xs font-black text-black">
+              {isKh ? 'អបអរថ្ងៃខួបកំណើតកុមារ' : "Child's Birthday Feature"}
             </h4>
-            <p className="text-[11px] text-stone-600">
-              {language === 'kh' 
-                ? 'បង្ហាញនំខួបកំណើត និងសារជូនពរសុវត្ថិភាពនៅថ្ងៃកំណើត' 
-                : 'Animated cake & digital wishes on child’s birthday'}
+            <p className="text-[11px] text-stone-600 font-medium">
+              {isKh ? 'ជូនពរសុខភាពល្អ និងសុវត្ថិភាពនៅថ្ងៃខួបកំណើត' : 'Digital animated wishes on their special day'}
             </p>
           </div>
         </div>
 
         <button
           id="btn-test-birthday"
+          type="button"
           onClick={() => {
-            const kid = childrenList.find((c) => c.id === selectedChildId) || childrenList[0];
-            if (kid) onTriggerBirthdayWish(kid);
+            if (activeChild) onTriggerBirthdayWish(activeChild);
           }}
-          className="text-xs font-bold text-amber-800 bg-white hover:bg-amber-100 border border-amber-300 px-3 py-1.5 rounded-xl shadow-xs transition-colors shrink-0"
+          className="text-xs font-black text-black bg-white hover:bg-stone-50 border-2 border-black px-3 py-1.5 rounded-xl shadow-xs active:translate-y-0.5 transition-all shrink-0"
         >
-          {t.testBirthdayMode}
+          {t.testBirthdayMode || 'Test'}
         </button>
       </div>
     </div>

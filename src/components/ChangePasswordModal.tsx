@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { X, Lock, KeyRound, Check, AlertCircle, Eye, EyeOff, ShieldCheck } from 'lucide-react';
+import { X, Lock, KeyRound, Check, AlertCircle, Eye, EyeOff } from 'lucide-react';
 import { Language } from '../types';
 import { translations } from '../data/translations';
 
@@ -17,6 +17,7 @@ export const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({
   onClose,
 }) => {
   const t = translations[language];
+  const isKh = language === 'kh';
 
   const [currentInput, setCurrentInput] = useState('');
   const [newInput, setNewInput] = useState('');
@@ -29,44 +30,25 @@ export const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [isSuccess, setIsSuccess] = useState(false);
 
-  // Simple password strength calculation
-  const getPasswordStrength = (pwd: string) => {
-    if (!pwd) return { score: 0, label: '', color: 'bg-stone-200' };
-    if (pwd.length < 4) return { score: 1, label: language === 'kh' ? 'ខ្លីពេក' : 'Too Short', color: 'bg-rose-500' };
-    if (pwd.length < 6) return { score: 2, label: language === 'kh' ? 'មធ្យម' : 'Fair', color: 'bg-amber-500' };
-    const hasNum = /\d/.test(pwd);
-    const hasLetter = /[a-zA-Z]/.test(pwd);
-    if (pwd.length >= 8 && hasNum && hasLetter) {
-      return { score: 4, label: language === 'kh' ? 'រឹងមាំខ្លាំង' : 'Strong', color: 'bg-emerald-600' };
-    }
-    return { score: 3, label: language === 'kh' ? 'ល្អ' : 'Good', color: 'bg-teal-500' };
-  };
-
-  const strength = getPasswordStrength(newInput);
-
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg(null);
 
-    // Validate current password
     if (currentInput !== currentSavedPassword) {
-      setErrorMsg(t.passwordCurrentIncorrect);
+      setErrorMsg(t.passwordCurrentIncorrect || 'Current password is incorrect.');
       return;
     }
 
-    // Validate length
     if (newInput.trim().length < 4) {
-      setErrorMsg(t.passwordLengthError);
+      setErrorMsg(t.passwordLengthError || 'Password must be at least 4 characters.');
       return;
     }
 
-    // Validate match
     if (newInput !== confirmInput) {
-      setErrorMsg(t.passwordMismatchError);
+      setErrorMsg(t.passwordMismatchError || 'New passwords do not match.');
       return;
     }
 
-    // Success
     onSavePassword(newInput);
     setIsSuccess(true);
     setTimeout(() => {
@@ -75,54 +57,52 @@ export const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-900/60 backdrop-blur-xs">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
       <div 
         id="change-password-modal"
-        className="w-full max-w-sm bg-white rounded-3xl p-5 shadow-2xl border border-stone-200 relative animate-in fade-in zoom-in duration-200"
+        className="w-full max-w-sm bg-white rounded-3xl p-5 shadow-2xl border-2 border-black relative animate-in fade-in zoom-in-95 duration-150"
       >
-        {/* Header */}
-        <div className="flex items-center justify-between pb-3 border-b border-stone-100">
+        <div className="flex items-center justify-between pb-3 border-b-2 border-black/10">
           <div className="flex items-center gap-2.5">
-            <div className="p-2 rounded-xl bg-amber-100 text-amber-800">
-              <KeyRound className="w-5 h-5" />
+            <div className="w-10 h-10 rounded-full border-2 border-black bg-[#FEF3D6] flex items-center justify-center text-[#FABE2C]">
+              <KeyRound className="w-5 h-5 stroke-[2.5]" />
             </div>
             <div>
-              <h3 className="text-base font-bold text-stone-900">
-                {t.changePassword}
+              <h3 className="text-sm font-black text-black">
+                {t.changePassword || 'Change Password'}
               </h3>
-              <p className="text-xs text-stone-500">
-                {t.changePasswordSubtitle}
+              <p className="text-[11px] text-stone-500 font-bold">
+                {t.changePasswordSubtitle || 'Update your app PIN or password'}
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-1 rounded-full text-stone-400 hover:text-stone-700 hover:bg-stone-100"
+            className="p-1 rounded-full border border-black bg-[#FAF7EE] text-black hover:bg-stone-100 transition-colors"
           >
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4 stroke-[2.5]" />
           </button>
         </div>
 
         {isSuccess ? (
-          <div className="py-8 flex flex-col items-center justify-center text-center space-y-2">
-            <div className="w-14 h-14 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center animate-bounce">
-              <Check className="w-8 h-8 stroke-[3]" />
+          <div className="py-6 flex flex-col items-center justify-center text-center space-y-2">
+            <div className="w-12 h-12 rounded-full border-2 border-black bg-[#E8F8F0] text-[#36B37E] flex items-center justify-center animate-bounce">
+              <Check className="w-6 h-6 stroke-[3]" />
             </div>
-            <h4 className="text-base font-extrabold text-stone-900">
-              {t.passwordSuccessMsg}
+            <h4 className="text-sm font-black text-black">
+              {t.passwordSuccessMsg || 'Password Changed Successfully!'}
             </h4>
-            <p className="text-xs text-stone-500">
-              {language === 'kh' ? 'ពាក្យសម្ងាត់ថ្មីត្រូវបានរក្សាទុក' : 'New password is saved securely.'}
+            <p className="text-xs text-stone-500 font-bold">
+              {isKh ? 'ពាក្យសម្ងាត់ថ្មីត្រូវបានរក្សាទុក' : 'New password is saved securely.'}
             </p>
           </div>
         ) : (
-          <form onSubmit={handleSubmit} className="mt-4 space-y-3.5">
-            {/* Current Password Field */}
+          <form onSubmit={handleSubmit} className="mt-4 space-y-3">
             <div>
-              <label className="block text-xs font-semibold text-stone-700 mb-1 flex items-center justify-between">
-                <span>{t.currentPasswordLabel}</span>
-                <span className="text-[10px] text-stone-400 font-mono">
-                  {t.defaultPasswordNotice}
+              <label className="block text-xs font-black text-black mb-1 flex items-center justify-between">
+                <span>{t.currentPasswordLabel || 'Current Password'}</span>
+                <span className="text-[10px] text-stone-400 font-bold">
+                  {t.defaultPasswordNotice || 'Default: 1234'}
                 </span>
               </label>
               <div className="relative">
@@ -132,22 +112,21 @@ export const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({
                   value={currentInput}
                   onChange={(e) => setCurrentInput(e.target.value)}
                   placeholder="••••"
-                  className="w-full pl-3 pr-10 py-2 text-sm bg-white border border-stone-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 text-stone-900 font-mono"
+                  className="w-full pl-3 pr-10 py-2 text-xs bg-[#FAF7EE] border-2 border-black rounded-2xl focus:outline-none focus:bg-white text-black font-bold"
                 />
                 <button
                   type="button"
                   onClick={() => setShowCurrent(!showCurrent)}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-600 p-1"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-black p-1"
                 >
-                  {showCurrent ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  {showCurrent ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
                 </button>
               </div>
             </div>
 
-            {/* New Password Field */}
             <div>
-              <label className="block text-xs font-semibold text-stone-700 mb-1">
-                {t.newPasswordLabel}
+              <label className="block text-xs font-black text-black mb-1">
+                {t.newPasswordLabel || 'New Password'}
               </label>
               <div className="relative">
                 <input
@@ -155,36 +134,22 @@ export const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({
                   required
                   value={newInput}
                   onChange={(e) => setNewInput(e.target.value)}
-                  placeholder={language === 'kh' ? 'យ៉ាងតិច ៤ តួអក្សរ' : 'Min 4 characters or digits'}
-                  className="w-full pl-3 pr-10 py-2 text-sm bg-white border border-stone-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 text-stone-900 font-mono"
+                  placeholder="••••••••"
+                  className="w-full pl-3 pr-10 py-2 text-xs bg-[#FAF7EE] border-2 border-black rounded-2xl focus:outline-none focus:bg-white text-black font-bold"
                 />
                 <button
                   type="button"
                   onClick={() => setShowNew(!showNew)}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-600 p-1"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-black p-1"
                 >
-                  {showNew ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  {showNew ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
                 </button>
               </div>
-
-              {/* Password strength meter */}
-              {newInput && (
-                <div className="mt-1.5 flex items-center justify-between text-[10px]">
-                  <div className="flex gap-1 w-24 h-1.5 bg-stone-100 rounded-full overflow-hidden">
-                    <div
-                      className={`h-full transition-all ${strength.color}`}
-                      style={{ width: `${(strength.score / 4) * 100}%` }}
-                    />
-                  </div>
-                  <span className="font-semibold text-stone-500">{strength.label}</span>
-                </div>
-              )}
             </div>
 
-            {/* Confirm Password Field */}
             <div>
-              <label className="block text-xs font-semibold text-stone-700 mb-1">
-                {t.confirmPasswordLabel}
+              <label className="block text-xs font-black text-black mb-1">
+                {t.confirmPasswordLabel || 'Confirm New Password'}
               </label>
               <div className="relative">
                 <input
@@ -192,52 +157,38 @@ export const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({
                   required
                   value={confirmInput}
                   onChange={(e) => setConfirmInput(e.target.value)}
-                  placeholder="••••"
-                  className="w-full pl-3 pr-10 py-2 text-sm bg-white border border-stone-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 text-stone-900 font-mono"
+                  placeholder="••••••••"
+                  className="w-full pl-3 pr-10 py-2 text-xs bg-[#FAF7EE] border-2 border-black rounded-2xl focus:outline-none focus:bg-white text-black font-bold"
                 />
                 <button
                   type="button"
                   onClick={() => setShowConfirm(!showConfirm)}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-600 p-1"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-black p-1"
                 >
-                  {showConfirm ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  {showConfirm ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
                 </button>
               </div>
             </div>
 
-            {/* Error Message */}
             {errorMsg && (
-              <div className="p-2.5 bg-rose-50 border border-rose-200 rounded-xl flex items-center gap-2 text-xs text-rose-700">
-                <AlertCircle className="w-4 h-4 shrink-0 text-rose-500" />
-                <span>{errorMsg}</span>
-              </div>
+              <p className="text-xs font-bold text-[#EE6748] text-center bg-[#FDF0ED] p-2 rounded-xl border border-[#EE6748]">
+                {errorMsg}
+              </p>
             )}
 
-            {/* Security note */}
-            <div className="p-2.5 bg-stone-50 border border-stone-200 rounded-xl flex items-start gap-2 text-[11px] text-stone-500">
-              <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
-              <span>
-                {language === 'kh'
-                  ? 'ពាក្យសម្ងាត់នេះត្រូវបានរក្សាទុកនៅលើទូរស័ព្ទរបស់អ្នក ដើម្បីការពារទិន្នន័យសុខភាពកូនៗពេលគ្មានអ៊ីនធឺណិត។'
-                  : 'This password protects access to your child immunization data and is stored safely on this device.'}
-              </span>
-            </div>
-
-            {/* Actions */}
             <div className="flex gap-2 pt-2">
               <button
                 type="button"
                 onClick={onClose}
-                className="flex-1 py-2 text-xs font-semibold text-stone-600 bg-stone-100 hover:bg-stone-200 rounded-xl"
+                className="flex-1 py-2.5 text-xs font-black text-black bg-white hover:bg-stone-50 rounded-2xl border-2 border-black active:translate-y-0.5 transition-all"
               >
-                {t.cancel}
+                {t.cancel || 'Cancel'}
               </button>
               <button
-                id="btn-confirm-password"
                 type="submit"
-                className="flex-1 py-2 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-xs transition-colors"
+                className="flex-1 py-2.5 text-xs font-black text-black bg-[#FABE2C] hover:bg-[#F5B51B] rounded-2xl border-2 border-black shadow-xs active:translate-y-0.5 transition-all"
               >
-                {t.updatePasswordBtn}
+                {t.savePassword || 'Save'}
               </button>
             </div>
           </form>
