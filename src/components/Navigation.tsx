@@ -25,16 +25,15 @@ export const Navigation: React.FC<NavigationProps> = ({
   const isKh = language === 'kh';
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 max-w-md sm:max-w-lg md:max-w-xl mx-auto bg-[#FAF7EE] border-t-2 border-black z-30 px-3 py-1.5 shadow-lg select-none">
+    <nav className="shrink-0 sticky bottom-0 left-0 right-0 w-full bg-[#FAF7EE] border-t-2 border-black z-30 px-3 py-1.5 shadow-lg select-none pb-[max(0.375rem,env(safe-area-inset-bottom))]">
       <div className="flex justify-between items-center">
         {/* 1. Home */}
         <button
           id="nav-btn-home"
           type="button"
           onClick={() => onTabChange('home')}
-          className={`flex-1 flex flex-col items-center justify-center py-1 transition-all ${
-            activeTab === 'home' ? 'text-black font-extrabold' : 'text-stone-400 hover:text-black font-medium'
-          }`}
+          className={`flex-1 flex flex-col items-center justify-center py-1 transition-all ${activeTab === 'home' ? 'text-black font-extrabold' : 'text-stone-400 hover:text-black font-medium'
+            }`}
         >
           <Home className={`w-5 h-5 ${activeTab === 'home' ? 'stroke-[2.5]' : 'stroke-[1.8]'}`} />
           <span className="text-[10px] mt-0.5 tracking-tight">
@@ -47,9 +46,8 @@ export const Navigation: React.FC<NavigationProps> = ({
           id="nav-btn-calendar"
           type="button"
           onClick={() => onTabChange('calendar')}
-          className={`flex-1 flex flex-col items-center justify-center py-1 transition-all relative ${
-            activeTab === 'calendar' ? 'text-black font-extrabold' : 'text-stone-400 hover:text-black font-medium'
-          }`}
+          className={`flex-1 flex flex-col items-center justify-center py-1 transition-all relative ${activeTab === 'calendar' ? 'text-black font-extrabold' : 'text-stone-400 hover:text-black font-medium'
+            }`}
         >
           <div className="relative">
             <Bell className={`w-5 h-5 ${activeTab === 'calendar' ? 'stroke-[2.5]' : 'stroke-[1.8]'}`} />
@@ -83,9 +81,8 @@ export const Navigation: React.FC<NavigationProps> = ({
           id="nav-btn-kid"
           type="button"
           onClick={() => onTabChange('kid')}
-          className={`flex-1 flex flex-col items-center justify-center py-1 transition-all ${
-            activeTab === 'kid' ? 'text-black font-extrabold' : 'text-stone-400 hover:text-black font-medium'
-          }`}
+          className={`flex-1 flex flex-col items-center justify-center py-1 transition-all ${activeTab === 'kid' ? 'text-black font-extrabold' : 'text-stone-400 hover:text-black font-medium'
+            }`}
         >
           <Heart className={`w-5 h-5 ${activeTab === 'kid' ? 'stroke-[2.5]' : 'stroke-[1.8]'}`} />
           <span className="text-[10px] mt-0.5 tracking-tight">
@@ -98,9 +95,8 @@ export const Navigation: React.FC<NavigationProps> = ({
           id="nav-btn-tips"
           type="button"
           onClick={() => onTabChange('tips')}
-          className={`flex-1 flex flex-col items-center justify-center py-1 transition-all ${
-            activeTab === 'tips' ? 'text-black font-extrabold' : 'text-stone-400 hover:text-black font-medium'
-          }`}
+          className={`flex-1 flex flex-col items-center justify-center py-1 transition-all ${activeTab === 'tips' ? 'text-black font-extrabold' : 'text-stone-400 hover:text-black font-medium'
+            }`}
         >
           <Lightbulb className={`w-5 h-5 ${activeTab === 'tips' ? 'stroke-[2.5]' : 'stroke-[1.8]'}`} />
           <span className="text-[10px] mt-0.5 tracking-tight">

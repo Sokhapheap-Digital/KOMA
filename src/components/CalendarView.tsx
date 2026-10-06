@@ -9,7 +9,7 @@ import {
   Clock,
   ShieldCheck,
 } from 'lucide-react';
-import { Child, Language, VaccineDose } from '../types';
+import { Child, Language, VaccineDose, getChildName } from '../types';
 import { translations } from '../data/translations';
 import { formatDate } from '../data/cambodiaVaccineSchedule';
 import { KidAvatarFace } from './KidMascot';
@@ -161,9 +161,9 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
   displayedEvents.sort((a, b) => a.day - b.day);
 
   return (
-    <div className="pb-24 pt-3 px-4 space-y-3.5 select-none">
+    <div className="pb-24 pt-3 px-4 space-y-3.5 select-none w-full max-w-full min-w-0">
       {/* 1. Child Filter Capsules Row matching Images 2 & 3 */}
-      <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5">
+      <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-1.5 px-1.5 pl-2">
         {/* All Pill */}
         <button
           type="button"
@@ -199,7 +199,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
                   bg="transparent"
                 />
               </div>
-              <span>{kid.name}</span>
+              <span>{getChildName(kid, language)}</span>
             </button>
           );
         })}
@@ -292,34 +292,12 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
               </p>
             </div>
           ) : (
-            <div className="space-y-3 relative pl-16">
-              {/* Vertical timeline guide line matching Image 2 */}
-              <div className="absolute left-[54px] top-2 bottom-2 w-[1.5px] bg-stone-300" />
-
+            <div className="space-y-3 w-full">
               {activeTabItems.map((item, idx) => {
-                const isOverdue = !item.vaccine.isCompleted && item.daysOverdue && item.daysOverdue > 0;
                 return (
-                  <div key={`${item.child.id}-${item.vaccine.id}-${idx}`} className="relative">
-                    {/* Left text annotation matching Image 2 */}
-                    <div className="absolute -left-16 top-3 w-12 text-left">
-                      <p className="text-[11px] font-black text-black leading-tight">
-                        {item.vaccine.isCompleted
-                          ? (isKh ? 'រួចរាល់' : 'Overdue')
-                          : isOverdue
-                          ? (isKh ? 'យឺត' : 'Overdue')
-                          : (isKh ? 'ខាងមុខ' : 'Upcoming')}
-                      </p>
-                      <p className="text-[9px] font-medium text-stone-400 truncate leading-tight mt-0.5">
-                        {item.daysOverdue
-                          ? `${item.daysOverdue}d overd...`
-                          : item.daysDue
-                          ? `in ${item.daysDue}d`
-                          : 'completed'}
-                      </p>
-                    </div>
-
+                  <div key={`${item.child.id}-${item.vaccine.id}-${idx}`} className="w-full">
                     {/* Card Container */}
-                    <div className="bg-white border-2 border-black rounded-2xl p-3 shadow-xs flex items-center justify-between gap-3 hover:translate-x-0.5 transition-transform">
+                    <div className="w-full bg-white border-2 border-black rounded-2xl p-3 shadow-xs flex items-center justify-between gap-3 hover:translate-x-0.5 transition-transform">
                       {/* Left Circle Icon */}
                       <div className="w-10 h-10 rounded-full bg-[#20B26C] text-white flex items-center justify-center shrink-0 border border-black/20">
                         <Syringe className="w-5 h-5 stroke-[2.5]" />
@@ -331,7 +309,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
                           {isKh ? item.vaccine.nameKh : item.vaccine.nameEn}
                         </h4>
                         <p className="text-[10px] font-medium text-stone-500 mt-0.5 truncate">
-                          {item.child.name} • {item.vaccine.isCompleted ? (isKh ? 'ចាក់រួច' : 'Completed') : (isKh ? 'កាលបរិច្ឆេទ' : 'Due')} (
+                          {getChildName(item.child, language)} • {item.vaccine.isCompleted ? (isKh ? 'ចាក់រួច' : 'Completed') : (isKh ? 'កាលបរិច្ឆេទ' : 'Due')} (
                           {item.vaccine.completedDate
                             ? formatDate(item.vaccine.completedDate, language)
                             : item.vaccine.dueDate
@@ -476,7 +454,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
                     </div>
                     <div className="min-w-0">
                       <div className="flex items-center gap-1.5">
-                        <span className="text-xs font-black text-black truncate">{ev.child.name}</span>
+                        <span className="text-xs font-black text-black truncate">{getChildName(ev.child, language)}</span>
                         <span className="text-[9px] font-bold px-1.5 py-0.2 rounded-full border border-black bg-[#FAF7EE]">
                           {ev.vaccine.category}
                         </span>

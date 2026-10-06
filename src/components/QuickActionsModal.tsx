@@ -1,6 +1,6 @@
 import React from 'react';
 import { ShieldCheck, Scale, BookOpen, X } from 'lucide-react';
-import { Child, Language } from '../types';
+import { Child, Language, getChildName } from '../types';
 
 interface QuickActionsModalProps {
   isOpen: boolean;
@@ -43,7 +43,7 @@ export const QuickActionsModal: React.FC<QuickActionsModalProps> = ({
               {isKh ? 'សកម្មភាពរហ័ស (Quick Actions)' : 'Quick Actions'}
             </h3>
             <p className="text-xs text-stone-500 font-medium mt-0.5">
-              {isKh ? `កត់ត្រាសុខភាពសម្រាប់ ${activeChild.name}` : 'Record child health milestones'}
+              {isKh ? `កត់ត្រាសុខភាពសម្រាប់ ${getChildName(activeChild, language)}` : 'Record child health milestones'}
             </p>
           </div>
 

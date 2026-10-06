@@ -5,16 +5,12 @@ import {
   Calendar,
   Building2,
   ShieldCheck,
-  TrendingUp,
   Plus,
   FileText,
   AlertTriangle,
   Info,
   Clock,
-  ChevronRight,
-  BookOpen,
-  ArrowUpRight,
-  HeartPulse
+  BookOpen
 } from 'lucide-react';
 import {
   ResponsiveContainer,
@@ -26,7 +22,7 @@ import {
   CartesianGrid,
   Tooltip
 } from 'recharts';
-import { Child, Language, VaccineCategoryType, VaccineDose } from '../types';
+import { Child, Language, VaccineCategoryType, VaccineDose, getChildName } from '../types';
 import { translations } from '../data/translations';
 import { calculateAge, formatDate } from '../data/cambodiaVaccineSchedule';
 import { WHO_GROWTH_STANDARDS } from '../data/growthStandards';
@@ -129,15 +125,9 @@ export const KidView: React.FC<KidViewProps> = ({
   });
 
   return (
-    <div className="pb-24 pt-3 px-4 space-y-4">
+    <div className="pb-24 pt-3 px-4 space-y-4 w-full max-w-full min-w-0">
       {/* 1. Horizontal Child Switcher Bar matching Images 2, 3, 5 */}
-      <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-1">
-        <button
-          type="button"
-          className="px-3 py-1.5 rounded-full text-xs font-black bg-white text-stone-700 hover:bg-stone-50 border-2 border-black shrink-0"
-        >
-          {isKh ? 'ទាំងអស់' : 'All'}
-        </button>
+      <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-1.5 px-1.5 pl-2">
         {allChildren.map((k) => {
           const isSelected = k.id === child.id;
           const isGirl = k.gender === 'female';
@@ -158,7 +148,7 @@ export const KidView: React.FC<KidViewProps> = ({
                   bg="transparent"
                 />
               </div>
-              <span>{k.name}</span>
+              <span>{getChildName(k, language)}</span>
             </button>
           );
         })}
@@ -183,7 +173,7 @@ export const KidView: React.FC<KidViewProps> = ({
 
           <div className="min-w-0">
             <h2 className="text-lg font-black text-black leading-tight truncate">
-              {child.name}
+              {getChildName(child, language)}
             </h2>
             <p className="text-xs text-stone-500 font-bold mt-0.5 truncate">
               {child.gender === 'female' ? (isKh ? 'កុមារី' : 'Girl') : (isKh ? 'កុមារា' : 'Boy')} • {isKh ? age.labelKh : age.labelEn}
@@ -203,7 +193,7 @@ export const KidView: React.FC<KidViewProps> = ({
       </div>
 
       {/* 3. Section Selector Segmented Tabs */}
-      <div className="grid grid-cols-3 gap-2">
+      <div className="grid grid-cols-3 gap-2 p-1 -m-1 mb-2.5">
         <button
           type="button"
           onClick={() => setActiveSection('health')}
@@ -243,25 +233,17 @@ export const KidView: React.FC<KidViewProps> = ({
 
       {/* SECTION 1: HEALTH & GROWTH (Screen 3 style) */}
       {activeSection === 'health' && (
-        <div className="space-y-4">
-          {/* Health Score Hero Card matching Image 5 */}
+        <div className="space-y-4 pt-1.5">
+          {/* Vaccines Hero Card with Circular Gauge (replacing Health Score) */}
           <div className="bg-white border-2 border-black rounded-3xl p-4 shadow-sm relative">
-            <div className="flex items-center justify-between mb-3">
+            <div className="mb-3">
               <h3 className="text-base font-black text-black">
-                {isKh ? 'ពិន្ទុស្ថានភាពសុខភាព' : 'Health Score'}
+                {isKh ? 'វ៉ាក់សាំង' : 'Vaccines'}
               </h3>
-              <button
-                type="button"
-                onClick={() => onEditKidProfile(child)}
-                className="flex items-center gap-1 text-xs font-bold text-stone-600 hover:text-black transition-colors"
-              >
-                <Edit className="w-3.5 h-3.5" />
-                <span>{isKh ? 'កែប្រែប្រវត្តិរូប' : 'Edit profile'}</span>
-              </button>
             </div>
 
             <div className="flex items-center justify-between">
-              {/* Left: Donut score gauge matching Screen 3 */}
+              {/* Left: Circular Vaccine Completion Donut Gauge */}
               <div className="flex flex-col items-center">
                 <div className="relative w-28 h-28 flex items-center justify-center">
                   <svg className="w-full h-full -rotate-90" viewBox="0 0 36 36">
@@ -277,7 +259,7 @@ export const KidView: React.FC<KidViewProps> = ({
                     <path
                       stroke="#36B37E"
                       strokeWidth="3.8"
-                      strokeDasharray={`${healthScore}, 100`}
+                      strokeDasharray={`${completionPercent}, 100`}
                       strokeLinecap="round"
                       fill="none"
                       d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
@@ -285,19 +267,22 @@ export const KidView: React.FC<KidViewProps> = ({
                   </svg>
                   <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
                     <span className="text-2xl font-black text-black leading-none">
-                      {healthScore}
-                      <span className="text-xs text-stone-400 font-bold">/100</span>
+                      {completionPercent}%
                     </span>
                     <span className="text-[11px] font-black text-[#1E7B53] mt-0.5">
-                      {healthScore >= 80 ? (isKh ? 'ល្អប្រសើរ' : 'Good') : (isKh ? 'មធ្យម' : 'Fair')}
+                      {completedVaccines.length}/{totalVaccines} {isKh ? 'បានចាក់' : 'done'}
                     </span>
                   </div>
                 </div>
 
-                <div className="mt-2 flex items-center gap-1 text-[11px] font-bold text-[#1E7B53]">
-                  <ArrowUpRight className="w-3.5 h-3.5 stroke-[3]" />
-                  <span>{isKh ? '+ ៤ ពិន្ទុក្នុងសប្តាហ៍នេះ' : '+4 points this week'}</span>
-                </div>
+                <button
+                  type="button"
+                  onClick={() => setActiveSection('vaccination')}
+                  className="mt-2 flex items-center gap-1 text-[11px] font-bold text-[#1E7B53] hover:underline cursor-pointer"
+                >
+                  <ShieldCheck className="w-3.5 h-3.5 stroke-[2.5]" />
+                  <span>{isKh ? 'មើលកាលវិភាគ' : 'View Schedule'} →</span>
+                </button>
               </div>
 
               {/* Right: Kid Mascot Illustration */}
@@ -307,78 +292,6 @@ export const KidView: React.FC<KidViewProps> = ({
                   number={childRank}
                   className="w-28 h-36 drop-shadow-xs"
                 />
-              </div>
-            </div>
-          </div>
-
-          {/* Category Cards (Vaccines & Growth - Nutrition & Vitamin removed) */}
-          <div className="grid grid-cols-2 gap-3">
-            {/* 1. Vaccines (Interactable - Links to Complete Vaccine Schedule) */}
-            <button
-              id="btn-health-vaccines-card"
-              type="button"
-              onClick={() => setActiveSection('vaccination')}
-              className="bg-white hover:bg-[#FAF7EE] border-2 border-black rounded-2xl p-3 flex flex-col justify-between text-left shadow-xs active:translate-y-0.5 transition-all cursor-pointer group"
-            >
-              <div className="flex items-center justify-between w-full">
-                <div className="w-9 h-9 rounded-full border border-black bg-[#E8F8F0] flex items-center justify-center text-[#36B37E] group-hover:scale-105 transition-transform">
-                  <ShieldCheck className="w-5 h-5 stroke-[2.5]" />
-                </div>
-                <span className="text-[10px] font-black text-stone-500 group-hover:text-black flex items-center gap-0.5 bg-[#FAF7EE] group-hover:bg-white border border-black/20 px-2 py-0.5 rounded-full transition-colors">
-                  <span>{isKh ? 'មើលកាលវិភាគ' : 'View Schedule'}</span>
-                  <ChevronRight className="w-3 h-3 stroke-[3] group-hover:translate-x-0.5 transition-transform" />
-                </span>
-              </div>
-
-              <div className="mt-2.5">
-                <span className="text-xs font-bold text-stone-600 block leading-tight">
-                  {isKh ? 'វ៉ាក់សាំង' : 'Vaccines'}
-                </span>
-                <div className="flex items-baseline justify-between mt-0.5">
-                  <span className="text-lg font-black text-black">
-                    {completionPercent}%
-                  </span>
-                  <span className="text-[10px] font-bold text-stone-400">
-                    {completedVaccines.length}/{totalVaccines} {isKh ? 'បានចាក់' : 'done'}
-                  </span>
-                </div>
-              </div>
-
-              <div className="w-full bg-stone-100 h-2 rounded-full overflow-hidden mt-2 border border-black/10">
-                <div
-                  className="bg-[#36B37E] h-full transition-all duration-300"
-                  style={{ width: `${completionPercent}%` }}
-                />
-              </div>
-            </button>
-
-            {/* 2. Growth */}
-            <div className="bg-white border-2 border-black rounded-2xl p-3 flex flex-col justify-between shadow-xs">
-              <div className="flex items-center justify-between w-full">
-                <div className="w-9 h-9 rounded-full border border-black bg-[#FDF0ED] flex items-center justify-center text-[#EE6748]">
-                  <TrendingUp className="w-5 h-5 stroke-[2.5]" />
-                </div>
-                <span className="text-[10px] font-black text-[#1E7B53] bg-[#E8F8F0] border border-black/20 px-2 py-0.5 rounded-full">
-                  {isKh ? 'ស្តង់ដារ' : 'Normal'}
-                </span>
-              </div>
-
-              <div className="mt-2.5">
-                <span className="text-xs font-bold text-stone-600 block leading-tight">
-                  {isKh ? 'ការលូតលាស់' : 'Growth'}
-                </span>
-                <div className="flex items-baseline justify-between mt-0.5">
-                  <span className="text-lg font-black text-black">
-                    {currentWeight} kg
-                  </span>
-                  <span className="text-[10px] font-bold text-stone-400">
-                    {currentHeight} cm
-                  </span>
-                </div>
-              </div>
-
-              <div className="w-full bg-stone-100 h-2 rounded-full overflow-hidden mt-2 border border-black/10">
-                <div className="bg-[#EE6748] h-full" style={{ width: '90%' }} />
               </div>
             </div>
           </div>
@@ -606,7 +519,7 @@ export const KidView: React.FC<KidViewProps> = ({
                           </span>
                         </div>
 
-                        {vac.isCompleted && vac.hospital && (
+                        {vac.hospital && (
                           <p className="flex items-center gap-1 text-[10px] text-[#1E7B53] font-bold mt-0.5">
                             <Building2 className="w-3 h-3 shrink-0" />
                             <span className="truncate">{vac.hospital}</span>
@@ -620,9 +533,8 @@ export const KidView: React.FC<KidViewProps> = ({
                       <button
                         type="button"
                         onClick={() => onCheckVaccine(child, vac)}
-                        className="px-3 py-1.5 text-xs font-black text-white bg-[#36B37E] hover:bg-[#2FA270] rounded-xl border-2 border-black shadow-xs active:translate-y-0.5 transition-all shrink-0 flex items-center gap-1"
+                        className="px-3 py-1.5 text-xs font-black text-white bg-[#36B37E] hover:bg-[#2FA270] rounded-xl border-2 border-black shadow-xs active:translate-y-0.5 transition-all shrink-0"
                       >
-                        <CheckCircle2 className="w-3.5 h-3.5 stroke-[2.5]" />
                         <span>{isKh ? 'កត់ត្រា' : 'Record'}</span>
                       </button>
                     ) : (
@@ -645,7 +557,7 @@ export const KidView: React.FC<KidViewProps> = ({
               className="w-full py-3 px-4 bg-[#36B37E] hover:bg-[#2FA270] text-white font-black text-sm rounded-full border-2 border-black shadow-xs active:translate-y-0.5 transition-all flex items-center justify-center gap-2"
             >
               <Plus className="w-4 h-4 stroke-[3]" />
-              <span>{isKh ? '+ បន្ថែមវ៉ាក់សាំងផ្ទាល់ខ្លួន' : '+ Add Custom Vaccine'}</span>
+              <span>{isKh ? 'បន្ថែមវ៉ាក់សាំងផ្ទាល់ខ្លួន' : 'Add Custom Vaccine'}</span>
             </button>
           </div>
         </div>
@@ -658,16 +570,9 @@ export const KidView: React.FC<KidViewProps> = ({
             <div className="flex items-center gap-2">
               <FileText className="w-5 h-5 text-black stroke-[2.5]" />
               <h3 className="text-sm font-black text-black">
-                {isKh ? `ព័ត៌មានលម្អិតរបស់ ${child.name}` : `${child.name}'s Details`}
+                {isKh ? `ព័ត៌មានលម្អិតរបស់ ${getChildName(child, language)}` : `${getChildName(child, language)}'s Details`}
               </h3>
             </div>
-            <button
-              type="button"
-              onClick={() => onEditKidDetail(child)}
-              className="text-xs font-black text-black bg-[#FABE2C] border-2 border-black px-2.5 py-1 rounded-xl shadow-xs active:translate-y-0.5"
-            >
-              {isKh ? 'កែប្រែ' : 'Edit'}
-            </button>
           </div>
 
           <div className="space-y-2.5 text-xs">
@@ -692,18 +597,13 @@ export const KidView: React.FC<KidViewProps> = ({
             </div>
 
             {/* Blood Type */}
-            <div className="p-3 rounded-2xl bg-[#FAF7EE] border-2 border-black flex items-center justify-between">
-              <div>
-                <span className="font-bold text-stone-500 block text-[10px] uppercase tracking-wider mb-0.5">
-                  {t.bloodType || 'Blood Type'}
-                </span>
-                <p className="font-black text-black text-sm">
-                  {child.bloodType || 'O+'}
-                </p>
-              </div>
-              <span className="px-3 py-1 bg-[#EE6748] text-white border-2 border-black rounded-xl font-black text-xs">
-                {child.bloodType || 'O+'}
+            <div className="p-3 rounded-2xl bg-[#FAF7EE] border-2 border-black">
+              <span className="font-bold text-stone-500 block text-[10px] uppercase tracking-wider mb-0.5">
+                {t.bloodType || 'Blood Type'}
               </span>
+              <p className="font-black text-black text-sm">
+                {child.bloodType || 'O+'}
+              </p>
             </div>
 
             {/* Allergies */}

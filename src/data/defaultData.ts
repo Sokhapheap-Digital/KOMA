@@ -37,6 +37,7 @@ export function createDemoChildren(): Child[] {
     {
       id: 'demo-child-1',
       name: 'Dara Chan',
+      nameKh: 'ចាន់ តារា',
       gender: 'male',
       photoUrl: 'https://images.unsplash.com/photo-1519689680058-324335c77eba?w=150&auto=format&fit=crop&q=80',
       birthDate: birthDate1,
@@ -56,6 +57,7 @@ export function createDemoChildren(): Child[] {
     {
       id: 'demo-child-2',
       name: 'Bopha Chan',
+      nameKh: 'ចាន់ បុប្ផា',
       gender: 'female',
       photoUrl: 'https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?w=150&auto=format&fit=crop&q=80',
       birthDate: birthDate2,

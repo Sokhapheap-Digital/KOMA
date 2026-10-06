@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
 import { X, ShieldPlus, Calendar, Building2, FileText, CheckCircle2 } from 'lucide-react';
-import { Child, Language, VaccineCategoryType, VaccineDose } from '../types';
+import { Child, Language, VaccineCategoryType, VaccineDose, getChildName } from '../types';
 import { translations } from '../data/translations';
+
+import { CAMBODIAN_HOSPITALS } from '../data/cambodiaVaccineSchedule';
 
 interface AddVaccineModalProps {
   child: Child;
@@ -46,7 +48,7 @@ export const AddVaccineModal: React.FC<AddVaccineModalProps> = ({
       isCompleted,
       dueDate,
       completedDate: isCompleted ? completedDate : undefined,
-      hospital: isCompleted ? hospital.trim() || undefined : undefined,
+      hospital: hospital.trim() || undefined,
       lotNumber: lotNumber.trim() || undefined,
       notes: notes.trim() || undefined,
     };
@@ -75,7 +77,7 @@ export const AddVaccineModal: React.FC<AddVaccineModalProps> = ({
               {isKh ? 'បន្ថែមវ៉ាក់សាំងថ្មី' : 'Add Custom Vaccination'}
             </h2>
             <p className="text-[11px] text-stone-500 font-bold">
-              {child.name}
+              {getChildName(child, language)}
             </p>
           </div>
         </div>
@@ -142,51 +144,47 @@ export const AddVaccineModal: React.FC<AddVaccineModalProps> = ({
             </div>
           </div>
 
-          {!isCompleted ? (
-            <div>
-              <label className="block text-xs font-black text-black mb-1 flex items-center gap-1">
-                <Calendar className="w-3.5 h-3.5 text-black stroke-[2.5]" />
-                <span>{isKh ? 'ថ្ងៃកំណត់ចាក់' : 'Due Date'}</span>
-              </label>
-              <input
-                type="date"
-                required
-                value={dueDate}
-                onChange={(e) => setDueDate(e.target.value)}
-                className="w-full px-3 py-2 bg-[#FAF7EE] border-2 border-black rounded-2xl text-black text-xs font-bold focus:outline-none focus:bg-white"
-              />
-            </div>
-          ) : (
-            <div className="space-y-2.5 p-3 bg-[#E8F8F0] rounded-2xl border-2 border-black">
-              <div>
-                <label className="block text-xs font-black text-black mb-1 flex items-center gap-1">
-                  <Calendar className="w-3.5 h-3.5 text-black stroke-[2.5]" />
-                  <span>{isKh ? 'កាលបរិច្ឆេទចាក់' : 'Administered Date'}</span>
-                </label>
-                <input
-                  type="date"
-                  required
-                  value={completedDate}
-                  onChange={(e) => setCompletedDate(e.target.value)}
-                  className="w-full px-3 py-1.5 bg-white border border-black rounded-xl text-black text-xs font-bold focus:outline-none"
-                />
-              </div>
+          {/* Date Input (Administered Date or Due Date) */}
+          <div>
+            <label className="block text-xs font-black text-black mb-1 flex items-center gap-1">
+              <Calendar className="w-3.5 h-3.5 text-black stroke-[2.5]" />
+              <span>{isCompleted ? (isKh ? 'កាលបរិច្ឆេទចាក់' : 'Administered Date') : (isKh ? 'ថ្ងៃកំណត់ចាក់' : 'Due Date')}</span>
+            </label>
+            <input
+              type="date"
+              required
+              value={isCompleted ? completedDate : dueDate}
+              onChange={(e) => {
+                if (isCompleted) {
+                  setCompletedDate(e.target.value);
+                } else {
+                  setDueDate(e.target.value);
+                }
+              }}
+              className="w-full px-3 py-2 bg-[#FAF7EE] border-2 border-black rounded-2xl text-black text-xs font-bold focus:outline-none focus:bg-white"
+            />
+          </div>
 
-              <div>
-                <label className="block text-xs font-black text-black mb-1 flex items-center gap-1">
-                  <Building2 className="w-3.5 h-3.5 text-black stroke-[2.5]" />
-                  <span>{isKh ? 'មន្ទីរពេទ្យ / មណ្ឌលសុខភាព' : 'Hospital / Health Center'}</span>
-                </label>
-                <input
-                  type="text"
-                  value={hospital}
-                  onChange={(e) => setHospital(e.target.value)}
-                  placeholder="e.g. National Pediatric Hospital"
-                  className="w-full px-3 py-1.5 bg-white border border-black rounded-xl text-black text-xs font-bold focus:outline-none"
-                />
-              </div>
-            </div>
-          )}
+          {/* Where vaccine was taken at / Hospital / Health Center */}
+          <div>
+            <label className="block text-xs font-black text-black mb-1 flex items-center gap-1">
+              <Building2 className="w-3.5 h-3.5 text-black stroke-[2.5]" />
+              <span>{isKh ? 'ទីកន្លែងចាក់ថ្នាំ / មន្ទីរពេទ្យ' : 'Where Vaccine Was Taken (Hospital / Clinic)'}</span>
+            </label>
+            <input
+              type="text"
+              list="custom-vaccine-hospitals"
+              value={hospital}
+              onChange={(e) => setHospital(e.target.value)}
+              placeholder={isKh ? 'ឧ. មន្ទីរពេទ្យកុមារជាតិ, មណ្ឌលសុខភាព...' : 'e.g. National Pediatric Hospital, Kantha Bopha...'}
+              className="w-full px-3 py-2 bg-[#FAF7EE] border-2 border-black rounded-2xl text-black text-xs font-bold focus:outline-none focus:bg-white"
+            />
+            <datalist id="custom-vaccine-hospitals">
+              {CAMBODIAN_HOSPITALS.map((h, idx) => (
+                <option key={idx} value={isKh ? h.kh : h.en} />
+              ))}
+            </datalist>
+          </div>
 
           <div>
             <label className="block text-xs font-black text-black mb-1 flex items-center gap-1">

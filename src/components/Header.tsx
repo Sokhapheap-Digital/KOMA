@@ -39,8 +39,8 @@ export const Header: React.FC<HeaderProps> = ({
   }, [isDropdownOpen]);
 
   return (
-    <header className="w-full bg-[#FAF7EE] border-b-2 border-black sticky top-0 z-30 select-none shadow-xs">
-      <div className="relative flex items-center justify-between px-3.5 py-2.5 min-h-[58px]">
+    <header className="shrink-0 w-full bg-[#FAF7EE] border-b-2 border-black sticky top-0 z-30 select-none shadow-xs pt-[env(safe-area-inset-top)]">
+      <div className="relative flex items-center justify-between px-4 py-2.5 min-h-[58px]">
         {/* Left Side: Hamburger Menu Button */}
         <div className="flex items-center">
           {onOpenMenu && (

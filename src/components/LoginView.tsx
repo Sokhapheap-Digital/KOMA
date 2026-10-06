@@ -237,11 +237,6 @@ export const LoginView: React.FC<LoginViewProps> = ({
             </button>
           </div>
         </div>
-
-        {/* Footer */}
-        <div className="mt-4 text-center border-t-2 border-black/10 pt-3 text-[10px] text-stone-400 font-bold">
-          <p>{isKh ? 'រក្សាទិន្នន័យដោយសុវត្ថិភាពក្នុងឧបករណ៍របស់អ្នក' : 'Offline-First & Secure Local Data Storage'}</p>
-        </div>
       </div>
     </div>
   );

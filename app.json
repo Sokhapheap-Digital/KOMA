@@ -1,0 +1,27 @@
+{
+  "expo": {
+    "name": "KOMA",
+    "slug": "koma",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./public/logo.png",
+    "userInterfaceStyle": "light",
+    "splash": {
+      "image": "./public/logo.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#FAF7EE"
+    },
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./public/logo.png",
+        "backgroundColor": "#FAF7EE"
+      }
+    },
+    "web": {
+      "favicon": "./public/logo.png"
+    }
+  }
+}

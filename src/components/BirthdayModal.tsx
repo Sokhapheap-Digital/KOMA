@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
 import confetti from 'canvas-confetti';
 import { Sparkles, Heart, Shield, Award, X } from 'lucide-react';
-import { Child, Language } from '../types';
+import { Child, Language, getChildName } from '../types';
 import { translations } from '../data/translations';
 
 interface BirthdayModalProps {
@@ -73,7 +73,7 @@ export const BirthdayModal: React.FC<BirthdayModalProps> = ({
 
         {/* Kid's name */}
         <h2 className="text-2xl font-black text-black tracking-tight mt-1 mb-2">
-          {child.name}
+          {getChildName(child, language)}
         </h2>
 
         {/* Animated Cake Box */}
@@ -131,8 +131,8 @@ export const BirthdayModal: React.FC<BirthdayModalProps> = ({
           </div>
           <p className="text-xs text-stone-700 font-bold leading-relaxed">
             {language === 'kh'
-              ? `KOMA សូមប្រសិទ្ធពរជ័យសិរីសួស្តីដល់កូន ${child.name} ក្នុងថ្ងៃខួបកំណើតគម្រប់ខួបនេះ! សូមឱ្យកូនមានសុខភាពល្អបរិបូរណ៍ ប្រាជ្ញាឈ្លាសវៃ សុវត្ថិភាព និងមានអនាគតភ្លឺស្វាង!`
-              : `KOMA warmly wishes dear ${child.name} boundless happiness, strong immunity, wisdom, protection, and a bright, joyful journey through life!`}
+              ? `KOMA សូមប្រសិទ្ធពរជ័យសិរីសួស្តីដល់កូន ${getChildName(child, language)} ក្នុងថ្ងៃខួបកំណើតគម្រប់ខួបនេះ! សូមឱ្យកូនមានសុខភាពល្អបរិបូរណ៍ ប្រាជ្ញាឈ្លាសវៃ សុវត្ថិភាព និងមានអនាគតភ្លឺស្វាង!`
+              : `KOMA warmly wishes dear ${getChildName(child, language)} boundless happiness, strong immunity, wisdom, protection, and a bright, joyful journey through life!`}
           </p>
           <div className="flex items-center gap-3 mt-2.5 pt-2 border-t-2 border-black/10 text-[10px] text-stone-600 font-bold">
             <span className="inline-flex items-center gap-1">

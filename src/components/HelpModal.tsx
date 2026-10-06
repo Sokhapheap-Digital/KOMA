@@ -1,5 +1,5 @@
 import React from 'react';
-import { X, Phone, AlertCircle, Info, HeartPulse } from 'lucide-react';
+import { X, Phone, AlertCircle, HeartPulse } from 'lucide-react';
 import { Language } from '../types';
 
 interface HelpModalProps {
@@ -92,7 +92,7 @@ export const HelpModal: React.FC<HelpModalProps> = ({ language, onClose }) => {
 
           {/* National Pediatric Hospital */}
           <a
-            href="tel:023880475"
+            href="tel:099761675"
             className="flex items-center justify-between p-2.5 rounded-2xl bg-white border-2 border-black hover:bg-stone-50 transition-all shadow-xs active:translate-y-0.5 group"
           >
             <div className="flex items-center gap-2.5">
@@ -104,7 +104,7 @@ export const HelpModal: React.FC<HelpModalProps> = ({ language, onClose }) => {
                   {isKh ? 'មន្ទីរពេទ្យកុមារជាតិ' : 'National Pediatric Hospital'}
                 </span>
                 <span className="text-[11px] text-[#1D79AD] font-bold">
-                  023 880 475
+                  099 761 675
                 </span>
               </div>
             </div>
@@ -112,16 +112,6 @@ export const HelpModal: React.FC<HelpModalProps> = ({ language, onClose }) => {
               {isKh ? 'ហៅ' : 'Call'}
             </span>
           </a>
-        </div>
-
-        {/* Quick Help Guide */}
-        <div className="p-3 bg-[#FAF7EE] rounded-2xl border-2 border-black flex items-start gap-2 text-xs text-stone-700 font-semibold">
-          <Info className="w-4 h-4 text-black stroke-[2.5] shrink-0 mt-0.5" />
-          <p className="text-[11px] leading-relaxed">
-            {isKh
-              ? 'កម្មវិធី KOMA ជួយតាមដានការចាក់ថ្នាំបង្ការ និងការលូតលាស់របស់កុមារស្របតាមប្រតិទិនក្រសួងសុខាភិបាលកម្ពុជា។'
-              : 'KOMA tracks child vaccinations and growth stages compliant with Cambodia MOH guidelines.'}
-          </p>
         </div>
 
         <button

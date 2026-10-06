@@ -19,6 +19,7 @@ export const AddChildModal: React.FC<AddChildModalProps> = ({
   const t = translations[language];
   const isKh = language === 'kh';
 
+  const [nameKh, setNameKh] = useState('');
   const [name, setName] = useState('');
   const [gender, setGender] = useState<'male' | 'female'>('male');
   const [birthDate, setBirthDate] = useState('2026-06-01');
@@ -42,12 +43,12 @@ export const AddChildModal: React.FC<AddChildModalProps> = ({
     }
   };
 
-  const colorThemes = ['#FABE2C', '#36B37E', '#4AAEE8', '#EE6748', '#8b5cf6', '#06b6d4'];
+  const colorThemes = ['#36B37E', '#4AAEE8', '#EE6748', '#8b5cf6', '#06b6d4', '#ec4899'];
   const [selectedColor, setSelectedColor] = useState(colorThemes[0]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim() || !birthDate.trim()) return;
+    if ((!name.trim() && !nameKh.trim()) || !birthDate.trim()) return;
 
     const generatedVaccines = generateVaccineSchedule(birthDate);
 
@@ -63,7 +64,8 @@ export const AddChildModal: React.FC<AddChildModalProps> = ({
 
     const newChild: Child = {
       id: `child-${Date.now()}`,
-      name: name.trim(),
+      name: name.trim() || nameKh.trim(),
+      nameKh: nameKh.trim() || name.trim(),
       gender,
       photoUrl: selectedAvatar,
       birthDate,
@@ -141,14 +143,29 @@ export const AddChildModal: React.FC<AddChildModalProps> = ({
             </div>
           </div>
 
-          {/* Child Name */}
+          {/* Khmer Name (Above) */}
           <div>
             <label className="block text-xs font-black text-black mb-1">
-              {isKh ? 'ឈ្មោះកូន *' : "Child's Name *"}
+              {isKh ? 'ឈ្មោះជាភាសាខ្មែរ *' : 'Khmer Name *'}
             </label>
             <input
               type="text"
-              required
+              required={!name.trim()}
+              placeholder={isKh ? 'ឧ. សុភា, គាំង, តារា' : 'e.g. សុភា, គាំង, តារា'}
+              value={nameKh}
+              onChange={(e) => setNameKh(e.target.value)}
+              className="w-full px-3 py-2 text-xs bg-[#FAF7EE] border-2 border-black rounded-2xl focus:outline-none focus:bg-white font-bold text-black"
+            />
+          </div>
+
+          {/* English Name (Below) */}
+          <div>
+            <label className="block text-xs font-black text-black mb-1">
+              {isKh ? 'ឈ្មោះជាភាសាអង់គ្លេស *' : 'English Name *'}
+            </label>
+            <input
+              type="text"
+              required={!nameKh.trim()}
               placeholder="e.g. Sophea, Keang, Dara"
               value={name}
               onChange={(e) => setName(e.target.value)}

@@ -20,7 +20,8 @@ export const EditChildModal: React.FC<EditChildModalProps> = ({
   const t = translations[language];
   const isKh = language === 'kh';
 
-  const [name, setName] = useState(child.name);
+  const [nameKh, setNameKh] = useState(child.nameKh || '');
+  const [name, setName] = useState(child.name || '');
   const [birthDate, setBirthDate] = useState(child.birthDate);
   const [birthTime, setBirthTime] = useState(child.birthTime || '08:00');
   const [birthLocation, setBirthLocation] = useState(child.birthLocation || '');
@@ -40,19 +41,26 @@ export const EditChildModal: React.FC<EditChildModalProps> = ({
     }
   };
 
+  const colorThemes = ['#36B37E', '#4AAEE8', '#EE6748', '#8b5cf6', '#06b6d4', '#ec4899'];
+  const [colorTheme, setColorTheme] = useState(
+    child.colorTheme && colorThemes.includes(child.colorTheme) ? child.colorTheme : colorThemes[0]
+  );
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim()) return;
+    if (!name.trim() && !nameKh.trim()) return;
 
     onSave({
       ...child,
-      name: name.trim(),
+      name: name.trim() || nameKh.trim(),
+      nameKh: nameKh.trim() || name.trim(),
       birthDate,
       birthTime,
       birthLocation: birthLocation.trim(),
       bloodType,
       allergies: allergies.trim() || 'None recorded',
       photoUrl,
+      colorTheme,
     });
   };
 
@@ -104,13 +112,28 @@ export const EditChildModal: React.FC<EditChildModalProps> = ({
             </div>
           </div>
 
+          {/* Khmer Name (Above) */}
           <div>
             <label className="block text-xs font-black text-black mb-1">
-              {isKh ? 'ឈ្មោះកូន' : "Child's Name"}
+              {isKh ? 'ឈ្មោះជាភាសាខ្មែរ' : 'Khmer Name'}
             </label>
             <input
               type="text"
-              required
+              placeholder={isKh ? 'ឧ. សុភា, គាំង, តារា' : 'e.g. សុភា, គាំង, តារា'}
+              value={nameKh}
+              onChange={(e) => setNameKh(e.target.value)}
+              className="w-full px-3 py-2 text-xs bg-[#FAF7EE] border-2 border-black rounded-2xl focus:outline-none focus:bg-white text-black font-bold"
+            />
+          </div>
+
+          {/* English Name (Below) */}
+          <div>
+            <label className="block text-xs font-black text-black mb-1">
+              {isKh ? 'ឈ្មោះជាភាសាអង់គ្លេស' : 'English Name'}
+            </label>
+            <input
+              type="text"
+              placeholder="e.g. Sophea, Keang, Dara"
               value={name}
               onChange={(e) => setName(e.target.value)}
               className="w-full px-3 py-2 text-xs bg-[#FAF7EE] border-2 border-black rounded-2xl focus:outline-none focus:bg-white text-black font-bold"
@@ -185,6 +208,26 @@ export const EditChildModal: React.FC<EditChildModalProps> = ({
                 onChange={(e) => setAllergies(e.target.value)}
                 className="w-full px-2.5 py-1.5 text-xs bg-[#FAF7EE] border-2 border-black rounded-2xl text-black font-bold"
               />
+            </div>
+          </div>
+
+          {/* Theme Color Tag */}
+          <div>
+            <label className="block text-[11px] font-black text-black mb-1">
+              {isKh ? 'ពណ៌សម្គាល់' : 'Child Color Tag'}
+            </label>
+            <div className="flex gap-2">
+              {colorThemes.map((c) => (
+                <button
+                  key={c}
+                  type="button"
+                  onClick={() => setColorTheme(c)}
+                  className={`w-6 h-6 rounded-full border-2 border-black transition-all ${
+                    colorTheme === c ? 'scale-125 ring-2 ring-black ring-offset-1' : 'opacity-80'
+                  }`}
+                  style={{ backgroundColor: c }}
+                />
+              ))}
             </div>
           </div>
 

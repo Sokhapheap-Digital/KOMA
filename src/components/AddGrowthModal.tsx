@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { X, TrendingUp, Calendar } from 'lucide-react';
-import { Child, GrowthRecord, Language } from '../types';
+import { Child, GrowthRecord, Language, getChildName } from '../types';
 import { translations } from '../data/translations';
 import { KidAvatarFace } from './KidMascot';
 
@@ -63,7 +63,7 @@ export const AddGrowthModal: React.FC<AddGrowthModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs overflow-y-auto">
-      <div className="w-full max-w-md max-h-[92vh] bg-white rounded-3xl p-4 sm:p-5 shadow-2xl border-2 border-black relative my-auto animate-in fade-in zoom-in-95 duration-150 overflow-y-auto select-none">
+      <div className="w-full max-w-md max-h-[92vh] bg-white rounded-3xl p-5 sm:p-6 shadow-2xl border-2 border-black relative my-auto animate-in fade-in zoom-in-95 duration-150 overflow-y-auto select-none">
         <div className="flex items-center justify-between pb-3 border-b-2 border-black/10">
           <div className="flex items-center gap-2.5">
             <div className="w-10 h-10 rounded-full border-2 border-black bg-[#E8F8F0] flex items-center justify-center text-[#36B37E] shrink-0">
@@ -73,7 +73,7 @@ export const AddGrowthModal: React.FC<AddGrowthModalProps> = ({
               <h3 className="text-sm font-black text-black leading-tight">
                 {isKh ? 'កត់ត្រាការលូតលាស់' : (t.addGrowthRecord || 'Log New Growth Measurement')}
               </h3>
-              <p className="text-xs text-stone-500 font-bold mt-0.5">{currentChild.name}</p>
+              <p className="text-xs text-stone-500 font-bold mt-0.5">{getChildName(currentChild, language)}</p>
             </div>
           </div>
           <button
@@ -91,7 +91,7 @@ export const AddGrowthModal: React.FC<AddGrowthModalProps> = ({
             <label className="block text-[11px] font-black text-black mb-1.5">
               {isKh ? 'ជ្រើសរើសកូន' : 'Select Child to Record'}
             </label>
-            <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5">
+            <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-1.5 px-1.5 pl-2">
               {allChildren.map((c) => {
                 const isSelected = c.id === currentChild.id;
                 return (
@@ -122,7 +122,7 @@ export const AddGrowthModal: React.FC<AddGrowthModalProps> = ({
                         bg="transparent"
                       />
                     </div>
-                    <span>{c.name}</span>
+                    <span>{getChildName(c, language)}</span>
                   </button>
                 );
               })}

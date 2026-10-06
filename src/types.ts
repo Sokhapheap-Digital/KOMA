@@ -37,7 +37,8 @@ export interface GrowthRecord {
 
 export interface Child {
   id: string;
-  name: string;
+  name: string; // English or default name
+  nameKh?: string; // Khmer name
   gender: 'male' | 'female';
   photoUrl: string;
   birthDate: string; // YYYY-MM-DD
@@ -48,6 +49,14 @@ export interface Child {
   colorTheme: string; // Hex color for calendar representation
   vaccines: VaccineDose[];
   growthRecords: GrowthRecord[];
+}
+
+export function getChildName(child?: Partial<Child> | null, language?: string): string {
+  if (!child) return '';
+  if (language === 'kh' && child.nameKh && child.nameKh.trim()) {
+    return child.nameKh.trim();
+  }
+  return child.name || child.nameKh || '';
 }
 
 export interface ParentProfile {

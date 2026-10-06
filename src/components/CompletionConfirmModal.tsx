@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { X, CheckCircle2, Building2, Calendar, Hash, Syringe } from 'lucide-react';
-import { Child, Language, VaccineDose } from '../types';
+import { Child, Language, VaccineDose, getChildName } from '../types';
 import { translations } from '../data/translations';
 import { CAMBODIAN_HOSPITALS } from '../data/cambodiaVaccineSchedule';
 import { KidAvatarFace } from './KidMascot';
@@ -33,14 +33,14 @@ export const CompletionConfirmModal: React.FC<CompletionConfirmModalProps> = ({
   const isKh = language === 'kh';
   const todayStr = new Date().toISOString().split('T')[0];
 
-  // Child selection state
+  // Current child selection (supports switching child when allChildren is provided)
   const [selectedChildId, setSelectedChildId] = useState(initialChild.id);
   const currentChild = allChildren?.find((c) => c.id === selectedChildId) || initialChild;
 
   // Vaccines available for the current child
   const availableVaccines = currentChild.vaccines || [];
   const defaultVaccine =
-    initialVaccine ||
+    (initialVaccine && currentChild.id === initialChild.id ? initialVaccine : undefined) ||
     availableVaccines.find((v) => !v.isCompleted) ||
     availableVaccines[0];
 
@@ -54,6 +54,17 @@ export const CompletionConfirmModal: React.FC<CompletionConfirmModalProps> = ({
   );
   const [lotNumber, setLotNumber] = useState('');
   const [notes, setNotes] = useState('');
+
+  const handleSelectChild = (childId: string) => {
+    setSelectedChildId(childId);
+    const kid = allChildren?.find((c) => c.id === childId);
+    const vacs = kid?.vaccines || [];
+    const nextVac = vacs.find((v) => !v.isCompleted) || vacs[0];
+    if (nextVac) {
+      setSelectedVaccineId(nextVac.id);
+      if (nextVac.dueDate) setDate(nextVac.dueDate);
+    }
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -78,7 +89,7 @@ export const CompletionConfirmModal: React.FC<CompletionConfirmModalProps> = ({
                 {isKh ? 'កត់ត្រាការចាក់វ៉ាក់សាំង' : 'Record Vaccination'}
               </h3>
               <p className="text-xs text-stone-500 font-bold mt-0.5">
-                {currentChild.name} • {currentVaccine ? (isKh ? currentVaccine.nameKh : currentVaccine.nameEn) : 'Vaccine'}
+                {getChildName(currentChild, language)} • {currentVaccine ? (isKh ? currentVaccine.nameKh : currentVaccine.nameEn) : 'Vaccine'}
               </p>
             </div>
           </div>
@@ -91,28 +102,21 @@ export const CompletionConfirmModal: React.FC<CompletionConfirmModalProps> = ({
           </button>
         </div>
 
-        {/* 1. Child Selection Pills (if multiple children exist) */}
+        {/* Child Selector Pills for Parent (only when allChildren is provided from Quick Actions) */}
         {allChildren && allChildren.length > 1 && (
           <div className="mt-3">
             <label className="block text-[11px] font-black text-black mb-1.5">
-              {isKh ? 'ជ្រើសរើសកូន' : 'Select Child'}
+              {isKh ? 'ជ្រើសរើសកូនដើម្បីកត់ត្រា' : 'Select Child to Record'}
             </label>
-            <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5">
+            <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-1.5 px-1.5 pl-2">
               {allChildren.map((c) => {
                 const isSelected = c.id === currentChild.id;
+                const isGirl = c.gender === 'female';
                 return (
                   <button
                     key={c.id}
                     type="button"
-                    onClick={() => {
-                      setSelectedChildId(c.id);
-                      const childVacs = c.vaccines || [];
-                      const nextDue = childVacs.find((v) => !v.isCompleted) || childVacs[0];
-                      if (nextDue) {
-                        setSelectedVaccineId(nextDue.id);
-                        if (nextDue.dueDate) setDate(nextDue.dueDate);
-                      }
-                    }}
+                    onClick={() => handleSelectChild(c.id)}
                     className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-black border-2 border-black transition-all shrink-0 cursor-pointer ${
                       isSelected
                         ? 'bg-[#FABE2C] text-black shadow-xs ring-2 ring-black ring-offset-1'
@@ -121,12 +125,12 @@ export const CompletionConfirmModal: React.FC<CompletionConfirmModalProps> = ({
                   >
                     <div className="w-5 h-5 rounded-full border border-black overflow-hidden bg-white shrink-0 flex items-center justify-center">
                       <KidAvatarFace
-                        variant={c.gender === 'female' ? 'girl' : 'boy'}
+                        variant={isGirl ? 'girl' : 'boy'}
                         className="w-5 h-5"
                         bg="transparent"
                       />
                     </div>
-                    <span>{c.name}</span>
+                    <span>{getChildName(c, language)}</span>
                   </button>
                 );
               })}
@@ -231,7 +235,7 @@ export const CompletionConfirmModal: React.FC<CompletionConfirmModalProps> = ({
               onClick={onClose}
               className="flex-1 py-2.5 px-3 bg-white hover:bg-stone-50 text-black border-2 border-black rounded-2xl font-black text-xs active:translate-y-0.5 transition-all cursor-pointer"
             >
-              {t.cancelAction || 'Cancel'}
+              {t.cancel || 'Cancel'}
             </button>
             <button
               id="btn-confirm-save-vaccine"

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Settings, X } from 'lucide-react';
-import { Child, Language, ParentProfile, VaccineDose, GrowthRecord } from './types';
+import { Child, Language, ParentProfile, VaccineDose, GrowthRecord, getChildName } from './types';
 import { DEFAULT_PARENT, DEMO_PARENT, createInitialChildren, createDemoChildren } from './data/defaultData';
 import { isBirthdayToday } from './data/cambodiaVaccineSchedule';
 import { Header } from './components/Header';
@@ -61,7 +61,13 @@ export default function App() {
             localStorage.removeItem(LOCAL_STORAGE_CHILDREN_KEY);
             return createInitialChildren();
           }
-          return parsed;
+          return parsed.map((c: Child) => {
+            if (!c.nameKh) {
+              if (c.id === 'demo-child-1' || c.name === 'Dara Chan') return { ...c, nameKh: 'ចាន់ តារា' };
+              if (c.id === 'demo-child-2' || c.name === 'Bopha Chan') return { ...c, nameKh: 'ចាន់ បុប្ផា' };
+            }
+            return c;
+          });
         }
       } catch (e) {
         console.error('Failed to parse saved children:', e);
@@ -91,6 +97,7 @@ export default function App() {
   const [completingVaccine, setCompletingVaccine] = useState<{
     child: Child;
     vaccine: VaccineDose;
+    fromQuickActions?: boolean;
   } | null>(null);
   const [physicalBookletChild, setPhysicalBookletChild] = useState<Child | null>(null);
   const [isAddChildOpen, setIsAddChildOpen] = useState(false);
@@ -308,83 +315,10 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen bg-[#FAF7EE] flex justify-center selection:bg-[#FABE2C]/30">
-      {/* Responsive Container: adapts from mobile phone to tablet and desktop */}
-      <div className="w-full max-w-md sm:max-w-lg md:max-w-xl bg-[#FAF7EE] min-h-screen flex flex-col shadow-2xl relative border-x-2 border-black/10">
-        {/* Top Header */}
-        <Header
-          language={language}
-          onLanguageChange={handleLanguageChange}
-          parent={parent}
-          activeChild={activeChild}
-          activeTab={activeTab}
-          onAddNewChild={() => setIsAddChildOpen(true)}
-          titleBadge={activeTab === 'kid' && activeChild ? activeChild.name : undefined}
-          onOpenMenu={() => setIsDrawerOpen(true)}
-        />
-
-        {/* Main Content Body */}
-        <main className="flex-1 overflow-y-auto">
-          {activeTab === 'home' && (
-            <HomeView
-              parent={parent}
-              childrenList={childrenList}
-              selectedChildId={selectedChildId}
-              onSelectChild={(id) => setSelectedChildId(id)}
-              onNavigateToKid={(id) => {
-                setSelectedChildId(id);
-                setActiveTab('kid');
-              }}
-              onAddNewChild={() => setIsAddChildOpen(true)}
-              onEditParent={() => setIsEditParentOpen(true)}
-              onCheckVaccine={handleTriggerCheckVaccine}
-              onTriggerBirthdayWish={(kid) => setBirthdayChild(kid)}
-              language={language}
-            />
-          )}
-
-          {activeTab === 'kid' && activeChild && (
-            <KidView
-              child={activeChild}
-              allChildren={childrenList}
-              onSelectChild={(id) => setSelectedChildId(id)}
-              onEditKidProfile={(c) => setEditingChild(c)}
-              onEditKidDetail={(c) => setEditingChild(c)}
-              onCheckVaccine={handleTriggerCheckVaccine}
-              onOpenPhysicalCard={(c) => setPhysicalBookletChild(c)}
-              onAddGrowthRecord={(c) => setGrowthRecordingChild(c)}
-              onAddVaccine={(c) => setAddingVaccineChild(c)}
-              language={language}
-            />
-          )}
-
-          {activeTab === 'calendar' && (
-            <CalendarView
-              childrenList={childrenList}
-              language={language}
-              onCheckVaccine={handleTriggerCheckVaccine}
-              onSelectChild={(id) => {
-                setSelectedChildId(id);
-                setActiveTab('kid');
-              }}
-            />
-          )}
-
-          {activeTab === 'tips' && (
-            <TipsView language={language} />
-          )}
-        </main>
-
-        {/* Bottom Navigation */}
-        <Navigation
-          activeTab={activeTab}
-          onTabChange={(tab) => setActiveTab(tab)}
-          language={language}
-          dueNotificationCount={due1WeekCount}
-          onOpenQuickActions={() => setIsQuickActionsOpen(true)}
-        />
-
-        {/* White-themed Navigation Drawer with setting items unfolded */}
+    <div className="min-h-screen h-[100dvh] bg-[#FAF7EE] flex justify-center selection:bg-[#FABE2C]/30 overflow-hidden relative">
+      {/* Outer Responsive Wrapper that hosts the drawer and the pushable container */}
+      <div className="relative w-full max-w-md sm:max-w-lg md:max-w-xl h-full max-h-[100dvh] overflow-hidden flex flex-col">
+        {/* Navigation Drawer Menu revealed when page is pushed to the right */}
         <NavigationDrawer
           isOpen={isDrawerOpen}
           onClose={() => setIsDrawerOpen(false)}
@@ -399,13 +333,103 @@ export default function App() {
           }}
         />
 
-        {/* Help & Hotlines Modal (opened via Help in drawer) */}
-        {isHelpModalOpen && (
-          <HelpModal
+        {/* Main Phone/App Container that pushes to the right */}
+        <div
+          className={`w-full h-full max-h-[100dvh] bg-[#FAF7EE] flex flex-col shadow-2xl relative border-x-2 border-black/10 transition-transform duration-300 ease-in-out z-20 overflow-hidden ${
+            isDrawerOpen ? 'translate-x-[270px] sm:translate-x-[300px]' : 'translate-x-0'
+          }`}
+        >
+          {/* Overlay on pushed page: tapping it slides the page back closed */}
+          {isDrawerOpen && (
+            <div
+              className="absolute inset-0 z-40 bg-black/20 cursor-pointer"
+              onClick={() => setIsDrawerOpen(false)}
+              aria-label="Close menu"
+            />
+          )}
+
+          {/* Top Header */}
+          <Header
             language={language}
-            onClose={() => setIsHelpModalOpen(false)}
+            onLanguageChange={handleLanguageChange}
+            parent={parent}
+            activeChild={activeChild}
+            activeTab={activeTab}
+            onAddNewChild={() => setIsAddChildOpen(true)}
+            titleBadge={activeTab === 'kid' && activeChild ? getChildName(activeChild, language) : undefined}
+            onOpenMenu={() => setIsDrawerOpen(true)}
           />
-        )}
+
+          {/* Main Content Body */}
+          <main className="flex-1 overflow-y-auto overflow-x-hidden w-full min-w-0">
+            {activeTab === 'home' && (
+              <HomeView
+                parent={parent}
+                childrenList={childrenList}
+                selectedChildId={selectedChildId}
+                onSelectChild={(id) => setSelectedChildId(id)}
+                onNavigateToKid={(id) => {
+                  setSelectedChildId(id);
+                  setActiveTab('kid');
+                }}
+                onAddNewChild={() => setIsAddChildOpen(true)}
+                onEditParent={() => setIsEditParentOpen(true)}
+                onCheckVaccine={handleTriggerCheckVaccine}
+                onTriggerBirthdayWish={(kid) => setBirthdayChild(kid)}
+                language={language}
+              />
+            )}
+
+            {activeTab === 'kid' && activeChild && (
+              <KidView
+                child={activeChild}
+                allChildren={childrenList}
+                onSelectChild={(id) => setSelectedChildId(id)}
+                onEditKidProfile={(c) => setEditingChild(c)}
+                onEditKidDetail={(c) => setEditingChild(c)}
+                onCheckVaccine={handleTriggerCheckVaccine}
+                onOpenPhysicalCard={(c) => setPhysicalBookletChild(c)}
+                onAddGrowthRecord={(c) => setGrowthRecordingChild(c)}
+                onAddVaccine={(c) => setAddingVaccineChild(c)}
+                language={language}
+              />
+            )}
+
+            {activeTab === 'calendar' && (
+              <CalendarView
+                childrenList={childrenList}
+                language={language}
+                onCheckVaccine={handleTriggerCheckVaccine}
+                onSelectChild={(id) => {
+                  setSelectedChildId(id);
+                  setActiveTab('kid');
+                }}
+              />
+            )}
+
+            {activeTab === 'tips' && (
+              <TipsView language={language} />
+            )}
+          </main>
+
+          {/* Bottom Navigation */}
+          <Navigation
+            activeTab={activeTab}
+            onTabChange={(tab) => setActiveTab(tab)}
+            language={language}
+            dueNotificationCount={due1WeekCount}
+            onOpenQuickActions={() => setIsQuickActionsOpen(true)}
+          />
+        </div>
+      </div>
+
+      {/* Help & Hotlines Modal (opened via Help in drawer) */}
+      {isHelpModalOpen && (
+        <HelpModal
+          language={language}
+          onClose={() => setIsHelpModalOpen(false)}
+        />
+      )}
 
         {/* Modals */}
         {/* 1. Birthday Modal matching wireframe Screen 2 */}
@@ -422,7 +446,7 @@ export default function App() {
           <CompletionConfirmModal
             child={completingVaccine.child}
             vaccine={completingVaccine.vaccine}
-            allChildren={childrenList}
+            allChildren={completingVaccine.fromQuickActions ? childrenList : undefined}
             language={language}
             onConfirm={handleSaveCompletedVaccine}
             onClose={() => setCompletingVaccine(null)}
@@ -519,6 +543,7 @@ export default function App() {
               setCompletingVaccine({
                 child: targetChild,
                 vaccine: pendingVac,
+                fromQuickActions: true,
               });
             }}
             onRecordGrowth={() => {
@@ -532,6 +557,5 @@ export default function App() {
           />
         )}
       </div>
-    </div>
-  );
+    );
 }
