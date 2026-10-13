@@ -21,6 +21,7 @@ export const EditParentModal: React.FC<EditParentModalProps> = ({
   const isKh = language === 'kh';
 
   const [name, setName] = useState(parent.name);
+  const [nameKh, setNameKh] = useState(parent.nameKh || (parent.name === 'Cheav' ? 'ចៀវ' : parent.name === 'Soucheav' ? 'ស៊ូចៀវ' : parent.name === 'Sokha' ? 'សុខា' : ''));
   const [phone, setPhone] = useState(parent.phone);
   const [email, setEmail] = useState(parent.email);
   const [address, setAddress] = useState(parent.address);
@@ -47,10 +48,11 @@ export const EditParentModal: React.FC<EditParentModalProps> = ({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim()) return;
+    if (!name.trim() && !nameKh.trim()) return;
 
     onSave({
       name: name.trim(),
+      nameKh: nameKh.trim() || (name.trim() === 'Cheav' ? 'ចៀវ' : name.trim() === 'Soucheav' ? 'ស៊ូចៀវ' : name.trim() === 'Sokha' ? 'សុខា' : undefined),
       phone: phone.trim(),
       email: email.trim(),
       address: address.trim(),
@@ -118,13 +120,26 @@ export const EditParentModal: React.FC<EditParentModalProps> = ({
 
           <div>
             <label className="block text-xs font-black text-black mb-1">
-              {isKh ? 'ឈ្មោះអាណាព្យាបាល' : 'Parent Name'}
+              {isKh ? 'ឈ្មោះអាណាព្យាបាល (ភាសាអង់គ្លេស)' : 'Parent Name (English)'}
             </label>
             <input
               type="text"
-              required
               value={name}
               onChange={(e) => setName(e.target.value)}
+              placeholder="e.g. Cheav"
+              className="w-full px-3 py-2 text-xs bg-[#FAF7EE] border-2 border-black rounded-2xl focus:outline-none focus:bg-white text-black font-bold"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-black text-black mb-1">
+              {isKh ? 'ឈ្មោះអាណាព្យាបាល (ភាសាខ្មែរ)' : 'Parent Name (Khmer)'}
+            </label>
+            <input
+              type="text"
+              value={nameKh}
+              onChange={(e) => setNameKh(e.target.value)}
+              placeholder="ឧទាហរណ៍៖ ចៀវ"
               className="w-full px-3 py-2 text-xs bg-[#FAF7EE] border-2 border-black rounded-2xl focus:outline-none focus:bg-white text-black font-bold"
             />
           </div>

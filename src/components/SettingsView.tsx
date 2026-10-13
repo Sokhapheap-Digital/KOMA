@@ -11,7 +11,7 @@ import {
   Phone,
   LogOut
 } from 'lucide-react';
-import { Child, Language, ParentProfile } from '../types';
+import { Child, Language, ParentProfile, getParentName } from '../types';
 import { translations } from '../data/translations';
 import { CambodiaFlag, EnglishFlag } from './FlagIcons';
 
@@ -188,7 +188,9 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               className="w-10 h-10 rounded-full object-cover border-2 border-emerald-400"
             />
             <div>
-              <h4 className="text-xs font-extrabold text-stone-900">{parent.name}</h4>
+              <h4 className="text-xs font-extrabold text-stone-900">
+                {getParentName(parent, language) || (language === 'kh' ? 'អាណាព្យាបាល' : 'Parent')}
+              </h4>
               <p className="text-[11px] text-stone-500">{parent.phone}</p>
             </div>
           </div>

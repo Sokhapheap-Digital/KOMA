@@ -7,7 +7,7 @@ import {
   Square,
   Cake,
 } from 'lucide-react';
-import { Child, Language, ParentProfile, VaccineDose, getChildName } from '../types';
+import { Child, Language, ParentProfile, VaccineDose, getChildName, getParentName } from '../types';
 import { translations } from '../data/translations';
 import { calculateAge, formatDate } from '../data/cambodiaVaccineSchedule';
 import { KidMascot, KidAvatarFace } from './KidMascot';
@@ -126,7 +126,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
         </div>
         <div>
           <h1 className="text-base font-black text-black leading-tight">
-            {isKh ? 'សូមជម្រាបសួរ,' : 'Greeting,'} {parent?.name ? parent.name.split(' ')[0] : 'Sokha'}
+            {isKh ? 'សូមជម្រាបសួរ,' : 'Greeting,'} {getParentName(parent, language) || (isKh ? 'សុខា' : 'Sokha')}
           </h1>
         </div>
       </div>
@@ -197,7 +197,8 @@ export const HomeView: React.FC<HomeViewProps> = ({
       </div>
 
       {/* 3. Featured Hero Card matching Screen 1 large card */}
-      {activeChild && (
+      {/* 3. Featured Hero Card matching Screen 1 large card or Empty State */}
+      {activeChild ? (
         <div className="bg-white border-2 border-black rounded-3xl p-4 shadow-sm relative">
           <div className="flex items-center justify-between">
             {/* Left: Mascot Character Illustration */}
@@ -285,6 +286,31 @@ export const HomeView: React.FC<HomeViewProps> = ({
             {isKh ? 'មើលប្រវត្តិរូបពេញលេញ' : 'View Full Profile'}
           </button>
         </div>
+      ) : (
+        <div className="bg-white border-2 border-black rounded-3xl p-6 shadow-sm text-center space-y-3">
+          <div className="w-16 h-16 rounded-2xl bg-[#FEF3D6] border-2 border-black mx-auto flex items-center justify-center">
+            <KidAvatarFace variant="boy" className="w-10 h-10" bg="transparent" />
+          </div>
+          <div>
+            <h3 className="text-base font-black text-black">
+              {isKh ? 'មិនទាន់មានទិន្នន័យកុមារនៅឡើយទេ' : 'No children added yet'}
+            </h3>
+            <p className="text-xs text-stone-600 font-bold mt-1">
+              {isKh
+                ? 'សូមចុចប៊ូតុងខាងក្រោមដើម្បីបន្ថែមប្រវត្តិរូបកូនរបស់អ្នក'
+                : 'Add your child profile to track vaccines and growth'}
+            </p>
+          </div>
+          <button
+            id="btn-add-first-child"
+            type="button"
+            onClick={onAddNewChild}
+            className="inline-flex items-center gap-2 bg-[#FABE2C] hover:bg-[#F5B51B] text-black font-black text-xs px-5 py-2.5 rounded-2xl border-2 border-black shadow-xs active:translate-y-0.5 transition-all cursor-pointer"
+          >
+            <Plus className="w-4 h-4 stroke-[3]" />
+            <span>{isKh ? 'បន្ថែមទិន្នន័យកូន' : 'Add Child'}</span>
+          </button>
+        </div>
       )}
 
       {/* 4. Upcoming Reminders Due Section matching Screen 2 style */}
@@ -357,32 +383,34 @@ export const HomeView: React.FC<HomeViewProps> = ({
       </div>
 
       {/* 5. Birthday Celebration Banner */}
-      <div className="bg-[#FEF3D6] border-2 border-black rounded-2xl p-3.5 shadow-xs flex items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5">
-          <div className="w-10 h-10 rounded-xl bg-[#FABE2C] border-2 border-black flex items-center justify-center text-black shrink-0">
-            <Cake className="w-5 h-5 stroke-[2.2]" />
+      {activeChild && (
+        <div className="bg-[#FEF3D6] border-2 border-black rounded-2xl p-3.5 shadow-xs flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5">
+            <div className="w-10 h-10 rounded-xl bg-[#FABE2C] border-2 border-black flex items-center justify-center text-black shrink-0">
+              <Cake className="w-5 h-5 stroke-[2.2]" />
+            </div>
+            <div>
+              <h4 className="text-xs font-black text-black">
+                {isKh ? 'អបអរថ្ងៃខួបកំណើតកុមារ' : "Child's Birthday Feature"}
+              </h4>
+              <p className="text-[11px] text-stone-600 font-medium">
+                {isKh ? 'ជូនពរសុខភាពល្អ និងសុវត្ថិភាពនៅថ្ងៃខួបកំណើត' : 'Digital animated wishes on their special day'}
+              </p>
+            </div>
           </div>
-          <div>
-            <h4 className="text-xs font-black text-black">
-              {isKh ? 'អបអរថ្ងៃខួបកំណើតកុមារ' : "Child's Birthday Feature"}
-            </h4>
-            <p className="text-[11px] text-stone-600 font-medium">
-              {isKh ? 'ជូនពរសុខភាពល្អ និងសុវត្ថិភាពនៅថ្ងៃខួបកំណើត' : 'Digital animated wishes on their special day'}
-            </p>
-          </div>
-        </div>
 
-        <button
-          id="btn-test-birthday"
-          type="button"
-          onClick={() => {
-            if (activeChild) onTriggerBirthdayWish(activeChild);
-          }}
-          className="text-xs font-black text-black bg-white hover:bg-stone-50 border-2 border-black px-3 py-1.5 rounded-xl shadow-xs active:translate-y-0.5 transition-all shrink-0"
-        >
-          {t.testBirthdayMode || 'Test'}
-        </button>
-      </div>
+          <button
+            id="btn-test-birthday"
+            type="button"
+            onClick={() => {
+              if (activeChild) onTriggerBirthdayWish(activeChild);
+            }}
+            className="text-xs font-black text-black bg-white hover:bg-stone-50 border-2 border-black px-3 py-1.5 rounded-xl shadow-xs active:translate-y-0.5 transition-all shrink-0"
+          >
+            {t.testBirthdayMode || 'Test'}
+          </button>
+        </div>
+      )}
     </div>
   );
 };

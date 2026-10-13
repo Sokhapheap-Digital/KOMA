@@ -8,6 +8,7 @@ import {
   ListFilter,
   Clock,
   ShieldCheck,
+  Edit3,
 } from 'lucide-react';
 import { Child, Language, VaccineDose, getChildName } from '../types';
 import { translations } from '../data/translations';
@@ -321,14 +322,25 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
 
                       {/* Right Indicator / Action */}
                       {item.vaccine.isCompleted ? (
-                        <div className="w-7 h-7 rounded-full border-2 border-[#20B26C] flex items-center justify-center text-[#20B26C] shrink-0">
-                          <CheckCircle2 className="w-5 h-5 stroke-[2.5]" />
+                        <div className="flex items-center gap-2 shrink-0">
+                          <button
+                            type="button"
+                            onClick={() => onCheckVaccine(item.child, item.vaccine)}
+                            className="px-2.5 py-1 text-[11px] font-black text-black bg-[#FAF7EE] hover:bg-stone-100 rounded-xl border border-black shadow-2xs active:translate-y-0.5 transition-all flex items-center gap-1 cursor-pointer"
+                            title={isKh ? 'កែប្រែទិន្នន័យ' : 'Edit record'}
+                          >
+                            <Edit3 className="w-3 h-3 stroke-[2.5]" />
+                            <span>{isKh ? 'កែប្រែ' : 'Edit'}</span>
+                          </button>
+                          <div className="w-7 h-7 rounded-full border-2 border-[#20B26C] flex items-center justify-center text-[#20B26C] shrink-0">
+                            <CheckCircle2 className="w-5 h-5 stroke-[2.5]" />
+                          </div>
                         </div>
                       ) : (
                         <button
                           type="button"
                           onClick={() => onCheckVaccine(item.child, item.vaccine)}
-                          className="px-2.5 py-1 text-[11px] font-black text-white bg-[#20B26C] hover:bg-[#1A9A5D] rounded-xl border border-black shadow-xs active:translate-y-0.5 transition-all shrink-0"
+                          className="px-2.5 py-1 text-[11px] font-black text-white bg-[#20B26C] hover:bg-[#1A9A5D] rounded-xl border border-black shadow-xs active:translate-y-0.5 transition-all shrink-0 cursor-pointer"
                         >
                           {isKh ? 'កត់ត្រា' : 'Record'}
                         </button>
@@ -477,8 +489,19 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
                       {isKh ? 'កត់ត្រា' : 'Record'}
                     </button>
                   ) : (
-                    <div className="w-7 h-7 rounded-full border-2 border-[#20B26C] flex items-center justify-center text-[#20B26C] shrink-0">
-                      <CheckCircle2 className="w-5 h-5 stroke-[2.5]" />
+                    <div className="flex items-center gap-2 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => onCheckVaccine(ev.child, ev.vaccine)}
+                        className="px-2.5 py-1 text-[11px] font-black text-black bg-[#FAF7EE] hover:bg-stone-100 rounded-xl border border-black shadow-2xs active:translate-y-0.5 transition-all flex items-center gap-1 cursor-pointer"
+                        title={isKh ? 'កែប្រែទិន្នន័យ' : 'Edit record'}
+                      >
+                        <Edit3 className="w-3 h-3 stroke-[2.5]" />
+                        <span>{isKh ? 'កែប្រែ' : 'Edit'}</span>
+                      </button>
+                      <div className="w-7 h-7 rounded-full border-2 border-[#20B26C] flex items-center justify-center text-[#20B26C] shrink-0">
+                        <CheckCircle2 className="w-5 h-5 stroke-[2.5]" />
+                      </div>
                     </div>
                   )}
                 </div>

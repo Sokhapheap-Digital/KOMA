@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Settings, X } from 'lucide-react';
+import { Settings, X, Plus, Baby } from 'lucide-react';
 import { Child, Language, ParentProfile, VaccineDose, GrowthRecord, getChildName } from './types';
 import { DEFAULT_PARENT, DEMO_PARENT, createInitialChildren, createDemoChildren } from './data/defaultData';
 import { isBirthdayToday } from './data/cambodiaVaccineSchedule';
@@ -41,7 +41,14 @@ export default function App() {
     const saved = localStorage.getItem(LOCAL_STORAGE_PARENT_KEY);
     if (saved) {
       try {
-        return JSON.parse(saved);
+        const parsed = JSON.parse(saved);
+        if (!parsed.nameKh) {
+          const n = (parsed.name || '').trim();
+          if (n.toLowerCase() === 'cheav') parsed.nameKh = 'ចៀវ';
+          else if (n.toLowerCase() === 'soucheav') parsed.nameKh = 'ស៊ូចៀវ';
+          else if (n.toLowerCase().includes('sokha')) parsed.nameKh = 'សុខា';
+        }
+        return parsed;
       } catch (e) {
         console.error('Failed to parse saved parent:', e);
       }
@@ -56,18 +63,12 @@ export default function App() {
       try {
         const parsed = JSON.parse(saved);
         if (Array.isArray(parsed) && parsed.length > 0) {
-          // Clear legacy dummy data automatically
-          if (parsed.some((c: Child) => c.id === 'child-keang' || c.name === 'Keang')) {
+          // Clear dummy/demo data automatically
+          if (parsed.some((c: Child) => c.id === 'child-keang' || c.name === 'Keang' || c.id === 'demo-child-1' || c.id === 'demo-child-2')) {
             localStorage.removeItem(LOCAL_STORAGE_CHILDREN_KEY);
-            return createInitialChildren();
+            return [];
           }
-          return parsed.map((c: Child) => {
-            if (!c.nameKh) {
-              if (c.id === 'demo-child-1' || c.name === 'Dara Chan') return { ...c, nameKh: 'ចាន់ តារា' };
-              if (c.id === 'demo-child-2' || c.name === 'Bopha Chan') return { ...c, nameKh: 'ចាន់ បុប្ផា' };
-            }
-            return c;
-          });
+          return parsed;
         }
       } catch (e) {
         console.error('Failed to parse saved children:', e);
@@ -202,7 +203,8 @@ export default function App() {
     lotNumber?: string,
     notes?: string,
     targetChildId?: string,
-    targetVaccineId?: string
+    targetVaccineId?: string,
+    markIncomplete?: boolean
   ) => {
     if (!completingVaccine) return;
 
@@ -214,6 +216,16 @@ export default function App() {
         if (c.id !== childId) return c;
         const updatedVaccines = (c.vaccines || []).map((v) => {
           if (v.id !== vaccineId) return v;
+          if (markIncomplete) {
+            return {
+              ...v,
+              isCompleted: false,
+              completedDate: undefined,
+              hospital: undefined,
+              lotNumber: undefined,
+              notes: undefined,
+            };
+          }
           return {
             ...v,
             isCompleted: true,
@@ -302,11 +314,21 @@ export default function App() {
       <LoginView
         language={language}
         onLanguageChange={handleLanguageChange}
-        onLoginSuccess={(email, password) => {
+        onLoginSuccess={(email, password, parentNameEn, parentNameKh) => {
           setIsLoggedIn(true);
-          setParent((prev) => ({ ...prev, email }));
+          setParent((prev) => {
+            const updated = {
+              ...prev,
+              email,
+              name: parentNameEn?.trim() || prev.name,
+              nameKh: parentNameKh?.trim() || prev.nameKh,
+            };
+            localStorage.setItem(LOCAL_STORAGE_PARENT_KEY, JSON.stringify(updated));
+            return updated;
+          });
           if (password) {
             setAppPassword(password);
+            localStorage.setItem(LOCAL_STORAGE_PASSWORD_KEY, password);
           }
         }}
         onDemoLogin={handleDemoLogin}
@@ -380,19 +402,48 @@ export default function App() {
               />
             )}
 
-            {activeTab === 'kid' && activeChild && (
-              <KidView
-                child={activeChild}
-                allChildren={childrenList}
-                onSelectChild={(id) => setSelectedChildId(id)}
-                onEditKidProfile={(c) => setEditingChild(c)}
-                onEditKidDetail={(c) => setEditingChild(c)}
-                onCheckVaccine={handleTriggerCheckVaccine}
-                onOpenPhysicalCard={(c) => setPhysicalBookletChild(c)}
-                onAddGrowthRecord={(c) => setGrowthRecordingChild(c)}
-                onAddVaccine={(c) => setAddingVaccineChild(c)}
-                language={language}
-              />
+            {activeTab === 'kid' && (
+              activeChild ? (
+                <KidView
+                  child={activeChild}
+                  allChildren={childrenList}
+                  onSelectChild={(id) => setSelectedChildId(id)}
+                  onEditKidProfile={(c) => setEditingChild(c)}
+                  onEditKidDetail={(c) => setEditingChild(c)}
+                  onCheckVaccine={handleTriggerCheckVaccine}
+                  onOpenPhysicalCard={(c) => setPhysicalBookletChild(c)}
+                  onAddGrowthRecord={(c) => setGrowthRecordingChild(c)}
+                  onAddVaccine={(c) => setAddingVaccineChild(c)}
+                  language={language}
+                />
+              ) : (
+                <div className="p-4 pt-10 text-center">
+                  <div className="bg-white border-2 border-black rounded-3xl p-6 shadow-sm text-center space-y-3">
+                    <div className="w-16 h-16 rounded-2xl bg-[#FEF3D6] border-2 border-black mx-auto flex items-center justify-center">
+                      <Baby className="w-8 h-8 text-black stroke-[2.2]" />
+                    </div>
+                    <div>
+                      <h3 className="text-base font-black text-black">
+                        {language === 'kh' ? 'មិនទាន់មានទិន្នន័យកុមារនៅឡើយទេ' : 'No children added yet'}
+                      </h3>
+                      <p className="text-xs text-stone-600 font-bold mt-1">
+                        {language === 'kh'
+                          ? 'សូមចុចប៊ូតុងខាងក្រោមដើម្បីបន្ថែមប្រវត្តិរូបកូនរបស់អ្នក'
+                          : 'Add your child profile to view details, vaccines, and growth'}
+                      </p>
+                    </div>
+                    <button
+                      id="btn-add-kid-empty-view"
+                      type="button"
+                      onClick={() => setIsAddChildOpen(true)}
+                      className="inline-flex items-center gap-2 bg-[#FABE2C] hover:bg-[#F5B51B] text-black font-black text-xs px-5 py-2.5 rounded-2xl border-2 border-black shadow-xs active:translate-y-0.5 transition-all cursor-pointer"
+                    >
+                      <Plus className="w-4 h-4 stroke-[3]" />
+                      <span>{language === 'kh' ? 'បន្ថែមទិន្នន័យកូន' : 'Add Child'}</span>
+                    </button>
+                  </div>
+                </div>
+              )
             )}
 
             {activeTab === 'calendar' && (
@@ -418,7 +469,13 @@ export default function App() {
             onTabChange={(tab) => setActiveTab(tab)}
             language={language}
             dueNotificationCount={due1WeekCount}
-            onOpenQuickActions={() => setIsQuickActionsOpen(true)}
+            onOpenQuickActions={() => {
+              if (activeChild) {
+                setIsQuickActionsOpen(true);
+              } else {
+                setIsAddChildOpen(true);
+              }
+            }}
           />
         </div>
       </div>

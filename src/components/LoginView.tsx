@@ -1,13 +1,13 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Language } from '../types';
-import { Shield, Mail, Lock, ArrowRight, UserPlus, ChevronDown, Check } from 'lucide-react';
+import { Shield, Mail, Lock, ArrowRight, UserPlus, ChevronDown, Check, User } from 'lucide-react';
 import { CambodiaFlag, EnglishFlag } from './FlagIcons';
 import { KidMascot } from './KidMascot';
 
 interface LoginViewProps {
   language: Language;
   onLanguageChange: (lang: Language) => void;
-  onLoginSuccess: (email: string, setPassword?: string) => void;
+  onLoginSuccess: (email: string, setPassword?: string, parentNameEn?: string, parentNameKh?: string) => void;
   onDemoLogin: () => void;
 }
 
@@ -17,6 +17,8 @@ export const LoginView: React.FC<LoginViewProps> = ({
   onLoginSuccess,
   onDemoLogin,
 }) => {
+  const [parentNameEn, setParentNameEn] = useState('');
+  const [parentNameKh, setParentNameKh] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [isCreatingAccount, setIsCreatingAccount] = useState(false);
@@ -50,13 +52,25 @@ export const LoginView: React.FC<LoginViewProps> = ({
       return;
     }
 
-    if (isCreatingAccount && !password.trim()) {
-      setErrorMsg(isKh ? 'សូមកំណត់ពាក្យសម្ងាត់សម្រាប់គណនីរបស់អ្នក។' : 'Please set a password for your new account.');
-      setError(true);
-      return;
+    if (isCreatingAccount) {
+      if (!parentNameEn.trim() && !parentNameKh.trim()) {
+        setErrorMsg(isKh ? 'សូមបញ្ចូលឈ្មោះអាណាព្យាបាល។' : 'Please enter parent name.');
+        setError(true);
+        return;
+      }
+      if (!password.trim()) {
+        setErrorMsg(isKh ? 'សូមកំណត់ពាក្យសម្ងាត់សម្រាប់គណនីរបស់អ្នក។' : 'Please set a password for your new account.');
+        setError(true);
+        return;
+      }
     }
 
-    onLoginSuccess(cleanEmail, password.trim() || undefined);
+    onLoginSuccess(
+      cleanEmail,
+      password.trim() || undefined,
+      parentNameEn.trim() || undefined,
+      parentNameKh.trim() || undefined
+    );
   };
 
   return (
@@ -156,6 +170,46 @@ export const LoginView: React.FC<LoginViewProps> = ({
 
         {/* Auth Form */}
         <form onSubmit={handleAuth} className="space-y-3.5">
+          {isCreatingAccount && (
+            <>
+              <div>
+                <label className="block text-xs font-black text-black mb-1 flex items-center gap-1.5">
+                  <User className="w-3.5 h-3.5 text-stone-700 stroke-[2.5]" />
+                  {isKh ? 'ឈ្មោះអាណាព្យាបាល (ភាសាអង់គ្លេស)' : 'Parent Name (English)'}
+                </label>
+                <input
+                  id="input-parent-name-en"
+                  type="text"
+                  value={parentNameEn}
+                  onChange={(e) => {
+                    setParentNameEn(e.target.value);
+                    setError(false);
+                  }}
+                  placeholder="e.g. Sokha Chan"
+                  className="w-full px-4 py-2.5 bg-[#FAF7EE] border-2 border-black rounded-2xl text-black placeholder:text-stone-400 font-bold focus:outline-none focus:bg-white transition-all text-xs"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-black text-black mb-1 flex items-center gap-1.5">
+                  <User className="w-3.5 h-3.5 text-stone-700 stroke-[2.5]" />
+                  {isKh ? 'ឈ្មោះអាណាព្យាបាល (ភាសាខ្មែរ)' : 'Parent Name (Khmer)'}
+                </label>
+                <input
+                  id="input-parent-name-kh"
+                  type="text"
+                  value={parentNameKh}
+                  onChange={(e) => {
+                    setParentNameKh(e.target.value);
+                    setError(false);
+                  }}
+                  placeholder={isKh ? 'ឧទាហរណ៍៖ ចាន់ សុខា' : 'e.g. ចាន់ សុខា'}
+                  className="w-full px-4 py-2.5 bg-[#FAF7EE] border-2 border-black rounded-2xl text-black placeholder:text-stone-400 font-bold focus:outline-none focus:bg-white transition-all text-xs"
+                />
+              </div>
+            </>
+          )}
+
           <div>
             <label className="block text-xs font-black text-black mb-1 flex items-center gap-1.5">
               <Mail className="w-3.5 h-3.5 text-stone-700 stroke-[2.5]" />

@@ -538,8 +538,19 @@ export const KidView: React.FC<KidViewProps> = ({
                         <span>{isKh ? 'កត់ត្រា' : 'Record'}</span>
                       </button>
                     ) : (
-                      <div className="p-1 rounded-full text-[#36B37E]">
-                        <CheckCircle2 className="w-6 h-6 stroke-[2.5]" />
+                      <div className="flex items-center gap-2 shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => onCheckVaccine(child, vac)}
+                          className="px-2.5 py-1 text-xs font-black text-black bg-[#FAF7EE] hover:bg-stone-100 rounded-xl border border-black shadow-2xs active:translate-y-0.5 transition-all flex items-center gap-1 cursor-pointer"
+                          title={isKh ? 'កែប្រែទិន្នន័យ' : 'Edit record'}
+                        >
+                          <Edit className="w-3.5 h-3.5 stroke-[2.5]" />
+                          <span>{isKh ? 'កែប្រែ' : 'Edit'}</span>
+                        </button>
+                        <div className="p-1 rounded-full text-[#36B37E]">
+                          <CheckCircle2 className="w-6 h-6 stroke-[2.5]" />
+                        </div>
                       </div>
                     )}
                   </div>

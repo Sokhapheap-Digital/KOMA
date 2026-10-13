@@ -3,6 +3,7 @@ import { generateVaccineSchedule } from './cambodiaVaccineSchedule';
 
 export const DEFAULT_PARENT: ParentProfile = {
   name: 'Soucheav',
+  nameKh: 'ស៊ូចៀវ',
   photoUrl: '/soucheav-avatar.png',
   phone: '+855 12 345 678',
   email: '2026405ung@aupp.edu.kh',
@@ -10,7 +11,8 @@ export const DEFAULT_PARENT: ParentProfile = {
 };
 
 export const DEMO_PARENT: ParentProfile = {
-  name: 'Sokha Chan (Demo)',
+  name: 'Sokha',
+  nameKh: 'សុខា',
   photoUrl: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=150&auto=format&fit=crop&q=80',
   phone: '+855 12 345 678',
   email: 'demo.parent@koma.health.kh',
@@ -18,7 +20,7 @@ export const DEMO_PARENT: ParentProfile = {
 };
 
 export function createInitialChildren(): Child[] {
-  return createDemoChildren();
+  return [];
 }
 
 export function createDemoChildren(): Child[] {

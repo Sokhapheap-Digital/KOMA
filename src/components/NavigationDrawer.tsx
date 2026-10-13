@@ -7,7 +7,7 @@ import {
   LogOut,
   ChevronRight 
 } from 'lucide-react';
-import { Language, ParentProfile } from '../types';
+import { Language, ParentProfile, getParentName } from '../types';
 import { KidAvatarFace } from './KidMascot';
 
 interface NavigationDrawerProps {
@@ -72,7 +72,7 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
 
         {/* User Name */}
         <h2 className="text-lg font-black text-black tracking-tight mt-3 leading-tight">
-          {parent.name || 'Parent User'}
+          {getParentName(parent, language) || (isKh ? 'អាណាព្យាបាល' : 'Parent User')}
         </h2>
         <p className="text-xs text-stone-500 font-semibold">{parent.email || 'parent@gmail.com'}</p>
       </div>
