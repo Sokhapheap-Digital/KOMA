@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Language } from '../types';
+import { Language, TelegramUser } from '../types';
 import { Shield, Mail, Lock, ArrowRight, UserPlus, ChevronDown, Check, User } from 'lucide-react';
 import { CambodiaFlag, EnglishFlag } from './FlagIcons';
 import { KidMascot } from './KidMascot';
@@ -8,13 +8,21 @@ interface LoginViewProps {
   language: Language;
   onLanguageChange: (lang: Language) => void;
   onLoginSuccess: (email: string, setPassword?: string, parentNameEn?: string, parentNameKh?: string) => void;
+  onTelegramLoginSuccess: (user: TelegramUser) => void;
   onDemoLogin: () => void;
+}
+
+declare global {
+  interface Window {
+    onTelegramAuth?: (user: TelegramUser) => void;
+  }
 }
 
 export const LoginView: React.FC<LoginViewProps> = ({
   language,
   onLanguageChange,
   onLoginSuccess,
+  onTelegramLoginSuccess,
   onDemoLogin,
 }) => {
   const [parentNameEn, setParentNameEn] = useState('');
@@ -24,8 +32,12 @@ export const LoginView: React.FC<LoginViewProps> = ({
   const [isCreatingAccount, setIsCreatingAccount] = useState(false);
   const [error, setError] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
+  const [isTelegramLoading, setIsTelegramLoading] = useState(false);
   const [isLangOpen, setIsLangOpen] = useState(false);
   const langRef = useRef<HTMLDivElement>(null);
+  const telegramLoginRef = useRef(onTelegramLoginSuccess);
+  telegramLoginRef.current = onTelegramLoginSuccess;
+  const isKh = language === 'kh';
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -41,7 +53,59 @@ export const LoginView: React.FC<LoginViewProps> = ({
     };
   }, [isLangOpen]);
 
-  const isKh = language === 'kh';
+  useEffect(() => {
+    if (isCreatingAccount) return;
+
+    const handleTelegramAuth = async (telegramUser: TelegramUser) => {
+      setError(false);
+      setIsTelegramLoading(true);
+      try {
+        const response = await fetch('/api/telegram-auth', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(telegramUser),
+        });
+        const result: { user?: TelegramUser; error?: string } = await response.json();
+        if (!response.ok || !result.user) {
+          throw new Error(result.error || 'Telegram sign-in could not be verified.');
+        }
+        telegramLoginRef.current(result.user);
+      } catch (error) {
+        console.error('Telegram sign-in failed:', error);
+        setErrorMsg(isKh
+          ? 'មិនអាចផ្ទៀងផ្ទាត់ការចូលតាម Telegram បានទេ។ សូមព្យាយាមម្ដងទៀត។'
+          : 'Could not verify Telegram sign-in. Please try again.');
+        setError(true);
+      } finally {
+        setIsTelegramLoading(false);
+      }
+    };
+
+    window.onTelegramAuth = handleTelegramAuth;
+    const script = document.createElement('script');
+    script.async = true;
+    script.src = 'https://telegram.org/js/telegram-widget.js?22';
+    script.setAttribute('data-telegram-login', 'koma_login_bot');
+    script.setAttribute('data-size', 'large');
+    script.setAttribute('data-onauth', 'onTelegramAuth(user)');
+    script.setAttribute('data-request-access', 'write');
+    script.onerror = () => {
+      setErrorMsg(isKh
+        ? 'មិនអាចផ្ទុកប៊ូតុង Telegram បានទេ។'
+        : 'Could not load the Telegram sign-in button.');
+      setError(true);
+    };
+
+    const widgetContainer = document.getElementById('telegram-login-widget');
+    widgetContainer?.replaceChildren(script);
+
+    return () => {
+      if (window.onTelegramAuth === handleTelegramAuth) {
+        delete window.onTelegramAuth;
+      }
+      script.remove();
+    };
+  }, [isCreatingAccount, isKh]);
 
   const handleAuth = (e: React.FormEvent) => {
     e.preventDefault();
@@ -259,6 +323,26 @@ export const LoginView: React.FC<LoginViewProps> = ({
             <ArrowRight className="w-4 h-4 stroke-[3]" />
           </button>
         </form>
+
+        {!isCreatingAccount && (
+          <div className="mt-4 text-center">
+            <div className="flex items-center gap-3 mb-3 text-[10px] font-bold text-stone-400">
+              <span className="h-px flex-1 bg-stone-200" />
+              <span>{isKh ? 'ឬចូលតាម' : 'OR SIGN IN WITH'}</span>
+              <span className="h-px flex-1 bg-stone-200" />
+            </div>
+            <div
+              id="telegram-login-widget"
+              className="flex justify-center min-h-10"
+              aria-busy={isTelegramLoading}
+            />
+            {isTelegramLoading && (
+              <p className="text-xs text-stone-500 mt-2">
+                {isKh ? 'កំពុងផ្ទៀងផ្ទាត់ Telegram...' : 'Verifying Telegram sign-in...'}
+              </p>
+            )}
+          </div>
+        )}
 
         {/* Toggle between Login and Create Account */}
         <div className="mt-4 text-center space-y-2">

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Settings, X, Plus, Baby } from 'lucide-react';
-import { Child, Language, ParentProfile, VaccineDose, GrowthRecord, getChildName } from './types';
+import { Child, Language, ParentProfile, TelegramUser, VaccineDose, GrowthRecord, getChildName } from './types';
 import { DEFAULT_PARENT, DEMO_PARENT, createInitialChildren, createDemoChildren } from './data/defaultData';
 import { isBirthdayToday } from './data/cambodiaVaccineSchedule';
 import { Header } from './components/Header';
@@ -43,7 +43,7 @@ export default function App() {
       try {
         const parsed = JSON.parse(saved);
         // Clear dummy or legacy parent data automatically
-        if (!parsed.email || parsed.email.endsWith('.edu.kh') || parsed.photoUrl?.startsWith('/')) {
+        if ((!parsed.email && !parsed.telegramId) || parsed.email?.endsWith('.edu.kh') || parsed.photoUrl?.startsWith('/')) {
           localStorage.removeItem(LOCAL_STORAGE_PARENT_KEY);
           return DEFAULT_PARENT;
         }
@@ -317,6 +317,16 @@ export default function App() {
       <LoginView
         language={language}
         onLanguageChange={handleLanguageChange}
+        onTelegramLoginSuccess={(user: TelegramUser) => {
+          setParent((prev) => ({
+            ...prev,
+            name: [user.first_name, user.last_name].filter(Boolean).join(' '),
+            photoUrl: user.photo_url || prev.photoUrl,
+            telegramId: user.id,
+            telegramUsername: user.username,
+          }));
+          setIsLoggedIn(true);
+        }}
         onLoginSuccess={(email, password, parentNameEn, parentNameKh) => {
           setIsLoggedIn(true);
           setParent((prev) => {

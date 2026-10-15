@@ -74,7 +74,13 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
         <h2 className="text-lg font-black text-black tracking-tight mt-3 leading-tight">
           {getParentName(parent, language) || (isKh ? 'អាណាព្យាបាល' : 'Parent User')}
         </h2>
-        <p className="text-xs text-stone-500 font-semibold">{parent.email || 'parent@gmail.com'}</p>
+        <p className="text-xs text-stone-500 font-semibold">
+          {parent.telegramUsername
+            ? `@${parent.telegramUsername}`
+            : parent.telegramId
+              ? 'Telegram account'
+              : parent.email || 'parent@gmail.com'}
+        </p>
       </div>
 
       <div className="border-t-2 border-black/10 mx-5 my-1" />
