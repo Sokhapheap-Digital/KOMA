@@ -66,8 +66,6 @@ export function getParentName(parent?: Partial<ParentProfile> | null, language?:
       return parent.nameKh.trim();
     }
     const n = (parent.name || '').trim();
-    if (n.toLowerCase() === 'cheav') return 'ចៀវ';
-    if (n.toLowerCase() === 'soucheav') return 'ស៊ូចៀវ';
     if (n.toLowerCase().includes('sokha')) return 'សុខា';
     return parent.nameKh || parent.name || '';
   }

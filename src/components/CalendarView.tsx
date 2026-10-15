@@ -119,7 +119,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
     (i) => !i.vaccine.isCompleted && (i.daysOverdue !== undefined && i.daysOverdue >= 0)
   );
   const upcomingItems = allVaccineItems.filter(
-    (i) => !i.vaccine.isCompleted && (i.daysOverdue === undefined || i.daysOverdue < 0)
+    (i) => !i.vaccine.isCompleted && (i.daysOverdue === undefined || i.daysOverdue < 0) && (i.daysDue !== undefined ? i.daysDue <= 60 : true)
   );
 
   const activeTabItems =
@@ -323,18 +323,18 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
                       {/* Right Indicator / Action */}
                       {item.vaccine.isCompleted ? (
                         <div className="flex items-center gap-2 shrink-0">
+                          <div className="w-7 h-7 rounded-full border-2 border-[#20B26C] flex items-center justify-center text-[#20B26C] shrink-0">
+                            <CheckCircle2 className="w-4 h-4 stroke-[2.5]" />
+                          </div>
                           <button
                             type="button"
                             onClick={() => onCheckVaccine(item.child, item.vaccine)}
-                            className="px-2.5 py-1 text-[11px] font-black text-black bg-[#FAF7EE] hover:bg-stone-100 rounded-xl border border-black shadow-2xs active:translate-y-0.5 transition-all flex items-center gap-1 cursor-pointer"
+                            className="w-7 h-7 rounded-xl border border-black bg-[#FAF7EE] hover:bg-stone-100 flex items-center justify-center text-black shadow-2xs active:translate-y-0.5 transition-all shrink-0 cursor-pointer"
                             title={isKh ? 'កែប្រែទិន្នន័យ' : 'Edit record'}
+                            aria-label={isKh ? 'កែប្រែទិន្នន័យ' : 'Edit record'}
                           >
-                            <Edit3 className="w-3 h-3 stroke-[2.5]" />
-                            <span>{isKh ? 'កែប្រែ' : 'Edit'}</span>
+                            <Edit3 className="w-3.5 h-3.5 stroke-[2.5]" />
                           </button>
-                          <div className="w-7 h-7 rounded-full border-2 border-[#20B26C] flex items-center justify-center text-[#20B26C] shrink-0">
-                            <CheckCircle2 className="w-5 h-5 stroke-[2.5]" />
-                          </div>
                         </div>
                       ) : (
                         <button
@@ -490,18 +490,18 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
                     </button>
                   ) : (
                     <div className="flex items-center gap-2 shrink-0">
+                      <div className="w-7 h-7 rounded-full border-2 border-[#20B26C] flex items-center justify-center text-[#20B26C] shrink-0">
+                        <CheckCircle2 className="w-4 h-4 stroke-[2.5]" />
+                      </div>
                       <button
                         type="button"
                         onClick={() => onCheckVaccine(ev.child, ev.vaccine)}
-                        className="px-2.5 py-1 text-[11px] font-black text-black bg-[#FAF7EE] hover:bg-stone-100 rounded-xl border border-black shadow-2xs active:translate-y-0.5 transition-all flex items-center gap-1 cursor-pointer"
+                        className="w-7 h-7 rounded-xl border border-black bg-[#FAF7EE] hover:bg-stone-100 flex items-center justify-center text-black shadow-2xs active:translate-y-0.5 transition-all shrink-0 cursor-pointer"
                         title={isKh ? 'កែប្រែទិន្នន័យ' : 'Edit record'}
+                        aria-label={isKh ? 'កែប្រែទិន្នន័យ' : 'Edit record'}
                       >
-                        <Edit3 className="w-3 h-3 stroke-[2.5]" />
-                        <span>{isKh ? 'កែប្រែ' : 'Edit'}</span>
+                        <Edit3 className="w-3.5 h-3.5 stroke-[2.5]" />
                       </button>
-                      <div className="w-7 h-7 rounded-full border-2 border-[#20B26C] flex items-center justify-center text-[#20B26C] shrink-0">
-                        <CheckCircle2 className="w-5 h-5 stroke-[2.5]" />
-                      </div>
                     </div>
                   )}
                 </div>

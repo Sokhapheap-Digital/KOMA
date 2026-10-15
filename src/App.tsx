@@ -42,11 +42,14 @@ export default function App() {
     if (saved) {
       try {
         const parsed = JSON.parse(saved);
+        // Clear dummy or legacy parent data automatically
+        if (!parsed.email || parsed.email.endsWith('.edu.kh') || parsed.photoUrl?.startsWith('/')) {
+          localStorage.removeItem(LOCAL_STORAGE_PARENT_KEY);
+          return DEFAULT_PARENT;
+        }
         if (!parsed.nameKh) {
           const n = (parsed.name || '').trim();
-          if (n.toLowerCase() === 'cheav') parsed.nameKh = 'ចៀវ';
-          else if (n.toLowerCase() === 'soucheav') parsed.nameKh = 'ស៊ូចៀវ';
-          else if (n.toLowerCase().includes('sokha')) parsed.nameKh = 'សុខា';
+          if (n.toLowerCase().includes('sokha')) parsed.nameKh = 'សុខា';
         }
         return parsed;
       } catch (e) {
@@ -175,7 +178,7 @@ export default function App() {
   // Selected child object
   const activeChild = childrenList.find((c) => c.id === selectedChildId) || childrenList[0];
 
-  // Calculate total appointments due in 1 week
+  // Calculate total appointments due in 1-2 months (up to ~60 days)
   const now = new Date();
   let due1WeekCount = 0;
   childrenList.forEach((c) => {
@@ -184,7 +187,7 @@ export default function App() {
         const [y, m, d] = v.dueDate.split('-').map(Number);
         const dueObj = new Date(y, m - 1, d);
         const diffDays = Math.ceil((dueObj.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
-        if (diffDays >= 0 && diffDays <= 7) {
+        if (diffDays >= 0 && diffDays <= 60) {
           due1WeekCount++;
         }
       }

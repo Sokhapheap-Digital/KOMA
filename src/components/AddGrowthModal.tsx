@@ -29,10 +29,10 @@ export const AddGrowthModal: React.FC<AddGrowthModalProps> = ({
   const latestRec = currentChild.growthRecords[currentChild.growthRecords.length - 1];
 
   const [date, setDate] = useState(todayStr);
-  const [weightKg, setWeightKg] = useState(latestRec ? String(latestRec.weightKg) : '11.5');
-  const [heightCm, setHeightCm] = useState(latestRec ? String(latestRec.heightCm) : '85.0');
+  const [weightKg, setWeightKg] = useState(latestRec ? String(latestRec.weightKg) : '');
+  const [heightCm, setHeightCm] = useState(latestRec ? String(latestRec.heightCm) : '');
   const [headCircumferenceCm, setHeadCircumferenceCm] = useState(
-    latestRec?.headCircumferenceCm ? String(latestRec.headCircumferenceCm) : '47.0'
+    latestRec?.headCircumferenceCm ? String(latestRec.headCircumferenceCm) : ''
   );
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -109,11 +109,10 @@ export const AddGrowthModal: React.FC<AddGrowthModalProps> = ({
                         }
                       }
                     }}
-                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-black border-2 border-black transition-all shrink-0 cursor-pointer ${
-                      isSelected
-                        ? 'bg-[#FABE2C] text-black shadow-xs ring-2 ring-black ring-offset-1'
-                        : 'bg-white text-stone-700 hover:bg-stone-50'
-                    }`}
+                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-black border-2 border-black transition-all shrink-0 cursor-pointer ${isSelected
+                      ? 'bg-[#FABE2C] text-black shadow-xs ring-2 ring-black ring-offset-1'
+                      : 'bg-white text-stone-700 hover:bg-stone-50'
+                      }`}
                   >
                     <div className="w-5 h-5 rounded-full border border-black overflow-hidden bg-white shrink-0 flex items-center justify-center">
                       <KidAvatarFace
@@ -134,7 +133,7 @@ export const AddGrowthModal: React.FC<AddGrowthModalProps> = ({
           <div>
             <label className="block text-xs font-black text-black mb-1 flex items-center gap-1.5">
               <Calendar className="w-3.5 h-3.5 text-black stroke-[2.5]" />
-              <span>{isKh ? 'កាលបរិច្ឆេទវាស់' : 'Measurement Date'}</span>
+              <span>{isKh ? 'កាលបរិច្ឆេទនៃរម្វាស់' : 'Measurement Date'}</span>
             </label>
             <input
               type="date"

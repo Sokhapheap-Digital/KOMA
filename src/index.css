@@ -8,14 +8,22 @@
   }
 }
 
-/* Hide scrollbar for clean horizontal carousel */
-.no-scrollbar::-webkit-scrollbar {
-  display: none;
-}
-
-.no-scrollbar {
+/* Hide scrollbars visually across the application while keeping scrolling functionality */
+html,
+body,
+#root,
+.no-scrollbar,
+* {
   -ms-overflow-style: none;
   scrollbar-width: none;
+}
+
+::-webkit-scrollbar,
+*::-webkit-scrollbar,
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
 }
 
 /* Neo-brutalist cartoon card & button helpers */

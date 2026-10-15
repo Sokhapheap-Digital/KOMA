@@ -21,7 +21,7 @@ export const EditParentModal: React.FC<EditParentModalProps> = ({
   const isKh = language === 'kh';
 
   const [name, setName] = useState(parent.name);
-  const [nameKh, setNameKh] = useState(parent.nameKh || (parent.name === 'Cheav' ? 'ចៀវ' : parent.name === 'Soucheav' ? 'ស៊ូចៀវ' : parent.name === 'Sokha' ? 'សុខា' : ''));
+  const [nameKh, setNameKh] = useState(parent.nameKh || (parent.name === 'Sokha' ? 'សុខា' : ''));
   const [phone, setPhone] = useState(parent.phone);
   const [email, setEmail] = useState(parent.email);
   const [address, setAddress] = useState(parent.address);
@@ -52,7 +52,7 @@ export const EditParentModal: React.FC<EditParentModalProps> = ({
 
     onSave({
       name: name.trim(),
-      nameKh: nameKh.trim() || (name.trim() === 'Cheav' ? 'ចៀវ' : name.trim() === 'Soucheav' ? 'ស៊ូចៀវ' : name.trim() === 'Sokha' ? 'សុខា' : undefined),
+      nameKh: nameKh.trim() || (name.trim() === 'Sokha' ? 'សុខា' : undefined),
       phone: phone.trim(),
       email: email.trim(),
       address: address.trim(),
@@ -126,7 +126,7 @@ export const EditParentModal: React.FC<EditParentModalProps> = ({
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="e.g. Cheav"
+              placeholder="e.g. Sokha Chan"
               className="w-full px-3 py-2 text-xs bg-[#FAF7EE] border-2 border-black rounded-2xl focus:outline-none focus:bg-white text-black font-bold"
             />
           </div>

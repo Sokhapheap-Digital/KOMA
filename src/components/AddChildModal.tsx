@@ -106,7 +106,7 @@ export const AddChildModal: React.FC<AddChildModalProps> = ({
                 {isKh ? 'ចុះឈ្មោះកូនថ្មី' : 'Register New Child'}
               </h3>
               <p className="text-[11px] text-stone-500 font-bold">
-                {isKh ? 'បង្កើតកាលវិភាគចាក់ថ្នាំបង្ការស្វ័យប្រវត្តិ' : 'Auto-generates Cambodia vaccine schedule'}
+                {isKh ? 'បង្កើតកាលវិភាគចាក់វ៉ាក់សាំងរបស់កម្ពុជាស្វ័យប្រវត្តិ' : 'Auto-generates Cambodian vaccine schedule'}
               </p>
             </div>
           </div>
@@ -138,7 +138,7 @@ export const AddChildModal: React.FC<AddChildModalProps> = ({
                 )}
               </div>
               <span className="text-[11px] text-stone-500 font-bold">
-                {isKh ? 'ជ្រើសរើសរូបថតកូនពីឧបករណ៍របស់អ្នក' : 'Upload a cute photo of your child'}
+                {isKh ? 'ជ្រើសរើសរូបថតកូនរបស់អ្នក' : 'Upload a cute photo of your child'}
               </span>
             </div>
           </div>
@@ -146,12 +146,12 @@ export const AddChildModal: React.FC<AddChildModalProps> = ({
           {/* Khmer Name (Above) */}
           <div>
             <label className="block text-xs font-black text-black mb-1">
-              {isKh ? 'ឈ្មោះជាភាសាខ្មែរ *' : 'Khmer Name *'}
+              {isKh ? 'ឈ្មោះជាភាសាខ្មែរ *' : 'Cambodian Name *'}
             </label>
             <input
               type="text"
               required={!name.trim()}
-              placeholder={isKh ? 'ឧ. សុភា, គាំង, តារា' : 'e.g. សុភា, គាំង, តារា'}
+              placeholder={isKh ? 'ឧ. សុភា, គាង, តារា' : 'e.g. សុភា, គាង, តារា'}
               value={nameKh}
               onChange={(e) => setNameKh(e.target.value)}
               className="w-full px-3 py-2 text-xs bg-[#FAF7EE] border-2 border-black rounded-2xl focus:outline-none focus:bg-white font-bold text-black"
@@ -184,7 +184,7 @@ export const AddChildModal: React.FC<AddChildModalProps> = ({
                   : 'bg-white text-stone-700 hover:bg-stone-50'
               }`}
             >
-              {isKh ? 'ប្រុស (Boy)' : 'Boy'}
+              {isKh ? 'ប្រុស' : 'Boy'}
             </button>
             <button
               type="button"
@@ -195,7 +195,7 @@ export const AddChildModal: React.FC<AddChildModalProps> = ({
                   : 'bg-white text-stone-700 hover:bg-stone-50'
               }`}
             >
-              {isKh ? 'ស្រី (Girl)' : 'Girl'}
+              {isKh ? 'ស្រី' : 'Girl'}
             </button>
           </div>
 
@@ -204,7 +204,7 @@ export const AddChildModal: React.FC<AddChildModalProps> = ({
             <div>
               <label className="block text-xs font-black text-black mb-1 flex items-center gap-1">
                 <Calendar className="w-3.5 h-3.5 text-black stroke-[2.5]" />
-                <span>{isKh ? 'ថ្ងៃខែឆ្នាំកំណើត' : 'Birth Date'}</span>
+                <span>{isKh ? 'ថ្ងៃខែឆ្នាំកំណើត' : 'Date of birth'}</span>
               </label>
               <input
                 type="date"
@@ -217,7 +217,7 @@ export const AddChildModal: React.FC<AddChildModalProps> = ({
             <div>
               <label className="block text-xs font-black text-black mb-1 flex items-center gap-1">
                 <Clock className="w-3.5 h-3.5 text-black stroke-[2.5]" />
-                <span>{isKh ? 'ម៉ោងកើត' : 'Birth Time'}</span>
+                <span>{isKh ? 'ម៉ោងកំណើត' : 'Time of birth'}</span>
               </label>
               <input
                 type="time"
@@ -284,7 +284,7 @@ export const AddChildModal: React.FC<AddChildModalProps> = ({
               className="mt-0.5 rounded text-black focus:ring-0 w-4 h-4 border-2 border-black"
             />
             <label htmlFor="chk-birth-vaccines" className="text-xs text-black font-bold leading-tight cursor-pointer">
-              <span>{isKh ? 'បានចាក់ថ្នាំបង្ការពេលកើត (BCG & HepB)' : 'Received birth vaccines (BCG & HepB)'}</span>
+              <span>{isKh ? 'បានចាក់វ៉ាក់សាំងបង្ការពេលកើត (BCG & HepB)' : 'Received vaccination from birth(BCG & HepB)'}</span>
               <span className="block text-[10px] text-stone-500 font-medium mt-0.5">
                 {isKh ? 'សម្គាល់ថាបានចាក់រួចរាល់នៅមន្ទីរពេទ្យពេលសម្រាល' : 'Mark as completed at delivery hospital'}
               </span>
