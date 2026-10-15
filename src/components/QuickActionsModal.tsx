@@ -74,7 +74,7 @@ export const QuickActionsModal: React.FC<QuickActionsModalProps> = ({
             </div>
             <div className="min-w-0">
               <p className="text-xs font-black text-black leading-tight">
-                {isKh ? 'កត់ត្រាវ៉ាក់សាំង' : 'Record Vaccine'}
+                {isKh ? 'កំណត់ត្រាវ៉ាក់សាំង' : 'Record Vaccine'}
               </p>
               <p className="text-[10px] text-stone-500 font-semibold leading-tight mt-1 truncate">
                 {isKh ? 'ចាក់ដូស & ពេទ្យ' : 'Log dose & hospital'}
@@ -96,7 +96,7 @@ export const QuickActionsModal: React.FC<QuickActionsModalProps> = ({
             </div>
             <div className="min-w-0">
               <p className="text-xs font-black text-black leading-tight">
-                {isKh ? 'កត់ត្រាលូតលាស់' : 'Record Growth'}
+                {isKh ? 'កំណត់ត្រាលូតលាស់' : 'Record Growth'}
               </p>
               <p className="text-[10px] text-stone-500 font-semibold leading-tight mt-1 truncate">
                 {isKh ? 'ទម្ងន់ & កម្ពស់' : 'Weight & Height'}

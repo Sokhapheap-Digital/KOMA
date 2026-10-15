@@ -1,13 +1,13 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Language } from '../types';
-import { Shield, Mail, Lock, ArrowRight, UserPlus, ChevronDown, Check } from 'lucide-react';
+import { Shield, Mail, Lock, ArrowRight, UserPlus, ChevronDown, Check, User } from 'lucide-react';
 import { CambodiaFlag, EnglishFlag } from './FlagIcons';
 import { KidMascot } from './KidMascot';
 
 interface LoginViewProps {
   language: Language;
   onLanguageChange: (lang: Language) => void;
-  onLoginSuccess: (email: string, setPassword?: string) => void;
+  onLoginSuccess: (email: string, setPassword?: string, parentNameEn?: string, parentNameKh?: string) => void;
   onDemoLogin: () => void;
 }
 
@@ -17,6 +17,8 @@ export const LoginView: React.FC<LoginViewProps> = ({
   onLoginSuccess,
   onDemoLogin,
 }) => {
+  const [parentNameEn, setParentNameEn] = useState('');
+  const [parentNameKh, setParentNameKh] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [isCreatingAccount, setIsCreatingAccount] = useState(false);
@@ -50,13 +52,25 @@ export const LoginView: React.FC<LoginViewProps> = ({
       return;
     }
 
-    if (isCreatingAccount && !password.trim()) {
-      setErrorMsg(isKh ? 'សូមកំណត់ពាក្យសម្ងាត់សម្រាប់គណនីរបស់អ្នក។' : 'Please set a password for your new account.');
-      setError(true);
-      return;
+    if (isCreatingAccount) {
+      if (!parentNameEn.trim() && !parentNameKh.trim()) {
+        setErrorMsg(isKh ? 'សូមបញ្ចូលឈ្មោះរបស់អាណាព្យាបាល។' : 'Please enter parent’s name.');
+        setError(true);
+        return;
+      }
+      if (!password.trim()) {
+        setErrorMsg(isKh ? 'សូមកំណត់ពាក្យសម្ងាត់សម្រាប់គណនីរបស់អ្នក។' : 'Please set a password for your new account.');
+        setError(true);
+        return;
+      }
     }
 
-    onLoginSuccess(cleanEmail, password.trim() || undefined);
+    onLoginSuccess(
+      cleanEmail,
+      password.trim() || undefined,
+      parentNameEn.trim() || undefined,
+      parentNameKh.trim() || undefined
+    );
   };
 
   return (
@@ -84,9 +98,8 @@ export const LoginView: React.FC<LoginViewProps> = ({
                 <EnglishFlag className="w-5 h-3.5 rounded-xs" />
               )}
               <ChevronDown
-                className={`w-3 h-3 text-black stroke-[2.5] transition-transform duration-200 ${
-                  isLangOpen ? 'rotate-180' : ''
-                }`}
+                className={`w-3 h-3 text-black stroke-[2.5] transition-transform duration-200 ${isLangOpen ? 'rotate-180' : ''
+                  }`}
               />
             </button>
 
@@ -99,9 +112,8 @@ export const LoginView: React.FC<LoginViewProps> = ({
                     onLanguageChange('kh');
                     setIsLangOpen(false);
                   }}
-                  className={`w-full px-3 py-1.5 flex items-center justify-between text-left text-xs ${
-                    isKh ? 'bg-[#FABE2C]/20 font-black text-black' : 'text-stone-700 font-semibold hover:bg-stone-50'
-                  }`}
+                  className={`w-full px-3 py-1.5 flex items-center justify-between text-left text-xs ${isKh ? 'bg-[#FABE2C]/20 font-black text-black' : 'text-stone-700 font-semibold hover:bg-stone-50'
+                    }`}
                 >
                   <div className="flex items-center gap-2">
                     <CambodiaFlag className="w-5 h-3.5 rounded-xs" />
@@ -117,9 +129,8 @@ export const LoginView: React.FC<LoginViewProps> = ({
                     onLanguageChange('en');
                     setIsLangOpen(false);
                   }}
-                  className={`w-full px-3 py-1.5 flex items-center justify-between text-left text-xs ${
-                    !isKh ? 'bg-[#FABE2C]/20 font-black text-black' : 'text-stone-700 font-semibold hover:bg-stone-50'
-                  }`}
+                  className={`w-full px-3 py-1.5 flex items-center justify-between text-left text-xs ${!isKh ? 'bg-[#FABE2C]/20 font-black text-black' : 'text-stone-700 font-semibold hover:bg-stone-50'
+                    }`}
                 >
                   <div className="flex items-center gap-2">
                     <EnglishFlag className="w-5 h-3.5 rounded-xs" />
@@ -150,16 +161,56 @@ export const LoginView: React.FC<LoginViewProps> = ({
           <p className="text-xs text-stone-500 font-bold mt-1 max-w-xs mx-auto leading-relaxed">
             {isCreatingAccount
               ? (isKh ? 'បង្កើតគណនីថ្មី និងកំណត់ពាក្យសម្ងាត់សម្រាប់កម្មវិធី' : 'Create account and set your app password')
-              : (isKh ? 'ចូលគណនីរបស់អ្នកដោយប្រើប្រាស់អ៊ីមែល Gmail' : 'Log in securely with your Gmail')}
+              : (isKh ? 'ចូលគណនីរបស់អ្នក' : 'Log in to your account')}
           </p>
         </div>
 
         {/* Auth Form */}
         <form onSubmit={handleAuth} className="space-y-3.5">
+          {isCreatingAccount && (
+            <>
+              <div>
+                <label className="block text-xs font-black text-black mb-1 flex items-center gap-1.5">
+                  <User className="w-3.5 h-3.5 text-stone-700 stroke-[2.5]" />
+                  {isKh ? 'ឈ្មោះអាណាព្យាបាល (ភាសាអង់គ្លេស)' : 'Parent Name (English)'}
+                </label>
+                <input
+                  id="input-parent-name-en"
+                  type="text"
+                  value={parentNameEn}
+                  onChange={(e) => {
+                    setParentNameEn(e.target.value);
+                    setError(false);
+                  }}
+                  placeholder="e.g. Sokha Chan"
+                  className="w-full px-4 py-2.5 bg-[#FAF7EE] border-2 border-black rounded-2xl text-black placeholder:text-stone-400 font-bold focus:outline-none focus:bg-white transition-all text-xs"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-black text-black mb-1 flex items-center gap-1.5">
+                  <User className="w-3.5 h-3.5 text-stone-700 stroke-[2.5]" />
+                  {isKh ? 'ឈ្មោះអាណាព្យាបាល (ភាសាខ្មែរ)' : 'Parent Name (Khmer)'}
+                </label>
+                <input
+                  id="input-parent-name-kh"
+                  type="text"
+                  value={parentNameKh}
+                  onChange={(e) => {
+                    setParentNameKh(e.target.value);
+                    setError(false);
+                  }}
+                  placeholder={isKh ? 'ឧទាហរណ៍៖ ចាន់ សុខា' : 'Ex. Chan Sokha'}
+                  className="w-full px-4 py-2.5 bg-[#FAF7EE] border-2 border-black rounded-2xl text-black placeholder:text-stone-400 font-bold focus:outline-none focus:bg-white transition-all text-xs"
+                />
+              </div>
+            </>
+          )}
+
           <div>
             <label className="block text-xs font-black text-black mb-1 flex items-center gap-1.5">
               <Mail className="w-3.5 h-3.5 text-stone-700 stroke-[2.5]" />
-              {isKh ? 'អ៊ីមែល Gmail' : 'Gmail Address'}
+              {isKh ? 'អ៊ីមែល' : 'Email Address'}
             </label>
             <input
               type="email"
@@ -178,7 +229,7 @@ export const LoginView: React.FC<LoginViewProps> = ({
             <div>
               <label className="block text-xs font-black text-black mb-1 flex items-center gap-1.5">
                 <Lock className="w-3.5 h-3.5 text-stone-700 stroke-[2.5]" />
-                {isKh ? 'កំណត់ពាក្យសម្ងាត់សម្រាប់កម្មវិធី' : 'Set App Password'}
+                {isKh ? 'កំណត់ពាក្យសម្ងាត់' : 'Set Password'}
               </label>
               <input
                 type="password"
@@ -223,7 +274,7 @@ export const LoginView: React.FC<LoginViewProps> = ({
             <span>
               {isCreatingAccount
                 ? (isKh ? 'មានគណនីរួចហើយ? ចូលគណនី' : 'Already have an account? Log In')
-                : (isKh ? 'បង្កើតគណនីថ្មី (កំណត់ពាក្យសម្ងាត់)' : "Don't have an account? Create Account")}
+                : (isKh ? 'បង្កើតគណនីថ្មី' : "Don't have an account? Create Account")}
             </span>
           </button>
 
@@ -233,7 +284,7 @@ export const LoginView: React.FC<LoginViewProps> = ({
               onClick={onDemoLogin}
               className="w-full py-2 px-3 bg-[#E8F8F0] hover:bg-[#DDF4E8] text-[#1E7B53] font-black rounded-xl border-2 border-black transition-all flex items-center justify-center gap-2 text-xs shadow-xs active:translate-y-0.5"
             >
-              <span>{isKh ? '✨ សាកល្បងមើលគំរូ (Demo Mode)' : '✨ Try Demo Mode (Explore App)'}</span>
+              <span>{isKh ? '✨ សាកល្បងមើលគំរូ' : '✨ Try Demo Mode (Explore App)'}</span>
             </button>
           </div>
         </div>

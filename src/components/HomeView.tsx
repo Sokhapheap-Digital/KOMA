@@ -7,7 +7,7 @@ import {
   Square,
   Cake,
 } from 'lucide-react';
-import { Child, Language, ParentProfile, VaccineDose, getChildName } from '../types';
+import { Child, Language, ParentProfile, VaccineDose, getChildName, getParentName } from '../types';
 import { translations } from '../data/translations';
 import { calculateAge, formatDate } from '../data/cambodiaVaccineSchedule';
 import { KidMascot, KidAvatarFace } from './KidMascot';
@@ -58,7 +58,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
   const nextVaccine = activeChild?.vaccines.find((v) => !v.isCompleted);
   const latestGrowth = activeChild?.growthRecords[activeChild.growthRecords.length - 1];
 
-  // Upcoming reminders due in 1 week
+  // Upcoming reminders due in 1-2 months (up to ~60 days)
   const now = new Date();
   interface DueReminderItem {
     child: Child;
@@ -73,7 +73,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
         const [y, m, d] = v.dueDate.split('-').map(Number);
         const dueDateObj = new Date(y, m - 1, d);
         const diffDays = Math.ceil((dueDateObj.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
-        if (diffDays >= 0 && diffDays <= 7) {
+        if (diffDays >= 0 && diffDays <= 60) {
           dueReminders.push({
             child,
             vaccine: v,
@@ -126,7 +126,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
         </div>
         <div>
           <h1 className="text-base font-black text-black leading-tight">
-            {isKh ? 'សូមជម្រាបសួរ,' : 'Greeting,'} {parent?.name ? parent.name.split(' ')[0] : 'Sokha'}
+            {isKh ? 'សួរស្ដី,' : 'Greeting,'} {getParentName(parent, language) || (isKh ? 'សុខា' : 'Sokha')}
           </h1>
         </div>
       </div>
@@ -152,20 +152,28 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 key={kid.id}
                 id={`child-pill-${kid.id}`}
                 onClick={() => onSelectChild(kid.id)}
-                className={`flex items-center gap-2 px-3 py-2 rounded-2xl border-2 border-black cursor-pointer shrink-0 transition-all active:scale-95 shadow-xs ${
-                  isSelected ? 'ring-2 ring-black ring-offset-1' : 'hover:opacity-95'
-                }`}
+                className={`flex items-center gap-2 px-3 py-2 rounded-2xl border-2 border-black cursor-pointer shrink-0 transition-all active:scale-95 shadow-xs ${isSelected ? 'ring-2 ring-black ring-offset-1' : 'hover:opacity-95'
+                  }`}
                 style={{
                   backgroundColor: isSelected ? '#FABE2C' : capsuleBg,
                   color: '#000000',
                 }}
               >
                 <div className="w-9 h-9 rounded-full border-2 border-black overflow-hidden bg-white shrink-0 flex items-center justify-center">
-                  <KidAvatarFace
-                    variant={isGirl ? 'girl' : 'boy'}
-                    className="w-8 h-8"
-                    bg="transparent"
-                  />
+                  {kid.photoUrl ? (
+                    <img
+                      src={kid.photoUrl}
+                      alt={getChildName(kid, language)}
+                      referrerPolicy="no-referrer"
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <KidAvatarFace
+                      variant={isGirl ? 'girl' : 'boy'}
+                      className="w-8 h-8"
+                      bg="transparent"
+                    />
+                  )}
                 </div>
 
                 <div className="text-left pr-1">
@@ -197,7 +205,8 @@ export const HomeView: React.FC<HomeViewProps> = ({
       </div>
 
       {/* 3. Featured Hero Card matching Screen 1 large card */}
-      {activeChild && (
+      {/* 3. Featured Hero Card matching Screen 1 large card or Empty State */}
+      {activeChild ? (
         <div className="bg-white border-2 border-black rounded-3xl p-4 shadow-sm relative">
           <div className="flex items-center justify-between">
             {/* Left: Mascot Character Illustration */}
@@ -216,7 +225,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                   {getChildName(activeChild, language)}
                 </h3>
                 <p className="text-sm font-bold text-stone-600 mt-1">
-                  {activeChild.gender === 'female' ? (isKh ? 'កុមារី' : 'Female') : (isKh ? 'កុមារា' : 'Male')} • {activeChild.bloodType || 'Khmer'}
+                  {activeChild.gender === 'female' ? (isKh ? 'ស្រី' : 'Female') : (isKh ? 'ប្រុស' : 'Male')} • {activeChild.bloodType || 'Khmer'}
                 </p>
               </div>
 
@@ -239,10 +248,10 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 {isKh ? 'ទម្ងន់' : 'Weight'}
               </span>
               <span className="text-xs font-black text-black mt-0.5">
-                {latestGrowth ? `${latestGrowth.weightKg} kg` : '4.5 kg'}
+                {latestGrowth ? `${latestGrowth.weightKg} kg` : '--'}
               </span>
               <span className="mt-1 px-1.5 py-0.2 text-[9px] font-black text-[#EE6748] border border-[#EE6748] rounded-full bg-white">
-                {isKh ? 'ស្តង់ដារ' : 'Normal'}
+                {latestGrowth ? (isKh ? 'ស្តង់ដារ' : 'Standard') : 'Normal'}
               </span>
             </div>
 
@@ -256,7 +265,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 {completedVaccinesCount}/{totalVaccinesCount}
               </span>
               <span className="mt-1 px-1.5 py-0.2 text-[9px] font-black text-[#1D79AD] border border-[#4AAEE8] rounded-full bg-white">
-                {completedVaccinesCount > 0 ? (isKh ? 'ទាន់ពេល' : 'On Track') : (isKh ? 'ថ្មី' : 'New')}
+                {completedVaccinesCount > 0 ? (isKh ? 'ទាន់ពេល' : 'On Schedule') : (isKh ? 'ថ្មី' : 'New')}
               </span>
             </div>
 
@@ -267,7 +276,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 {isKh ? 'ដូសបន្ទាប់' : 'Next Dose'}
               </span>
               <span className="text-xs font-black text-black mt-0.5 truncate max-w-[70px]">
-                {nextVaccine ? (isKh ? nextVaccine.nameKh : nextVaccine.nameEn) : (isKh ? 'រួចរាល់' : 'Complete')}
+                {nextVaccine ? (isKh ? nextVaccine.nameKh : nextVaccine.nameEn) : (isKh ? 'រួចរាល់' : 'Completed')}
               </span>
               <span className="mt-1 px-1.5 py-0.2 text-[9px] font-black text-[#8C6400] border border-[#FABE2C] rounded-full bg-white">
                 {isKh ? 'គ្រោងទុក' : 'Scheduled'}
@@ -285,6 +294,31 @@ export const HomeView: React.FC<HomeViewProps> = ({
             {isKh ? 'មើលប្រវត្តិរូបពេញលេញ' : 'View Full Profile'}
           </button>
         </div>
+      ) : (
+        <div className="bg-white border-2 border-black rounded-3xl p-6 shadow-sm text-center space-y-3">
+          <div className="w-16 h-16 rounded-2xl bg-[#FEF3D6] border-2 border-black mx-auto flex items-center justify-center">
+            <KidAvatarFace variant="boy" className="w-10 h-10" bg="transparent" />
+          </div>
+          <div>
+            <h3 className="text-base font-black text-black">
+              {isKh ? 'មិនទាន់មានទិន្នន័យនៅឡើយ' : 'No children added yet'}
+            </h3>
+            <p className="text-xs text-stone-600 font-bold mt-1">
+              {isKh
+                ? 'បន្ថែមប្រវត្តិរូបកូនរបស់អ្នក'
+                : 'Add your child profile to track vaccines and growth'}
+            </p>
+          </div>
+          <button
+            id="btn-add-first-child"
+            type="button"
+            onClick={onAddNewChild}
+            className="inline-flex items-center gap-2 bg-[#FABE2C] hover:bg-[#F5B51B] text-black font-black text-xs px-5 py-2.5 rounded-2xl border-2 border-black shadow-xs active:translate-y-0.5 transition-all cursor-pointer"
+          >
+            <Plus className="w-4 h-4 stroke-[3]" />
+            <span>{isKh ? 'បន្ថែមទិន្នន័យកូន' : 'Add Child'}</span>
+          </button>
+        </div>
       )}
 
       {/* 4. Upcoming Reminders Due Section matching Screen 2 style */}
@@ -292,7 +326,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
         <div className="flex items-center justify-between px-1">
           <div className="flex items-center gap-2">
             <h2 className="text-sm font-black text-black">
-              {isKh ? 'ការរំលឹកកាលវិភាគ' : 'Due This Week'}
+              {isKh ? 'ការរំលឹកកាលវិភាគ (១-២ ខែ)' : 'Upcoming (Next 1-2 Months)'}
             </h2>
             <span className="text-[11px] font-black text-white bg-[#EE6748] border border-black px-2 py-0.2 rounded-full">
               {filteredReminders.length}
@@ -303,7 +337,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
         {filteredReminders.length === 0 ? (
           <div className="bg-white border-2 border-black rounded-2xl p-4 text-center">
             <p className="text-xs font-black text-[#1E7B53]">
-              {t.noDueVaccines || 'No vaccines due this week!'}
+              {isKh ? 'គ្មានវ៉ាក់សាំងត្រូវចាក់ក្នុងរយៈពេល ១-២ ខែខាងមុខនេះទេ!' : 'No vaccines due in the next 1-2 months!'}
             </p>
             <p className="text-[11px] text-stone-500 mt-0.5">
               {isKh
@@ -344,11 +378,10 @@ export const HomeView: React.FC<HomeViewProps> = ({
                     id={`checkbox-complete-${item.child.id}-${item.vaccine.id}`}
                     type="button"
                     onClick={() => onCheckVaccine(item.child, item.vaccine)}
-                    className="p-1.5 rounded-xl border-2 border-black bg-[#FAF7EE] hover:bg-[#36B37E] hover:text-white transition-colors text-black shrink-0"
+                    className="w-7 h-7 rounded-xl border-2 border-black bg-white hover:bg-[#36B37E]/20 active:translate-y-0.5 transition-all shrink-0 cursor-pointer shadow-2xs"
                     title={t.completeAction || 'Mark Complete'}
-                  >
-                    <Square className="w-5 h-5 stroke-[2.2]" />
-                  </button>
+                    aria-label={t.completeAction || 'Mark Complete'}
+                  />
                 </div>
               );
             })}
@@ -357,32 +390,34 @@ export const HomeView: React.FC<HomeViewProps> = ({
       </div>
 
       {/* 5. Birthday Celebration Banner */}
-      <div className="bg-[#FEF3D6] border-2 border-black rounded-2xl p-3.5 shadow-xs flex items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5">
-          <div className="w-10 h-10 rounded-xl bg-[#FABE2C] border-2 border-black flex items-center justify-center text-black shrink-0">
-            <Cake className="w-5 h-5 stroke-[2.2]" />
+      {activeChild && (
+        <div className="bg-[#FEF3D6] border-2 border-black rounded-2xl p-3.5 shadow-xs flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5">
+            <div className="w-10 h-10 rounded-xl bg-[#FABE2C] border-2 border-black flex items-center justify-center text-black shrink-0">
+              <Cake className="w-5 h-5 stroke-[2.2]" />
+            </div>
+            <div>
+              <h4 className="text-xs font-black text-black">
+                {isKh ? 'អបអរថ្ងៃខួបកំណើតកុមារ' : "Child's Birthday Feature"}
+              </h4>
+              <p className="text-[11px] text-stone-600 font-medium">
+                {isKh ? 'ការជូនពរនៅថ្ងៃខួបកំណើតរបស់កូនអ្នកដោយប្រើចលនាឌីជីថល' : 'Digital animated wishes on their special day'}
+              </p>
+            </div>
           </div>
-          <div>
-            <h4 className="text-xs font-black text-black">
-              {isKh ? 'អបអរថ្ងៃខួបកំណើតកុមារ' : "Child's Birthday Feature"}
-            </h4>
-            <p className="text-[11px] text-stone-600 font-medium">
-              {isKh ? 'ជូនពរសុខភាពល្អ និងសុវត្ថិភាពនៅថ្ងៃខួបកំណើត' : 'Digital animated wishes on their special day'}
-            </p>
-          </div>
-        </div>
 
-        <button
-          id="btn-test-birthday"
-          type="button"
-          onClick={() => {
-            if (activeChild) onTriggerBirthdayWish(activeChild);
-          }}
-          className="text-xs font-black text-black bg-white hover:bg-stone-50 border-2 border-black px-3 py-1.5 rounded-xl shadow-xs active:translate-y-0.5 transition-all shrink-0"
-        >
-          {t.testBirthdayMode || 'Test'}
-        </button>
-      </div>
+          <button
+            id="btn-test-birthday"
+            type="button"
+            onClick={() => {
+              if (activeChild) onTriggerBirthdayWish(activeChild);
+            }}
+            className="text-xs font-black text-black bg-white hover:bg-stone-50 border-2 border-black px-3 py-1.5 rounded-xl shadow-xs active:translate-y-0.5 transition-all shrink-0"
+          >
+            {t.testBirthdayMode || 'Test'}
+          </button>
+        </div>
+      )}
     </div>
   );
 };

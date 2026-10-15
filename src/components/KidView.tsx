@@ -119,7 +119,8 @@ export const KidView: React.FC<KidViewProps> = ({
       if (v.isCompleted || !v.dueDate) return false;
       const [y, m, d] = v.dueDate.split('-').map(Number);
       const dueObj = new Date(y, m - 1, d);
-      return dueObj.getTime() > now.getTime();
+      const diffMs = dueObj.getTime() - now.getTime();
+      return diffMs > 0 && diffMs <= 60 * 24 * 60 * 60 * 1000;
     }
     return true; // 'all'
   });
@@ -142,11 +143,20 @@ export const KidView: React.FC<KidViewProps> = ({
               }`}
             >
               <div className="w-5 h-5 rounded-full border border-black overflow-hidden bg-white shrink-0 flex items-center justify-center">
-                <KidAvatarFace
-                  variant={isGirl ? 'girl' : 'boy'}
-                  className="w-5 h-5"
-                  bg="transparent"
-                />
+                {k.photoUrl ? (
+                  <img
+                    src={k.photoUrl}
+                    alt={getChildName(k, language)}
+                    referrerPolicy="no-referrer"
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <KidAvatarFace
+                    variant={isGirl ? 'girl' : 'boy'}
+                    className="w-5 h-5"
+                    bg="transparent"
+                  />
+                )}
               </div>
               <span>{getChildName(k, language)}</span>
             </button>
@@ -159,11 +169,20 @@ export const KidView: React.FC<KidViewProps> = ({
         <div className="flex items-center gap-3.5 min-w-0">
           <div className="relative shrink-0">
             <div className="w-14 h-14 rounded-full border-2 border-black overflow-hidden bg-[#FABE2C] flex items-center justify-center">
-              <KidAvatarFace
-                variant={child.gender === 'female' ? 'girl' : 'boy'}
-                className="w-12 h-12"
-                bg="transparent"
-              />
+              {child.photoUrl ? (
+                <img
+                  src={child.photoUrl}
+                  alt={getChildName(child, language)}
+                  referrerPolicy="no-referrer"
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                <KidAvatarFace
+                  variant={child.gender === 'female' ? 'girl' : 'boy'}
+                  className="w-12 h-12"
+                  bg="transparent"
+                />
+              )}
             </div>
             <span
               className="absolute bottom-0 right-0 w-4 h-4 rounded-full border-2 border-black shadow-2xs"
@@ -538,8 +557,19 @@ export const KidView: React.FC<KidViewProps> = ({
                         <span>{isKh ? 'កត់ត្រា' : 'Record'}</span>
                       </button>
                     ) : (
-                      <div className="p-1 rounded-full text-[#36B37E]">
-                        <CheckCircle2 className="w-6 h-6 stroke-[2.5]" />
+                      <div className="flex items-center gap-2 shrink-0">
+                        <div className="p-1 rounded-full text-[#36B37E] shrink-0">
+                          <CheckCircle2 className="w-6 h-6 stroke-[2.5]" />
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => onCheckVaccine(child, vac)}
+                          className="w-7 h-7 rounded-xl border border-black bg-[#FAF7EE] hover:bg-stone-100 flex items-center justify-center text-black shadow-2xs active:translate-y-0.5 transition-all shrink-0 cursor-pointer"
+                          title={isKh ? 'កែប្រែទិន្នន័យ' : 'Edit record'}
+                          aria-label={isKh ? 'កែប្រែទិន្នន័យ' : 'Edit record'}
+                        >
+                          <Edit className="w-3.5 h-3.5 stroke-[2.5]" />
+                        </button>
                       </div>
                     )}
                   </div>

@@ -59,8 +59,22 @@ export function getChildName(child?: Partial<Child> | null, language?: string): 
   return child.name || child.nameKh || '';
 }
 
+export function getParentName(parent?: Partial<ParentProfile> | null, language?: string): string {
+  if (!parent) return '';
+  if (language === 'kh') {
+    if (parent.nameKh && parent.nameKh.trim()) {
+      return parent.nameKh.trim();
+    }
+    const n = (parent.name || '').trim();
+    if (n.toLowerCase().includes('sokha')) return 'សុខា';
+    return parent.nameKh || parent.name || '';
+  }
+  return parent.name || parent.nameKh || '';
+}
+
 export interface ParentProfile {
-  name: string;
+  name: string; // English or default name
+  nameKh?: string; // Khmer name
   photoUrl: string;
   phone: string;
   email: string;
