@@ -31,10 +31,9 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
   const t = translations[language];
   const isKh = language === 'kh';
 
-  // Toggle between List View (Image 2) and Calendar View (Image 3)
+  // Toggle between List View (Reminders) and Calendar View
   const [viewMode, setViewMode] = useState<'list' | 'calendar'>('list');
   const [selectedChildFilter, setSelectedChildFilter] = useState<'all' | string>('all');
-  const [listTab, setListTab] = useState<'upcoming' | 'due' | 'complete'>('complete');
 
   // Calendar date state (defaults to October 2026, Day 3 matching Image 3)
   const [currentYear, setCurrentYear] = useState(2026);
@@ -113,21 +112,20 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
     });
   });
 
-  // Filter for List Tab (Upcoming / Due / Complete)
-  const completedItems = allVaccineItems.filter((i) => i.vaccine.isCompleted);
-  const dueItems = allVaccineItems.filter(
-    (i) => !i.vaccine.isCompleted && (i.daysOverdue !== undefined && i.daysOverdue >= 0)
-  );
-  const upcomingItems = allVaccineItems.filter(
-    (i) => !i.vaccine.isCompleted && (i.daysOverdue === undefined || i.daysOverdue < 0) && (i.daysDue !== undefined ? i.daysDue <= 60 : true)
-  );
+  // Filter for List View: Keep only the upcoming part and remind 1 week before
+  const upcomingItems = allVaccineItems.filter((i) => {
+    if (i.vaccine.isCompleted || !i.vaccine.dueDate) return false;
+    const [y, m, d] = i.vaccine.dueDate.split('-').map(Number);
+    const dueObj = new Date(y, m - 1, d);
+    const diffDays = Math.ceil((dueObj.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
+    return diffDays <= 7;
+  });
 
-  const activeTabItems =
-    listTab === 'complete'
-      ? completedItems
-      : listTab === 'due'
-      ? dueItems
-      : upcomingItems;
+  upcomingItems.sort((a, b) => {
+    if (!a.vaccine.dueDate) return 1;
+    if (!b.vaccine.dueDate) return -1;
+    return a.vaccine.dueDate.localeCompare(b.vaccine.dueDate);
+  });
 
   // Calendar events
   interface CalendarEvent {
@@ -231,70 +229,29 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
         </div>
       </div>
 
-      {/* VIEW MODE 1: LIST VIEW (matching Image 2) */}
+      {/* VIEW MODE 1: LIST VIEW - Reminders (Upcoming vaccinations due within 1 week) */}
       {viewMode === 'list' && (
         <div className="space-y-3">
-          {/* Sub-Tabs: Upcoming | Due | Complete matching Image 2 */}
-          <div className="flex border-b-2 border-stone-200">
-            <button
-              type="button"
-              onClick={() => setListTab('upcoming')}
-              className={`flex-1 py-2 text-center text-xs font-black transition-all ${
-                listTab === 'upcoming'
-                  ? 'text-black border-b-2 border-black -mb-[2px]'
-                  : 'text-stone-400 hover:text-stone-700'
-              }`}
-            >
-              {isKh ? 'ខាងមុខ' : 'Upcoming'}
-            </button>
-            <button
-              type="button"
-              onClick={() => setListTab('due')}
-              className={`flex-1 py-2 text-center text-xs font-black transition-all ${
-                listTab === 'due'
-                  ? 'text-black border-b-2 border-black -mb-[2px]'
-                  : 'text-stone-400 hover:text-stone-700'
-              }`}
-            >
-              {isKh ? 'ដល់ពេល' : 'Due'}
-            </button>
-            <button
-              type="button"
-              onClick={() => setListTab('complete')}
-              className={`flex-1 py-2 text-center text-xs font-black transition-all ${
-                listTab === 'complete'
-                  ? 'text-black border-b-2 border-black -mb-[2px]'
-                  : 'text-stone-400 hover:text-stone-700'
-              }`}
-            >
-              {isKh ? 'បានចាក់រួច' : 'Complete'}
-            </button>
-          </div>
-
-          {/* List Title Header matching Image 2 */}
+          {/* List Title Header */}
           <div className="flex items-center justify-between px-1 pt-1">
             <h3 className="text-sm font-black text-black">
-              {listTab === 'complete'
-                ? (isKh ? 'វ៉ាក់សាំងបានចាក់រួច' : 'Completed Vaccinations')
-                : listTab === 'due'
-                ? (isKh ? 'វ៉ាក់សាំងដល់ពេលចាក់' : 'Due Vaccinations')
-                : (isKh ? 'វ៉ាក់សាំងខាងមុខ' : 'Upcoming Vaccinations')}
+              {isKh ? 'វ៉ាក់សាំងត្រូវចាក់ក្នុងរយៈពេល ១ សប្តាហ៍' : 'Upcoming Vaccinations (Due within 1 week)'}
             </h3>
             <span className="text-xs font-semibold text-stone-400">
-              {activeTabItems.length} {isKh ? 'មុខ' : 'items'}
+              {upcomingItems.length} {isKh ? 'មុខ' : 'items'}
             </span>
           </div>
 
-          {/* List Items matching Image 2 style */}
-          {activeTabItems.length === 0 ? (
+          {/* List Items */}
+          {upcomingItems.length === 0 ? (
             <div className="bg-white border-2 border-black rounded-3xl p-6 text-center text-stone-500">
               <p className="text-xs font-bold">
-                {isKh ? 'មិនមានទិន្នន័យវ៉ាក់សាំងទេ' : 'No vaccinations found in this list.'}
+                {isKh ? 'មិនមានថ្នាំបង្ការដែលត្រូវចាក់ក្នុងរយៈពេល ១ សប្តាហ៍នេះទេ' : 'No upcoming vaccinations due within 1 week.'}
               </p>
             </div>
           ) : (
             <div className="space-y-3 w-full">
-              {activeTabItems.map((item, idx) => {
+              {upcomingItems.map((item, idx) => {
                 return (
                   <div key={`${item.child.id}-${item.vaccine.id}-${idx}`} className="w-full">
                     {/* Card Container */}
@@ -407,8 +364,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
                 const dayNum = i + 1;
                 const dayEvents = monthEvents.filter((e) => e.day === dayNum);
                 const isSelected = selectedDay === dayNum;
-                // In Image 3, day 3 is black rounded background, day 4 has a red dot
-                const hasEvent = dayEvents.length > 0 || dayNum === 4;
+                const hasEvent = dayEvents.length > 0;
 
                 return (
                   <button

@@ -178,7 +178,7 @@ export default function App() {
   // Selected child object
   const activeChild = childrenList.find((c) => c.id === selectedChildId) || childrenList[0];
 
-  // Calculate total appointments due in 1-2 months (up to ~60 days)
+  // Calculate total appointments due within 1 week (remind 1 week before)
   const now = new Date();
   let due1WeekCount = 0;
   childrenList.forEach((c) => {
@@ -187,7 +187,7 @@ export default function App() {
         const [y, m, d] = v.dueDate.split('-').map(Number);
         const dueObj = new Date(y, m - 1, d);
         const diffDays = Math.ceil((dueObj.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
-        if (diffDays >= 0 && diffDays <= 60) {
+        if (diffDays <= 7) {
           due1WeekCount++;
         }
       }
@@ -259,6 +259,18 @@ export default function App() {
   // Update existing child
   const handleUpdateChild = (updated: Child) => {
     setChildrenList((prev) => prev.map((c) => (c.id === updated.id ? updated : c)));
+    setEditingChild(null);
+  };
+
+  // Delete child
+  const handleDeleteChild = (childId: string) => {
+    setChildrenList((prev) => {
+      const remaining = prev.filter((c) => c.id !== childId);
+      if (selectedChildId === childId) {
+        setSelectedChildId(remaining[0]?.id || '');
+      }
+      return remaining;
+    });
     setEditingChild(null);
   };
 
@@ -537,6 +549,7 @@ export default function App() {
             child={editingChild}
             language={language}
             onSave={handleUpdateChild}
+            onDelete={handleDeleteChild}
             onClose={() => setEditingChild(null)}
           />
         )}

@@ -59,8 +59,8 @@ export const KidView: React.FC<KidViewProps> = ({
   // Section tabs: 'health' (Screen 3) | 'vaccination' (Screen 2) | 'detail'
   const [activeSection, setActiveSection] = useState<'health' | 'vaccination' | 'detail'>('health');
 
-  // Vaccine filter tab matching Screen 2: 'upcoming' | 'due' | 'complete'
-  const [vaccineFilter, setVaccineFilter] = useState<'all' | 'upcoming' | 'due' | 'complete'>('all');
+  // Vaccine filter tab matching Screen 2: 'all' | 'upcoming' | 'complete'
+  const [vaccineFilter, setVaccineFilter] = useState<'all' | 'upcoming' | 'complete'>('all');
 
   // Growth chart metric toggle: weight vs height
   const [growthMetric, setGrowthMetric] = useState<'weight' | 'height'>('weight');
@@ -106,22 +106,9 @@ export const KidView: React.FC<KidViewProps> = ({
   });
 
   // Filtered vaccines for vaccine tab
-  const now = new Date();
   const filteredVaccines = child.vaccines.filter((v) => {
     if (vaccineFilter === 'complete') return v.isCompleted;
-    if (vaccineFilter === 'due') {
-      if (v.isCompleted || !v.dueDate) return false;
-      const [y, m, d] = v.dueDate.split('-').map(Number);
-      const dueObj = new Date(y, m - 1, d);
-      return dueObj.getTime() <= now.getTime() + 7 * 24 * 60 * 60 * 1000;
-    }
-    if (vaccineFilter === 'upcoming') {
-      if (v.isCompleted || !v.dueDate) return false;
-      const [y, m, d] = v.dueDate.split('-').map(Number);
-      const dueObj = new Date(y, m - 1, d);
-      const diffMs = dueObj.getTime() - now.getTime();
-      return diffMs > 0 && diffMs <= 60 * 24 * 60 * 60 * 1000;
-    }
+    if (vaccineFilter === 'upcoming') return !v.isCompleted;
     return true; // 'all'
   });
 
@@ -441,7 +428,7 @@ export const KidView: React.FC<KidViewProps> = ({
       {/* SECTION 2: VACCINE SCHEDULE (Screen 2 style) */}
       {activeSection === 'vaccination' && (
         <div className="space-y-3">
-          {/* Top Filter Tabs matching Screen 2: "Upcoming", "Due", "Complete" */}
+          {/* Top Filter Tabs matching Screen 2: "All", "Upcoming", "Complete" (Due tab removed) */}
           <div className="flex items-center justify-between border-b-2 border-black pb-2 px-1">
             <div className="flex items-center gap-4 text-xs font-black">
               <button
@@ -457,13 +444,6 @@ export const KidView: React.FC<KidViewProps> = ({
                 className={`transition-colors ${vaccineFilter === 'upcoming' ? 'text-black border-b-2 border-black pb-1' : 'text-stone-400'}`}
               >
                 {isKh ? 'ខាងមុខ' : 'Upcoming'}
-              </button>
-              <button
-                type="button"
-                onClick={() => setVaccineFilter('due')}
-                className={`transition-colors ${vaccineFilter === 'due' ? 'text-black border-b-2 border-black pb-1' : 'text-stone-400'}`}
-              >
-                {isKh ? 'ត្រូវចាក់' : 'Due'}
               </button>
               <button
                 type="button"
@@ -632,7 +612,7 @@ export const KidView: React.FC<KidViewProps> = ({
                 {t.bloodType || 'Blood Type'}
               </span>
               <p className="font-black text-black text-sm">
-                {child.bloodType || 'O+'}
+                {child.bloodType === 'Unknown' ? (isKh ? 'មិនស្គាល់' : 'Unknown') : (child.bloodType || 'O+')}
               </p>
             </div>
 

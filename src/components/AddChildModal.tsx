@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { X, UserPlus, Calendar, Clock, MapPin, Droplets, AlertCircle, Camera } from 'lucide-react';
+import React, { useState, useRef, useEffect } from 'react';
+import { X, UserPlus, Calendar, Clock, MapPin, Droplets, AlertCircle, Camera, ChevronDown } from 'lucide-react';
 import { Child, Language } from '../types';
 import { translations } from '../data/translations';
 import { generateVaccineSchedule } from '../data/cambodiaVaccineSchedule';
@@ -28,6 +28,41 @@ export const AddChildModal: React.FC<AddChildModalProps> = ({
   const [bloodType, setBloodType] = useState<Child['bloodType']>('O+');
   const [allergies, setAllergies] = useState('');
   const [hasReceivedBirthVaccines, setHasReceivedBirthVaccines] = useState(true);
+
+  const [isHospitalOpen, setIsHospitalOpen] = useState(false);
+  const hospitalDropdownRef = useRef<HTMLDivElement>(null);
+
+  const hospitalOptions = [
+    'National Pediatric Hospital, Phnom Penh',
+    'Calmette Hospital, Phnom Penh',
+    'Kantha Bopha Hospital, Phnom Penh',
+    'Angkor Hospital for Children, Siem Reap',
+    'Jayavarman VII Hospital (Kantha Bopha II)',
+    'Khmer-Soviet Friendship Hospital, Phnom Penh',
+    'Local Commune Health Center (MOH)',
+    'Tuol Kouk Health Center',
+    'Chbar Ampov Health Center',
+    'មន្ទីរពេទ្យកុមារជាតិ',
+    'មន្ទីរពេទ្យគន្ធបុប្ផា (ភ្នំពេញ)',
+    'មន្ទីរពេទ្យកុមារអង្គរ (សៀមរាប)',
+    'មន្ទីរពេទ្យកាល់ម៉ែត',
+    'មន្ទីរពេទ្យមិត្តភាពខ្មែរ-សូវៀត',
+    'មណ្ឌលសុខភាពមូលដ្ឋាន',
+  ];
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (hospitalDropdownRef.current && !hospitalDropdownRef.current.contains(event.target as Node)) {
+        setIsHospitalOpen(false);
+      }
+    };
+    if (isHospitalOpen) {
+      document.addEventListener('mousedown', handleClickOutside);
+    }
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [isHospitalOpen]);
 
   const [selectedAvatar, setSelectedAvatar] = useState('https://images.unsplash.com/photo-1543332164-6e82f355badc?w=150&auto=format&fit=crop&q=80');
 
@@ -228,18 +263,59 @@ export const AddChildModal: React.FC<AddChildModalProps> = ({
             </div>
           </div>
 
-          {/* Birth Hospital / Location */}
-          <div>
+          <div ref={hospitalDropdownRef} className="relative">
             <label className="block text-xs font-black text-black mb-1 flex items-center gap-1">
               <MapPin className="w-3.5 h-3.5 text-black stroke-[2.5]" />
               <span>{t.birthLocation || 'Birth Hospital'}</span>
             </label>
-            <input
-              type="text"
-              value={birthLocation}
-              onChange={(e) => setBirthLocation(e.target.value)}
-              className="w-full px-3 py-1.5 text-xs bg-[#FAF7EE] border-2 border-black rounded-2xl focus:outline-none focus:bg-white font-bold text-black"
-            />
+            <div className="relative">
+              <input
+                type="text"
+                list="add-birth-hospital-options"
+                value={birthLocation}
+                onChange={(e) => {
+                  setBirthLocation(e.target.value);
+                  setIsHospitalOpen(true);
+                }}
+                onFocus={() => setIsHospitalOpen(true)}
+                placeholder={isKh ? 'ជ្រើសរើស ឬវាយបញ្ចូលមន្ទីរពេទ្យ...' : 'Select or type hospital name...'}
+                className="w-full px-3 py-1.5 pr-8 text-xs bg-[#FAF7EE] border-2 border-black rounded-2xl focus:outline-none focus:bg-white font-bold text-black"
+              />
+              <button
+                type="button"
+                onClick={() => setIsHospitalOpen(!isHospitalOpen)}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-black hover:text-stone-600 p-0.5 cursor-pointer"
+                aria-label="Toggle hospital options"
+              >
+                <ChevronDown className={`w-3.5 h-3.5 stroke-[2.5] transition-transform duration-200 ${isHospitalOpen ? 'rotate-180' : ''}`} />
+              </button>
+            </div>
+
+            <datalist id="add-birth-hospital-options">
+              {hospitalOptions.map((h, i) => (
+                <option key={i} value={h} />
+              ))}
+            </datalist>
+
+            {isHospitalOpen && (
+              <div className="absolute left-0 right-0 top-full mt-1 bg-white border-2 border-black rounded-2xl shadow-xl max-h-40 overflow-y-auto z-50 py-1 divide-y divide-black/10">
+                {hospitalOptions
+                  .filter((h) => !birthLocation || h.toLowerCase().includes(birthLocation.toLowerCase()))
+                  .map((h, i) => (
+                    <button
+                      key={i}
+                      type="button"
+                      onClick={() => {
+                        setBirthLocation(h);
+                        setIsHospitalOpen(false);
+                      }}
+                      className="w-full text-left px-3 py-1.5 text-xs font-bold text-black hover:bg-[#FEF3D6] transition-colors truncate block cursor-pointer"
+                    >
+                      {h}
+                    </button>
+                  ))}
+              </div>
+            )}
           </div>
 
           {/* Blood Type & Allergy */}
@@ -255,7 +331,9 @@ export const AddChildModal: React.FC<AddChildModalProps> = ({
                 className="w-full px-2.5 py-1.5 text-xs bg-[#FAF7EE] border-2 border-black rounded-2xl focus:outline-none focus:bg-white font-bold text-black"
               >
                 {['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-', 'Unknown'].map((bt) => (
-                  <option key={bt} value={bt}>{bt}</option>
+                  <option key={bt} value={bt}>
+                    {bt === 'Unknown' ? (isKh ? 'មិនស្គាល់' : 'Unknown') : bt}
+                  </option>
                 ))}
               </select>
             </div>

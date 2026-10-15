@@ -44,8 +44,8 @@ export function createDemoChildren(): Child[] {
   for (let i = 0; i <= 12 && i < vaccines1.length; i++) {
     vaccines1[i].isCompleted = true;
   }
-  // Next upcoming vaccine (Measles-Rubella 1, JE, IPV 2) scheduled in about 1-2 months (~45 days from today)
-  const upcomingDate1 = formatDateStr(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 45));
+  // Next upcoming vaccine (Measles-Rubella 1, JE, IPV 2) scheduled within 1 week (5 days from today)
+  const upcomingDate1 = formatDateStr(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 5));
   if (vaccines1.length > 13) vaccines1[13].dueDate = upcomingDate1;
   if (vaccines1.length > 14) vaccines1[14].dueDate = upcomingDate1;
   if (vaccines1.length > 15) vaccines1[15].dueDate = upcomingDate1;
