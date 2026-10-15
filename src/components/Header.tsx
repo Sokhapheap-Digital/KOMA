@@ -39,7 +39,7 @@ export const Header: React.FC<HeaderProps> = ({
   }, [isDropdownOpen]);
 
   return (
-    <header className="shrink-0 w-full bg-[#FAF7EE] sticky top-0 z-30 select-none pt-[env(safe-area-inset-top)]">
+    <header className="shrink-0 w-full bg-[#FAFAF5] border-b border-stone-300 sticky top-0 z-30 select-none pt-[env(safe-area-inset-top)]">
       <div className="relative flex items-center justify-between px-4 py-2.5 min-h-[58px]">
         {/* Left Side: Hamburger Menu Button */}
         <div className="flex items-center">
@@ -48,7 +48,7 @@ export const Header: React.FC<HeaderProps> = ({
               id="header-btn-menu"
               type="button"
               onClick={onOpenMenu}
-              className="w-10 h-10 bg-white hover:bg-stone-50 border-2 border-black rounded-full shadow-xs active:translate-y-0.5 text-black flex items-center justify-center transition-all cursor-pointer"
+              className="w-10 h-10 bg-white hover:bg-stone-50 border-2 border-stone-400 rounded-full shadow-xs active:translate-y-0.5 text-black flex items-center justify-center transition-all cursor-pointer"
               aria-label={isKh ? 'ម៉ឺនុយ' : 'Menu'}
             >
               <Menu className="w-5 h-5 stroke-[2.5]" />
@@ -79,7 +79,7 @@ export const Header: React.FC<HeaderProps> = ({
                 id="header-lang-dropdown-trigger"
                 type="button"
                 onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-                className="flex items-center gap-1.5 px-2.5 py-1.5 bg-white hover:bg-stone-50 border-2 border-black rounded-full shadow-xs transition-all active:scale-95 cursor-pointer"
+                className="flex items-center gap-1.5 px-2.5 py-1.5 bg-white hover:bg-stone-50 border-2 border-stone-400 rounded-full shadow-xs transition-all active:scale-95 cursor-pointer"
                 aria-label="Select Language"
                 aria-expanded={isDropdownOpen}
               >
@@ -97,7 +97,7 @@ export const Header: React.FC<HeaderProps> = ({
 
               {/* Dropdown Options */}
               {isDropdownOpen && (
-                <div className="absolute right-0 top-full mt-2 w-36 bg-white rounded-2xl shadow-xl border-2 border-black py-1.5 z-50 animate-in fade-in zoom-in-95 duration-150">
+                <div className="absolute right-0 top-full mt-2 w-36 bg-white rounded-2xl shadow-xl border-2 border-stone-300 py-1.5 z-50 animate-in fade-in zoom-in-95 duration-150">
                   {/* Cambodia Option */}
                   <button
                     id="dropdown-lang-kh"

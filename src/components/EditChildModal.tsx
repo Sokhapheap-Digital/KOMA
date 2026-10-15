@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { X, Edit, Calendar, Clock, MapPin, Droplets, AlertCircle, Camera } from 'lucide-react';
+import React, { useState, useRef, useEffect } from 'react';
+import { X, Calendar, Clock, MapPin, Droplets, AlertCircle, Camera, ChevronDown, Trash2, Eye, Upload } from 'lucide-react';
 import { Child, Language } from '../types';
 import { translations } from '../data/translations';
 import { compressImage } from '../lib/imageUtils';
@@ -8,6 +8,7 @@ interface EditChildModalProps {
   child: Child;
   language: Language;
   onSave: (updated: Child) => void;
+  onDelete?: (childId: string) => void;
   onClose: () => void;
 }
 
@@ -15,6 +16,7 @@ export const EditChildModal: React.FC<EditChildModalProps> = ({
   child,
   language,
   onSave,
+  onDelete,
   onClose,
 }) => {
   const t = translations[language];
@@ -28,6 +30,46 @@ export const EditChildModal: React.FC<EditChildModalProps> = ({
   const [bloodType, setBloodType] = useState<Child['bloodType']>(child.bloodType);
   const [allergies, setAllergies] = useState(child.allergies || '');
   const [photoUrl, setPhotoUrl] = useState(child.photoUrl);
+
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [isPhotoActionOpen, setIsPhotoActionOpen] = useState(false);
+  const [isViewingPhoto, setIsViewingPhoto] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const [isHospitalOpen, setIsHospitalOpen] = useState(false);
+  const hospitalDropdownRef = useRef<HTMLDivElement>(null);
+
+  const hospitalOptions = [
+    'National Pediatric Hospital, Phnom Penh',
+    'Calmette Hospital, Phnom Penh',
+    'Kantha Bopha Hospital, Phnom Penh',
+    'Angkor Hospital for Children, Siem Reap',
+    'Jayavarman VII Hospital (Kantha Bopha II)',
+    'Khmer-Soviet Friendship Hospital, Phnom Penh',
+    'Local Commune Health Center (MOH)',
+    'Tuol Kouk Health Center',
+    'Chbar Ampov Health Center',
+    'មន្ទីរពេទ្យកុមារជាតិ',
+    'មន្ទីរពេទ្យគន្ធបុប្ផា (ភ្នំពេញ)',
+    'មន្ទីរពេទ្យកុមារអង្គរ (សៀមរាប)',
+    'មន្ទីរពេទ្យកាល់ម៉ែត',
+    'មន្ទីរពេទ្យមិត្តភាពខ្មែរ-សូវៀត',
+    'មណ្ឌលសុខភាពមូលដ្ឋាន',
+  ];
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (hospitalDropdownRef.current && !hospitalDropdownRef.current.contains(event.target as Node)) {
+        setIsHospitalOpen(false);
+      }
+    };
+    if (isHospitalOpen) {
+      document.addEventListener('mousedown', handleClickOutside);
+    }
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [isHospitalOpen]);
 
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -67,49 +109,71 @@ export const EditChildModal: React.FC<EditChildModalProps> = ({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs overflow-y-auto">
       <div className="w-full max-w-sm bg-white rounded-3xl p-5 shadow-2xl border-2 border-black relative my-6 animate-in fade-in zoom-in-95 duration-150">
-        <div className="flex items-center justify-between pb-3 border-b-2 border-black/10">
-          <div className="flex items-center gap-2">
-            <div className="w-10 h-10 rounded-full border-2 border-black bg-[#FABE2C] flex items-center justify-center text-black">
-              <Edit className="w-5 h-5 stroke-[2.5]" />
-            </div>
-            <div>
-              <h3 className="text-sm font-black text-black">
-                {t.editDetail || 'Edit Details'} - {child.name}
-              </h3>
-              <p className="text-[11px] text-stone-500 font-bold">
-                {isKh ? 'កែប្រែព័ត៌មានលម្អិតកុមារ' : 'Update child details'}
-              </p>
-            </div>
-          </div>
-          <button onClick={onClose} className="p-1 rounded-full border border-black bg-[#FAF7EE] text-black hover:bg-stone-100 transition-colors">
-            <X className="w-4 h-4 stroke-[2.5]" />
-          </button>
-        </div>
+        {/* Top-Right Close Button */}
+        <button
+          type="button"
+          onClick={onClose}
+          className="absolute top-4 right-4 p-1.5 rounded-full border border-black bg-[#FAF7EE] text-black hover:bg-stone-100 transition-colors z-10 cursor-pointer shadow-2xs"
+          aria-label="Close"
+        >
+          <X className="w-4 h-4 stroke-[2.5]" />
+        </button>
 
-        <form onSubmit={handleSubmit} className="mt-4 space-y-3">
+        <form onSubmit={handleSubmit} className="space-y-3">
           {/* Photo */}
           <div>
-            <label className="block text-xs font-black text-black mb-1 flex items-center justify-between">
-              <span>{isKh ? 'រូបថតកូន' : 'Child Photo'}</span>
-              <label className="cursor-pointer text-[10px] text-black font-black flex items-center gap-1 bg-white px-2 py-0.5 rounded-full border border-black shadow-xs active:translate-y-0.5">
-                <Camera className="w-3 h-3 stroke-[2.5]" />
-                <span>{isKh ? 'បង្ហោះរូប' : 'Upload'}</span>
-                <input type="file" accept="image/*" onChange={handleFileUpload} className="hidden" />
-              </label>
-            </label>
-            
-            <div className="flex items-center gap-3">
-              <div className="w-14 h-14 rounded-full overflow-hidden border-2 border-black bg-[#FAF7EE] flex items-center justify-center shrink-0 shadow-xs">
-                {photoUrl ? (
-                  <img src={photoUrl} alt="Preview" referrerPolicy="no-referrer" className="w-full h-full object-cover" />
-                ) : (
-                  <Camera className="w-6 h-6 text-stone-400" />
-                )}
-              </div>
-              <span className="text-[11px] text-stone-500 font-bold">
-                {isKh ? 'ជ្រើសរើសរូបភាពពីឧបករណ៍របស់អ្នក' : 'Upload a profile picture for your child'}
+            <div className="flex items-center justify-between mb-1.5 pr-8">
+              <span className="text-xs font-black text-black">
+                {isKh ? 'រូបថតកូន' : 'Child Photo'}
               </span>
+              {onDelete && (
+                <button
+                  type="button"
+                  onClick={() => setShowDeleteConfirm(true)}
+                  className="cursor-pointer text-[10px] text-[#EE6748] hover:bg-[#FDF0ED] font-black flex items-center gap-1 bg-white px-2.5 py-0.5 rounded-full border border-[#EE6748] shadow-xs active:translate-y-0.5 transition-all"
+                >
+                  <Trash2 className="w-3 h-3 stroke-[2.5]" />
+                  <span>{isKh ? 'លុបទិន្នន័យកូន' : 'Delete Kid'}</span>
+                </button>
+              )}
             </div>
+
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                onClick={() => setIsPhotoActionOpen(true)}
+                className="group relative w-14 h-14 rounded-full overflow-hidden border-2 border-black bg-[#FAF7EE] flex items-center justify-center shrink-0 shadow-xs cursor-pointer hover:ring-2 hover:ring-black hover:ring-offset-1 transition-all"
+                title={isKh ? 'ចុចដើម្បីមើល ឬបង្ហោះរូបថត' : 'Click to view or upload photo'}
+              >
+                {photoUrl ? (
+                  <img src={photoUrl} alt="Preview" referrerPolicy="no-referrer" className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
+                ) : (
+                  <Camera className="w-6 h-6 text-stone-400 group-hover:text-black transition-colors" />
+                )}
+                <div className="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity text-white">
+                  <Camera className="w-4 h-4 stroke-[2.5]" />
+                </div>
+              </button>
+              <div
+                onClick={() => setIsPhotoActionOpen(true)}
+                className="cursor-pointer"
+              >
+                <p className="text-xs font-bold text-stone-700 hover:text-black transition-colors">
+                  {isKh ? 'ចុចលើរូបដើម្បីមើល ឬផ្លាស់ប្តូរ' : 'Click photo to view or upload'}
+                </p>
+                <p className="text-[10px] text-stone-400 font-medium mt-0.5">
+                  {isKh ? 'ទម្រង់ JPG, PNG ឬ WebP' : 'JPG, PNG or WebP format'}
+                </p>
+              </div>
+            </div>
+
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/*"
+              onChange={handleFileUpload}
+              className="hidden"
+            />
           </div>
 
           {/* Khmer Name (Above) */}
@@ -168,17 +232,59 @@ export const EditChildModal: React.FC<EditChildModalProps> = ({
             </div>
           </div>
 
-          <div>
+          <div ref={hospitalDropdownRef} className="relative">
             <label className="block text-xs font-black text-black mb-1 flex items-center gap-1">
               <MapPin className="w-3.5 h-3.5 text-black stroke-[2.5]" />
               <span>{t.birthLocation || 'Birth Location'}</span>
             </label>
-            <input
-              type="text"
-              value={birthLocation}
-              onChange={(e) => setBirthLocation(e.target.value)}
-              className="w-full px-3 py-1.5 text-xs bg-[#FAF7EE] border-2 border-black rounded-2xl text-black font-bold"
-            />
+            <div className="relative">
+              <input
+                type="text"
+                list="edit-birth-hospital-options"
+                value={birthLocation}
+                onChange={(e) => {
+                  setBirthLocation(e.target.value);
+                  setIsHospitalOpen(true);
+                }}
+                onFocus={() => setIsHospitalOpen(true)}
+                placeholder={isKh ? 'ជ្រើសរើស ឬវាយបញ្ចូលមន្ទីរពេទ្យ...' : 'Select or type hospital name...'}
+                className="w-full px-3 py-1.5 pr-8 text-xs bg-[#FAF7EE] border-2 border-black rounded-2xl text-black font-bold focus:outline-none focus:bg-white"
+              />
+              <button
+                type="button"
+                onClick={() => setIsHospitalOpen(!isHospitalOpen)}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-black hover:text-stone-600 p-0.5 cursor-pointer"
+                aria-label="Toggle hospital options"
+              >
+                <ChevronDown className={`w-3.5 h-3.5 stroke-[2.5] transition-transform duration-200 ${isHospitalOpen ? 'rotate-180' : ''}`} />
+              </button>
+            </div>
+
+            <datalist id="edit-birth-hospital-options">
+              {hospitalOptions.map((h, i) => (
+                <option key={i} value={h} />
+              ))}
+            </datalist>
+
+            {isHospitalOpen && (
+              <div className="absolute left-0 right-0 top-full mt-1 bg-white border-2 border-black rounded-2xl shadow-xl max-h-40 overflow-y-auto z-50 py-1 divide-y divide-black/10">
+                {hospitalOptions
+                  .filter((h) => !birthLocation || h.toLowerCase().includes(birthLocation.toLowerCase()))
+                  .map((h, i) => (
+                    <button
+                      key={i}
+                      type="button"
+                      onClick={() => {
+                        setBirthLocation(h);
+                        setIsHospitalOpen(false);
+                      }}
+                      className="w-full text-left px-3 py-1.5 text-xs font-bold text-black hover:bg-[#FEF3D6] transition-colors truncate block cursor-pointer"
+                    >
+                      {h}
+                    </button>
+                  ))}
+              </div>
+            )}
           </div>
 
           <div className="grid grid-cols-2 gap-2">
@@ -193,7 +299,9 @@ export const EditChildModal: React.FC<EditChildModalProps> = ({
                 className="w-full px-2.5 py-1.5 text-xs bg-[#FAF7EE] border-2 border-black rounded-2xl text-black font-bold"
               >
                 {['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-', 'Unknown'].map((bt) => (
-                  <option key={bt} value={bt}>{bt}</option>
+                  <option key={bt} value={bt}>
+                    {bt === 'Unknown' ? (isKh ? 'មិនស្គាល់' : 'Unknown') : bt}
+                  </option>
                 ))}
               </select>
             </div>
@@ -247,6 +355,155 @@ export const EditChildModal: React.FC<EditChildModalProps> = ({
             </button>
           </div>
         </form>
+
+        {/* Photo Action Modal: View or Upload */}
+        {isPhotoActionOpen && (
+          <div className="fixed inset-0 z-60 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-150">
+            <div className="w-full max-w-xs bg-white rounded-3xl p-5 border-2 border-black shadow-2xl space-y-3.5 text-center relative">
+              <div className="flex items-center justify-between pb-2 border-b-2 border-black/10">
+                <h4 className="text-xs font-black text-black">
+                  {isKh ? 'រូបថតកូន' : 'Child Photo'}
+                </h4>
+                <button
+                  type="button"
+                  onClick={() => setIsPhotoActionOpen(false)}
+                  className="p-1 rounded-full border border-black bg-[#FAF7EE] text-black hover:bg-stone-100 transition-colors cursor-pointer"
+                >
+                  <X className="w-3.5 h-3.5 stroke-[2.5]" />
+                </button>
+              </div>
+
+              {photoUrl ? (
+                <div className="w-20 h-20 rounded-full border-2 border-black overflow-hidden mx-auto shadow-xs bg-[#FAF7EE]">
+                  <img src={photoUrl} alt="Preview" className="w-full h-full object-cover" />
+                </div>
+              ) : (
+                <div className="w-20 h-20 rounded-full border-2 border-black overflow-hidden mx-auto shadow-xs bg-[#FAF7EE] flex items-center justify-center text-stone-400">
+                  <Camera className="w-8 h-8" />
+                </div>
+              )}
+
+              <div className="space-y-2 pt-1">
+                {photoUrl && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsPhotoActionOpen(false);
+                      setIsViewingPhoto(true);
+                    }}
+                    className="w-full py-2.5 px-3 flex items-center justify-center gap-2 bg-[#FAF7EE] hover:bg-stone-100 border-2 border-black rounded-xl text-xs font-black text-black shadow-xs active:translate-y-0.5 transition-all cursor-pointer"
+                  >
+                    <Eye className="w-4 h-4 stroke-[2.5]" />
+                    <span>{isKh ? 'មើលរូបថត' : 'View Photo'}</span>
+                  </button>
+                )}
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsPhotoActionOpen(false);
+                    fileInputRef.current?.click();
+                  }}
+                  className="w-full py-2.5 px-3 flex items-center justify-center gap-2 bg-[#FABE2C] hover:bg-[#F2AE1C] border-2 border-black rounded-xl text-xs font-black text-black shadow-xs active:translate-y-0.5 transition-all cursor-pointer"
+                >
+                  <Upload className="w-4 h-4 stroke-[2.5]" />
+                  <span>{isKh ? 'បង្ហោះរូបភាពថ្មី' : 'Upload Photo'}</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Full-Screen Lightbox Photo Viewer */}
+        {isViewingPhoto && (
+          <div className="fixed inset-0 z-70 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-150">
+            <div className="w-full max-w-sm bg-white rounded-3xl p-4 border-2 border-black shadow-2xl relative space-y-3">
+              <div className="flex items-center justify-between pb-2 border-b-2 border-black/10">
+                <span className="text-xs font-black text-black">
+                  {child.nameKh || child.name}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setIsViewingPhoto(false)}
+                  className="p-1 rounded-full border border-black bg-[#FAF7EE] text-black hover:bg-stone-100 transition-colors cursor-pointer"
+                >
+                  <X className="w-4 h-4 stroke-[2.5]" />
+                </button>
+              </div>
+
+              <div className="w-full aspect-square rounded-2xl border-2 border-black overflow-hidden bg-stone-100 shadow-inner flex items-center justify-center">
+                {photoUrl ? (
+                  <img src={photoUrl} alt={child.name} className="w-full h-full object-cover" />
+                ) : (
+                  <Camera className="w-12 h-12 text-stone-400" />
+                )}
+              </div>
+
+              <div className="flex gap-2 pt-1">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsViewingPhoto(false);
+                    fileInputRef.current?.click();
+                  }}
+                  className="flex-1 py-2 px-3 flex items-center justify-center gap-1.5 bg-[#FAF7EE] hover:bg-stone-100 border-2 border-black rounded-xl text-xs font-black text-black active:translate-y-0.5 transition-all cursor-pointer"
+                >
+                  <Upload className="w-3.5 h-3.5 stroke-[2.5]" />
+                  <span>{isKh ? 'ប្តូររូបថត' : 'Change Photo'}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setIsViewingPhoto(false)}
+                  className="py-2 px-4 bg-black text-white hover:bg-stone-800 rounded-xl text-xs font-black active:translate-y-0.5 transition-all cursor-pointer"
+                >
+                  {isKh ? 'បិទ' : 'Close'}
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Delete Confirmation Modal */}
+        {showDeleteConfirm && (
+          <div className="fixed inset-0 z-60 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-150">
+            <div className="w-full max-w-xs bg-white rounded-3xl p-5 border-2 border-black shadow-2xl space-y-4 text-center">
+              <div className="w-12 h-12 rounded-full bg-[#FDF0ED] border-2 border-black text-[#EE6748] mx-auto flex items-center justify-center">
+                <Trash2 className="w-6 h-6 stroke-[2.5]" />
+              </div>
+              <div>
+                <h4 className="text-sm font-black text-black">
+                  {isKh ? 'តើអ្នកប្រាកដជាចង់លុបទិន្នន័យកូននេះទេ?' : 'Delete Child Profile?'}
+                </h4>
+                <p className="text-xs text-stone-600 font-bold mt-1">
+                  {isKh
+                    ? `តើអ្នកប្រាកដជាចង់លុបទិន្នន័យរបស់ ${child.nameKh || child.name} ឬ? សកម្មភាពនេះមិនអាចត្រឡប់វិញបានទេ។`
+                    : `Are you sure you want to delete ${child.name}? All medical records and vaccine data will be permanently removed.`}
+                </p>
+              </div>
+              <div className="grid grid-cols-2 gap-2 pt-1">
+                <button
+                  type="button"
+                  onClick={() => setShowDeleteConfirm(false)}
+                  className="w-full py-2 text-xs font-black text-black bg-stone-100 hover:bg-stone-200 border-2 border-black rounded-xl transition-all active:translate-y-0.5 cursor-pointer"
+                >
+                  {isKh ? 'បោះបង់' : 'Cancel'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowDeleteConfirm(false);
+                    if (onDelete) {
+                      onDelete(child.id);
+                    }
+                  }}
+                  className="w-full py-2 text-xs font-black text-white bg-[#EE6748] hover:bg-[#D45537] border-2 border-black rounded-xl transition-all shadow-xs active:translate-y-0.5 cursor-pointer"
+                >
+                  {isKh ? 'លុបចោល' : 'Confirm'}
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

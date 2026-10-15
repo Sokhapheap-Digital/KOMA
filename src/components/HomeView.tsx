@@ -225,7 +225,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                   {getChildName(activeChild, language)}
                 </h3>
                 <p className="text-sm font-bold text-stone-600 mt-1">
-                  {activeChild.gender === 'female' ? (isKh ? 'ស្រី' : 'Female') : (isKh ? 'ប្រុស' : 'Male')} • {activeChild.bloodType || 'Khmer'}
+                  {activeChild.gender === 'female' ? (isKh ? 'ស្រី' : 'Female') : (isKh ? 'ប្រុស' : 'Male')} • {activeChild.bloodType === 'Unknown' ? (isKh ? 'មិនស្គាល់' : 'Unknown') : (activeChild.bloodType || 'Khmer')}
                 </p>
               </div>
 

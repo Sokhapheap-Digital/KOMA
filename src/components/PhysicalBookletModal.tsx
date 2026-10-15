@@ -200,7 +200,9 @@ export const PhysicalBookletModal: React.FC<PhysicalBookletModalProps> = ({
               <span className="text-[10px] text-stone-500 font-bold uppercase block">
                 {isKh ? 'ប្រភេទឈាម / Blood Type' : 'Blood Group'}:
               </span>
-              <span className="font-bold text-black font-mono">{child.bloodType}</span>
+              <span className="font-bold text-black font-mono">
+                {child.bloodType === 'Unknown' ? (isKh ? 'មិនស្គាល់' : 'Unknown') : child.bloodType}
+              </span>
             </div>
             <div className="col-span-2">
               <span className="text-[10px] text-stone-500 font-bold uppercase block">

@@ -25,7 +25,7 @@ export const Navigation: React.FC<NavigationProps> = ({
   const isKh = language === 'kh';
 
   return (
-    <nav className="shrink-0 sticky bottom-0 left-0 right-0 w-full bg-[#FAF7EE] border-t-2 border-black z-30 px-3 py-1.5 shadow-lg select-none pb-[max(0.375rem,env(safe-area-inset-bottom))]">
+    <nav className="shrink-0 sticky bottom-0 left-0 right-0 w-full bg-[#FAFAF5] border-t border-stone-300 z-30 px-3 py-1.5 shadow-lg select-none pb-[max(0.375rem,env(safe-area-inset-bottom))]">
       <div className="flex justify-between items-center">
         {/* 1. Home */}
         <button
@@ -52,7 +52,7 @@ export const Navigation: React.FC<NavigationProps> = ({
           <div className="relative">
             <Bell className={`w-5 h-5 ${activeTab === 'calendar' ? 'stroke-[2.5]' : 'stroke-[1.8]'}`} />
             {dueNotificationCount > 0 && (
-              <span className="absolute -top-1 -right-1.5 bg-[#EE6748] text-white text-[9px] font-black w-4 h-4 rounded-full flex items-center justify-center border border-black shadow-xs">
+              <span className="absolute -top-1 -right-1.5 bg-[#EE6748] text-white text-[9px] font-black w-4 h-4 rounded-full flex items-center justify-center border border-stone-300 shadow-xs">
                 {dueNotificationCount}
               </span>
             )}
@@ -68,7 +68,7 @@ export const Navigation: React.FC<NavigationProps> = ({
             id="nav-btn-quick-actions"
             type="button"
             onClick={onOpenQuickActions}
-            className="w-12 h-12 -mt-6 rounded-full bg-[#FABE2C] border-2 border-black flex items-center justify-center shadow-sm hover:scale-105 active:scale-95 transition-transform"
+            className="w-12 h-12 -mt-6 rounded-full bg-[#FABE2C] border-2 border-stone-400 flex items-center justify-center shadow-sm hover:scale-105 active:scale-95 transition-transform"
             title={isKh ? 'សកម្មភាពរហ័ស' : 'Quick Actions'}
             aria-label="Quick Actions"
           >
