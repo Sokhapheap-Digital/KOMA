@@ -57,7 +57,12 @@ export const AddVaccineModal: React.FC<AddVaccineModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+    <div 
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+      className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto"
+    >
       <div className="bg-white rounded-3xl max-w-md w-full p-5 shadow-2xl border-2 border-black relative my-auto animate-in fade-in zoom-in-95 duration-150">
         {/* Close Button */}
         <button

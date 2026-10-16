@@ -10,7 +10,7 @@ import { KidView } from './components/KidView';
 import { CalendarView } from './components/CalendarView';
 import { TipsView } from './components/TipsView';
 import { SettingsView } from './components/SettingsView';
-import { NavigationDrawer } from './components/NavigationDrawer';
+import { EmergencyHotlineModal } from './components/EmergencyHotlineModal';
 import { HelpModal } from './components/HelpModal';
 import { BirthdayModal } from './components/BirthdayModal';
 import { CompletionConfirmModal } from './components/CompletionConfirmModal';
@@ -28,6 +28,7 @@ const LOCAL_STORAGE_CHILDREN_KEY = 'koma_cambodia_children_v2';
 const LOCAL_STORAGE_PARENT_KEY = 'koma_cambodia_parent_v2';
 const LOCAL_STORAGE_LANG_KEY = 'koma_cambodia_lang_v2';
 const LOCAL_STORAGE_PASSWORD_KEY = 'koma_cambodia_pass_v2';
+const LOCAL_STORAGE_IS_DEMO_KEY = 'koma_cambodia_is_demo_v2';
 
 export default function App() {
   // 1. Language state: Khmer (default or stored) / English
@@ -95,6 +96,9 @@ export default function App() {
 
   // Login authentication state (defaults to false so login page shows first)
   const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [isDemoMode, setIsDemoMode] = useState<boolean>(() => {
+    return localStorage.getItem(LOCAL_STORAGE_IS_DEMO_KEY) === 'true';
+  });
 
   // Modal states
   const [birthdayChild, setBirthdayChild] = useState<Child | null>(null);
@@ -110,21 +114,44 @@ export default function App() {
   const [growthRecordingChild, setGrowthRecordingChild] = useState<Child | null>(null);
   const [addingVaccineChild, setAddingVaccineChild] = useState<Child | null>(null);
   const [isChangePasswordOpen, setIsChangePasswordOpen] = useState(false);
-  const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+  const [isEmergencyHotlineOpen, setIsEmergencyHotlineOpen] = useState(false);
   const [isHelpModalOpen, setIsHelpModalOpen] = useState(false);
   const [isQuickActionsOpen, setIsQuickActionsOpen] = useState(false);
 
-  // Close drawer and modals on Escape key press
+  // Close modals on Escape key press
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        if (isDrawerOpen) setIsDrawerOpen(false);
-        if (isHelpModalOpen) setIsHelpModalOpen(false);
+        if (isEmergencyHotlineOpen) { setIsEmergencyHotlineOpen(false); return; }
+        if (isHelpModalOpen) { setIsHelpModalOpen(false); return; }
+        if (isChangePasswordOpen) { setIsChangePasswordOpen(false); return; }
+        if (isEditParentOpen) { setIsEditParentOpen(false); return; }
+        if (isAddChildOpen) { setIsAddChildOpen(false); return; }
+        if (editingChild) { setEditingChild(null); return; }
+        if (growthRecordingChild) { setGrowthRecordingChild(null); return; }
+        if (addingVaccineChild) { setAddingVaccineChild(null); return; }
+        if (completingVaccine) { setCompletingVaccine(null); return; }
+        if (physicalBookletChild) { setPhysicalBookletChild(null); return; }
+        if (birthdayChild) { setBirthdayChild(null); return; }
+        if (isQuickActionsOpen) { setIsQuickActionsOpen(false); return; }
       }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isDrawerOpen, isHelpModalOpen]);
+  }, [
+    isEmergencyHotlineOpen,
+    isHelpModalOpen,
+    isChangePasswordOpen,
+    isEditParentOpen,
+    isAddChildOpen,
+    editingChild,
+    growthRecordingChild,
+    addingVaccineChild,
+    completingVaccine,
+    physicalBookletChild,
+    birthdayChild,
+    isQuickActionsOpen,
+  ]);
 
   // Synchronize storage
   useEffect(() => {
@@ -146,6 +173,7 @@ export default function App() {
   useEffect(() => {
     try {
       localStorage.setItem(LOCAL_STORAGE_LANG_KEY, language);
+      document.documentElement.lang = language;
     } catch (e) {
       console.warn('LocalStorage quota exceeded for language', e);
     }
@@ -321,6 +349,8 @@ export default function App() {
     if (demoKids.length > 0) {
       setSelectedChildId(demoKids[0].id);
     }
+    setIsDemoMode(true);
+    localStorage.setItem(LOCAL_STORAGE_IS_DEMO_KEY, 'true');
     setIsLoggedIn(true);
   };
 
@@ -337,9 +367,13 @@ export default function App() {
             telegramId: user.id,
             telegramUsername: user.username,
           }));
+          setIsDemoMode(false);
+          localStorage.removeItem(LOCAL_STORAGE_IS_DEMO_KEY);
           setIsLoggedIn(true);
         }}
         onLoginSuccess={(email, password, parentNameEn, parentNameKh) => {
+          setIsDemoMode(false);
+          localStorage.removeItem(LOCAL_STORAGE_IS_DEMO_KEY);
           setIsLoggedIn(true);
           setParent((prev) => {
             const updated = {
@@ -362,39 +396,11 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen h-[100dvh] bg-[#FAF7EE] flex justify-center selection:bg-[#FABE2C]/30 overflow-hidden relative">
-      {/* Outer Responsive Wrapper that hosts the drawer and the pushable container */}
-      <div className="relative w-full max-w-md sm:max-w-lg md:max-w-xl h-full max-h-[100dvh] overflow-hidden flex flex-col">
-        {/* Navigation Drawer Menu revealed when page is pushed to the right */}
-        <NavigationDrawer
-          isOpen={isDrawerOpen}
-          onClose={() => setIsDrawerOpen(false)}
-          parent={parent}
-          language={language}
-          onEditProfile={() => setIsEditParentOpen(true)}
-          onOpenChangePassword={() => setIsChangePasswordOpen(true)}
-          onOpenHelp={() => setIsHelpModalOpen(true)}
-          onLogout={() => {
-            setIsLoggedIn(false);
-            setActiveTab('home');
-          }}
-        />
-
-        {/* Main Phone/App Container that pushes to the right */}
-        <div
-          className={`w-full h-full max-h-[100dvh] bg-[#FAF7EE] flex flex-col shadow-2xl relative border-x-2 border-black/10 transition-transform duration-300 ease-in-out z-20 overflow-hidden ${
-            isDrawerOpen ? 'translate-x-[270px] sm:translate-x-[300px]' : 'translate-x-0'
-          }`}
-        >
-          {/* Overlay on pushed page: tapping it slides the page back closed */}
-          {isDrawerOpen && (
-            <div
-              className="absolute inset-0 z-40 bg-black/20 cursor-pointer"
-              onClick={() => setIsDrawerOpen(false)}
-              aria-label="Close menu"
-            />
-          )}
-
+    <div className="fixed inset-0 w-full h-full bg-[#FAF7EE] flex justify-center selection:bg-[#FABE2C]/30 overflow-hidden">
+      {/* Outer Responsive Wrapper */}
+      <div className="relative w-full max-w-md sm:max-w-lg md:max-w-xl h-full overflow-hidden flex flex-col">
+        {/* Main Phone/App Container */}
+        <div className="w-full h-full bg-[#FAF7EE] flex flex-col shadow-2xl relative border-x-2 border-black/10 z-20 overflow-hidden">
           {/* Top Header */}
           <Header
             language={language}
@@ -404,11 +410,10 @@ export default function App() {
             activeTab={activeTab}
             onAddNewChild={() => setIsAddChildOpen(true)}
             titleBadge={activeTab === 'kid' && activeChild ? getChildName(activeChild, language) : undefined}
-            onOpenMenu={() => setIsDrawerOpen(true)}
           />
 
           {/* Main Content Body */}
-          <main className="flex-1 overflow-y-auto overflow-x-hidden w-full min-w-0">
+          <main className="flex-1 overflow-y-auto overflow-x-hidden w-full min-w-0 overscroll-contain">
             {activeTab === 'home' && (
               <HomeView
                 parent={parent}
@@ -424,6 +429,7 @@ export default function App() {
                 onCheckVaccine={handleTriggerCheckVaccine}
                 onTriggerBirthdayWish={(kid) => setBirthdayChild(kid)}
                 language={language}
+                isDemo={isDemoMode || parent.email === 'demo.parent@koma.health.kh'}
               />
             )}
 
@@ -574,6 +580,13 @@ export default function App() {
               setIsEditParentOpen(false);
             }}
             onClose={() => setIsEditParentOpen(false)}
+            onLogout={() => {
+              setIsDemoMode(false);
+              localStorage.removeItem(LOCAL_STORAGE_IS_DEMO_KEY);
+              setIsLoggedIn(false);
+              setActiveTab('home');
+              setIsEditParentOpen(false);
+            }}
           />
         )}
 
@@ -637,8 +650,16 @@ export default function App() {
               const targetChild = activeChild || childrenList[0];
               if (targetChild) setPhysicalBookletChild(targetChild);
             }}
+            onEmergencyHotline={() => setIsEmergencyHotlineOpen(true)}
           />
         )}
+
+        {/* 11. Emergency Hotline Modal */}
+        <EmergencyHotlineModal
+          isOpen={isEmergencyHotlineOpen}
+          onClose={() => setIsEmergencyHotlineOpen(false)}
+          language={language}
+        />
       </div>
     );
 }

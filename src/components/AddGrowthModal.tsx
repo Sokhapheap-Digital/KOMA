@@ -28,15 +28,14 @@ export const AddGrowthModal: React.FC<AddGrowthModalProps> = ({
 
   const latestRec = currentChild.growthRecords[currentChild.growthRecords.length - 1];
 
-  const [date, setDate] = useState(todayStr);
-  const [weightKg, setWeightKg] = useState(latestRec ? String(latestRec.weightKg) : '');
-  const [heightCm, setHeightCm] = useState(latestRec ? String(latestRec.heightCm) : '');
-  const [headCircumferenceCm, setHeadCircumferenceCm] = useState(
-    latestRec?.headCircumferenceCm ? String(latestRec.headCircumferenceCm) : ''
-  );
+  const [date, setDate] = useState('');
+  const [weightKg, setWeightKg] = useState('');
+  const [heightCm, setHeightCm] = useState('');
+  const [headCircumferenceCm, setHeadCircumferenceCm] = useState('');
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!date) return;
     const w = parseFloat(weightKg);
     const h = parseFloat(heightCm);
     const head = headCircumferenceCm ? parseFloat(headCircumferenceCm) : undefined;
@@ -62,7 +61,12 @@ export const AddGrowthModal: React.FC<AddGrowthModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs overflow-y-auto">
+    <div 
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs overflow-y-auto"
+    >
       <div className="w-full max-w-md max-h-[92vh] bg-white rounded-3xl p-5 sm:p-6 shadow-2xl border-2 border-black relative my-auto animate-in fade-in zoom-in-95 duration-150 overflow-y-auto select-none">
         <div className="flex items-center justify-between pb-3 border-b-2 border-black/10">
           <div className="flex items-center gap-2.5">
@@ -100,14 +104,6 @@ export const AddGrowthModal: React.FC<AddGrowthModalProps> = ({
                     type="button"
                     onClick={() => {
                       setSelectedChildId(c.id);
-                      const rec = c.growthRecords[c.growthRecords.length - 1];
-                      if (rec) {
-                        setWeightKg(String(rec.weightKg));
-                        setHeightCm(String(rec.heightCm));
-                        if (rec.headCircumferenceCm) {
-                          setHeadCircumferenceCm(String(rec.headCircumferenceCm));
-                        }
-                      }
                     }}
                     className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-black border-2 border-black transition-all shrink-0 cursor-pointer ${isSelected
                       ? 'bg-[#FABE2C] text-black shadow-xs ring-2 ring-black ring-offset-1'
@@ -153,7 +149,7 @@ export const AddGrowthModal: React.FC<AddGrowthModalProps> = ({
                 type="number"
                 step="0.1"
                 required
-                placeholder="11.5"
+                placeholder="e.g. 11.5"
                 value={weightKg}
                 onChange={(e) => setWeightKg(e.target.value)}
                 className="w-full px-3 py-2 text-xs bg-[#FAF7EE] border-2 border-black rounded-2xl focus:outline-none focus:bg-white font-bold text-black"
@@ -168,7 +164,7 @@ export const AddGrowthModal: React.FC<AddGrowthModalProps> = ({
                 type="number"
                 step="0.1"
                 required
-                placeholder="85.0"
+                placeholder="e.g. 85.0"
                 value={heightCm}
                 onChange={(e) => setHeightCm(e.target.value)}
                 className="w-full px-3 py-2 text-xs bg-[#FAF7EE] border-2 border-black rounded-2xl focus:outline-none focus:bg-white font-bold text-black"
@@ -178,12 +174,12 @@ export const AddGrowthModal: React.FC<AddGrowthModalProps> = ({
 
           <div>
             <label className="block text-xs font-black text-black mb-1">
-              {isKh ? 'ទំហំក្បាល (សង់ទីម៉ែត្រ)' : `${t.headCircumferenceLabel || 'Head Circumference (cm)'}`}
+              {isKh ? 'ទំហំក្បាល (សង់ទីម៉ែត្រ) (ស្រេចចិត្ត)' : `${t.headCircumferenceLabel || 'Head Circumference (cm)'} (Optional)`}
             </label>
             <input
               type="number"
               step="0.1"
-              placeholder="47.0"
+              placeholder={isKh ? 'ឧ. 47.0 (ស្រេចចិត្ត)' : 'e.g. 47.0 (optional)'}
               value={headCircumferenceCm}
               onChange={(e) => setHeadCircumferenceCm(e.target.value)}
               className="w-full px-3 py-2 text-xs bg-[#FAF7EE] border-2 border-black rounded-2xl focus:outline-none focus:bg-white font-bold text-black"

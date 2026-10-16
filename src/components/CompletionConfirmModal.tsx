@@ -55,12 +55,10 @@ export const CompletionConfirmModal: React.FC<CompletionConfirmModalProps> = ({
   const [date, setDate] = useState(
     currentVaccine?.isCompleted ? (currentVaccine.completedDate || '') : ''
   );
-  const [hospital, setHospital] = useState(
-    currentVaccine?.hospital ||
-    (isKh ? 'មន្ទីរពេទ្យកុមារជាតិ (NPH)' : 'National Pediatric Hospital (NPH)')
-  );
+  const [hospital, setHospital] = useState(currentVaccine?.hospital || '');
   const [lotNumber, setLotNumber] = useState(currentVaccine?.lotNumber || '');
   const [notes, setNotes] = useState(currentVaccine?.notes || '');
+  const [errorMsg, setErrorMsg] = useState('');
 
   const handleSelectChild = (childId: string) => {
     setSelectedChildId(childId);
@@ -70,7 +68,7 @@ export const CompletionConfirmModal: React.FC<CompletionConfirmModalProps> = ({
     if (nextVac) {
       setSelectedVaccineId(nextVac.id);
       setDate(nextVac.isCompleted ? (nextVac.completedDate || '') : '');
-      if (nextVac.hospital) setHospital(nextVac.hospital);
+      setHospital(nextVac.hospital || '');
       setLotNumber(nextVac.lotNumber || '');
       setNotes(nextVac.notes || '');
     }
@@ -78,12 +76,26 @@ export const CompletionConfirmModal: React.FC<CompletionConfirmModalProps> = ({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!date.trim() || !hospital.trim() || !currentVaccine) return;
+    if (!date.trim()) {
+      setErrorMsg(isKh ? 'សូមបញ្ចូលកាលបរិច្ឆេទចាក់ថ្នាំ។' : 'Please select or enter the administration date.');
+      return;
+    }
+    if (!hospital.trim()) {
+      setErrorMsg(isKh ? 'សូមបញ្ចូល ឬជ្រើសរើសមន្ទីរពេទ្យ/មណ្ឌលសុខភាព។' : 'Please select or enter the hospital/health center.');
+      return;
+    }
+    if (!currentVaccine) return;
+    setErrorMsg('');
     onConfirm(date, hospital, lotNumber, notes, currentChild.id, currentVaccine.id);
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs overflow-y-auto">
+    <div 
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs overflow-y-auto"
+    >
       <div
         id="completion-confirm-modal"
         className="w-full max-w-md max-h-[92vh] bg-white rounded-3xl p-4 sm:p-5 shadow-2xl border-2 border-black relative my-auto animate-in fade-in zoom-in-95 duration-150 overflow-y-auto select-none"
@@ -251,6 +263,12 @@ export const CompletionConfirmModal: React.FC<CompletionConfirmModalProps> = ({
               className="w-full px-3 py-2 text-xs bg-[#FAF7EE] border-2 border-black rounded-2xl focus:outline-none focus:bg-white font-bold text-black"
             />
           </div>
+
+          {errorMsg && (
+            <p className="text-xs font-bold text-[#EE6748] text-center bg-[#FDF0ED] p-2 rounded-xl border border-[#EE6748]">
+              {errorMsg}
+            </p>
+          )}
 
           {/* Actions */}
           <div className="flex items-center gap-2 pt-2">

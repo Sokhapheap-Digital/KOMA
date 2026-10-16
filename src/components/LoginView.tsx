@@ -1,13 +1,13 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Language, TelegramUser } from '../types';
-import { Shield, Mail, Lock, ArrowRight, UserPlus, ChevronDown, Check, User } from 'lucide-react';
+import { Shield, ChevronDown, Check } from 'lucide-react';
 import { CambodiaFlag, EnglishFlag } from './FlagIcons';
 import { KidMascot } from './KidMascot';
 
 interface LoginViewProps {
   language: Language;
   onLanguageChange: (lang: Language) => void;
-  onLoginSuccess: (email: string, setPassword?: string, parentNameEn?: string, parentNameKh?: string) => void;
+  onLoginSuccess?: (email: string, setPassword?: string, parentNameEn?: string, parentNameKh?: string) => void;
   onTelegramLoginSuccess: (user: TelegramUser) => void;
   onDemoLogin: () => void;
 }
@@ -21,15 +21,9 @@ declare global {
 export const LoginView: React.FC<LoginViewProps> = ({
   language,
   onLanguageChange,
-  onLoginSuccess,
   onTelegramLoginSuccess,
   onDemoLogin,
 }) => {
-  const [parentNameEn, setParentNameEn] = useState('');
-  const [parentNameKh, setParentNameKh] = useState('');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [isCreatingAccount, setIsCreatingAccount] = useState(false);
   const [error, setError] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [isTelegramLoading, setIsTelegramLoading] = useState(false);
@@ -54,8 +48,6 @@ export const LoginView: React.FC<LoginViewProps> = ({
   }, [isLangOpen]);
 
   useEffect(() => {
-    if (isCreatingAccount) return;
-
     const handleTelegramAuth = async (telegramUser: TelegramUser) => {
       setError(false);
       setIsTelegramLoading(true);
@@ -87,6 +79,7 @@ export const LoginView: React.FC<LoginViewProps> = ({
     script.src = 'https://telegram.org/js/telegram-widget.js?22';
     script.setAttribute('data-telegram-login', 'koma_login_bot');
     script.setAttribute('data-size', 'large');
+    script.setAttribute('data-radius', '20');
     script.setAttribute('data-onauth', 'onTelegramAuth(user)');
     script.setAttribute('data-request-access', 'write');
     script.onerror = () => {
@@ -105,37 +98,7 @@ export const LoginView: React.FC<LoginViewProps> = ({
       }
       script.remove();
     };
-  }, [isCreatingAccount, isKh]);
-
-  const handleAuth = (e: React.FormEvent) => {
-    e.preventDefault();
-    const cleanEmail = email.trim();
-    if (!cleanEmail || !cleanEmail.includes('@')) {
-      setErrorMsg(isKh ? 'សូមបញ្ចូលអ៊ីមែល Gmail ឱ្យបានត្រឹមត្រូវ។' : 'Please enter a valid Gmail address.');
-      setError(true);
-      return;
-    }
-
-    if (isCreatingAccount) {
-      if (!parentNameEn.trim() && !parentNameKh.trim()) {
-        setErrorMsg(isKh ? 'សូមបញ្ចូលឈ្មោះរបស់អាណាព្យាបាល។' : 'Please enter parent’s name.');
-        setError(true);
-        return;
-      }
-      if (!password.trim()) {
-        setErrorMsg(isKh ? 'សូមកំណត់ពាក្យសម្ងាត់សម្រាប់គណនីរបស់អ្នក។' : 'Please set a password for your new account.');
-        setError(true);
-        return;
-      }
-    }
-
-    onLoginSuccess(
-      cleanEmail,
-      password.trim() || undefined,
-      parentNameEn.trim() || undefined,
-      parentNameKh.trim() || undefined
-    );
-  };
+  }, [isKh]);
 
   return (
     <div className="min-h-screen bg-[#FAF7EE] flex justify-center items-center p-4 selection:bg-[#FABE2C]/30">
@@ -152,7 +115,7 @@ export const LoginView: React.FC<LoginViewProps> = ({
               id="login-lang-dropdown"
               type="button"
               onClick={() => setIsLangOpen(!isLangOpen)}
-              className="flex items-center gap-1.5 px-2.5 py-1 bg-[#FAF7EE] hover:bg-stone-100 border-2 border-black rounded-full shadow-xs active:translate-y-0.5 transition-all"
+              className="flex items-center gap-1.5 px-2.5 py-1 bg-[#FAF7EE] hover:bg-stone-100 border-2 border-black rounded-full shadow-xs active:translate-y-0.5 transition-all cursor-pointer"
               aria-label="Select Language"
               aria-expanded={isLangOpen}
             >
@@ -162,8 +125,9 @@ export const LoginView: React.FC<LoginViewProps> = ({
                 <EnglishFlag className="w-5 h-3.5 rounded-xs" />
               )}
               <ChevronDown
-                className={`w-3 h-3 text-black stroke-[2.5] transition-transform duration-200 ${isLangOpen ? 'rotate-180' : ''
-                  }`}
+                className={`w-3 h-3 text-black stroke-[2.5] transition-transform duration-200 ${
+                  isLangOpen ? 'rotate-180' : ''
+                }`}
               />
             </button>
 
@@ -176,8 +140,11 @@ export const LoginView: React.FC<LoginViewProps> = ({
                     onLanguageChange('kh');
                     setIsLangOpen(false);
                   }}
-                  className={`w-full px-3 py-1.5 flex items-center justify-between text-left text-xs ${isKh ? 'bg-[#FABE2C]/20 font-black text-black' : 'text-stone-700 font-semibold hover:bg-stone-50'
-                    }`}
+                  className={`w-full px-3 py-1.5 flex items-center justify-between text-left text-xs cursor-pointer ${
+                    isKh
+                      ? 'bg-[#FABE2C]/20 font-black text-black'
+                      : 'text-stone-700 font-semibold hover:bg-stone-50'
+                  }`}
                 >
                   <div className="flex items-center gap-2">
                     <CambodiaFlag className="w-5 h-3.5 rounded-xs" />
@@ -193,8 +160,11 @@ export const LoginView: React.FC<LoginViewProps> = ({
                     onLanguageChange('en');
                     setIsLangOpen(false);
                   }}
-                  className={`w-full px-3 py-1.5 flex items-center justify-between text-left text-xs ${!isKh ? 'bg-[#FABE2C]/20 font-black text-black' : 'text-stone-700 font-semibold hover:bg-stone-50'
-                    }`}
+                  className={`w-full px-3 py-1.5 flex items-center justify-between text-left text-xs cursor-pointer ${
+                    !isKh
+                      ? 'bg-[#FABE2C]/20 font-black text-black'
+                      : 'text-stone-700 font-semibold hover:bg-stone-50'
+                  }`}
                 >
                   <div className="flex items-center gap-2">
                     <EnglishFlag className="w-5 h-3.5 rounded-xs" />
@@ -208,13 +178,13 @@ export const LoginView: React.FC<LoginViewProps> = ({
         </div>
 
         {/* Mascot & Brand Title */}
-        <div className="text-center mb-5 flex flex-col items-center">
-          <div className="w-24 h-28 flex items-center justify-center mb-1">
-            <KidMascot variant="boy" className="w-24 h-28" />
+        <div className="text-center mb-6 flex flex-col items-center">
+          <div className="w-28 h-36 flex items-center justify-center mb-1">
+            <KidMascot variant="boy" className="w-28 h-36" action="welcome-sign" language={language} />
           </div>
           <div className="flex items-center justify-center mb-1">
             <img
-              src="/koma-text.svg"
+              src="/koma-uploaded.png"
               alt="KOMA"
               className="h-8 w-auto object-contain select-none"
             />
@@ -222,92 +192,25 @@ export const LoginView: React.FC<LoginViewProps> = ({
           <p className="text-[11px] font-black text-[#1E7B53] uppercase tracking-wider">
             {isKh ? 'កម្មវិធីតាមដានសុខភាពនិងការចាក់វ៉ាក់សាំងកុមារ' : 'Child Health & Vaccine Tracker'}
           </p>
-          <p className="text-xs text-stone-500 font-bold mt-1 max-w-xs mx-auto leading-relaxed">
-            {isCreatingAccount
-              ? (isKh ? 'បង្កើតគណនីថ្មី និងកំណត់ពាក្យសម្ងាត់សម្រាប់កម្មវិធី' : 'Create account and set your app password')
-              : (isKh ? 'ចូលគណនីរបស់អ្នក' : 'Log in to your account')}
-          </p>
         </div>
 
-        {/* Auth Form */}
-        <form onSubmit={handleAuth} className="space-y-3.5">
-          {isCreatingAccount && (
-            <>
-              <div>
-                <label className="block text-xs font-black text-black mb-1 flex items-center gap-1.5">
-                  <User className="w-3.5 h-3.5 text-stone-700 stroke-[2.5]" />
-                  {isKh ? 'ឈ្មោះអាណាព្យាបាល (ភាសាអង់គ្លេស)' : 'Parent Name (English)'}
-                </label>
-                <input
-                  id="input-parent-name-en"
-                  type="text"
-                  value={parentNameEn}
-                  onChange={(e) => {
-                    setParentNameEn(e.target.value);
-                    setError(false);
-                  }}
-                  placeholder="e.g. Sokha Chan"
-                  className="w-full px-4 py-2.5 bg-[#FAF7EE] border-2 border-black rounded-2xl text-black placeholder:text-stone-400 font-bold focus:outline-none focus:bg-white transition-all text-xs"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-black text-black mb-1 flex items-center gap-1.5">
-                  <User className="w-3.5 h-3.5 text-stone-700 stroke-[2.5]" />
-                  {isKh ? 'ឈ្មោះអាណាព្យាបាល (ភាសាខ្មែរ)' : 'Parent Name (Khmer)'}
-                </label>
-                <input
-                  id="input-parent-name-kh"
-                  type="text"
-                  value={parentNameKh}
-                  onChange={(e) => {
-                    setParentNameKh(e.target.value);
-                    setError(false);
-                  }}
-                  placeholder={isKh ? 'ឧទាហរណ៍៖ ចាន់ សុខា' : 'Ex. Chan Sokha'}
-                  className="w-full px-4 py-2.5 bg-[#FAF7EE] border-2 border-black rounded-2xl text-black placeholder:text-stone-400 font-bold focus:outline-none focus:bg-white transition-all text-xs"
-                />
-              </div>
-            </>
-          )}
-
-          <div>
-            <label className="block text-xs font-black text-black mb-1 flex items-center gap-1.5">
-              <Mail className="w-3.5 h-3.5 text-stone-700 stroke-[2.5]" />
-              {isKh ? 'អ៊ីមែល' : 'Email Address'}
-            </label>
-            <input
-              type="email"
-              required
-              value={email}
-              onChange={(e) => {
-                setEmail(e.target.value);
-                setError(false);
-              }}
-              placeholder="e.g. parent@gmail.com"
-              className="w-full px-4 py-2.5 bg-[#FAF7EE] border-2 border-black rounded-2xl text-black placeholder:text-stone-400 font-bold focus:outline-none focus:bg-white transition-all text-xs"
+        {/* Actions: Sign up with Telegram & Test Demo */}
+        <div className="space-y-4">
+          <div className="text-center">
+            <p className="text-xs font-bold text-stone-500 mb-2.5">
+              {isKh ? 'ចូលគណនីតាមរយៈ Telegram របស់អ្នក' : 'Sign in with your Telegram'}
+            </p>
+            <div
+              id="telegram-login-widget"
+              className="inline-flex justify-center items-center min-h-10 rounded-[20px] overflow-hidden bg-transparent"
+              aria-busy={isTelegramLoading}
             />
+            {isTelegramLoading && (
+              <p className="text-xs text-stone-500 mt-2 font-bold">
+                {isKh ? 'កំពុងផ្ទៀងផ្ទាត់ Telegram...' : 'Verifying Telegram sign-in...'}
+              </p>
+            )}
           </div>
-
-          {isCreatingAccount && (
-            <div>
-              <label className="block text-xs font-black text-black mb-1 flex items-center gap-1.5">
-                <Lock className="w-3.5 h-3.5 text-stone-700 stroke-[2.5]" />
-                {isKh ? 'កំណត់ពាក្យសម្ងាត់' : 'Set Password'}
-              </label>
-              <input
-                type="password"
-                required={isCreatingAccount}
-                value={password}
-                onChange={(e) => {
-                  setPassword(e.target.value);
-                  setError(false);
-                }}
-                placeholder="••••••••"
-                className="w-full px-4 py-2.5 bg-[#FAF7EE] border-2 border-black rounded-2xl text-black placeholder:text-stone-400 font-bold focus:outline-none focus:bg-white transition-all text-xs"
-              />
-            </div>
-          )}
 
           {error && (
             <p className="text-xs font-bold text-[#EE6748] text-center bg-[#FDF0ED] p-2.5 rounded-xl border border-[#EE6748]">
@@ -315,60 +218,25 @@ export const LoginView: React.FC<LoginViewProps> = ({
             </p>
           )}
 
-          <button
-            type="submit"
-            className="w-full py-3 px-4 bg-[#FABE2C] hover:bg-[#F5B51B] text-black font-black rounded-2xl border-2 border-black shadow-xs active:translate-y-0.5 transition-all flex items-center justify-center gap-2 text-xs mt-1"
-          >
-            <span>{isCreatingAccount ? (isKh ? 'បង្កើតគណនី' : 'Create Account') : (isKh ? 'ចូលគណនី' : 'Log In')}</span>
-            <ArrowRight className="w-4 h-4 stroke-[3]" />
-          </button>
-        </form>
-
-        {!isCreatingAccount && (
-          <div className="mt-4 text-center">
-            <div className="flex items-center gap-3 mb-3 text-[10px] font-bold text-stone-400">
-              <span className="h-px flex-1 bg-stone-200" />
-              <span>{isKh ? 'ឬចូលតាម' : 'OR SIGN IN WITH'}</span>
-              <span className="h-px flex-1 bg-stone-200" />
-            </div>
-            <div
-              id="telegram-login-widget"
-              className="flex justify-center min-h-10"
-              aria-busy={isTelegramLoading}
-            />
-            {isTelegramLoading && (
-              <p className="text-xs text-stone-500 mt-2">
-                {isKh ? 'កំពុងផ្ទៀងផ្ទាត់ Telegram...' : 'Verifying Telegram sign-in...'}
-              </p>
-            )}
-          </div>
-        )}
-
-        {/* Toggle between Login and Create Account */}
-        <div className="mt-4 text-center space-y-2">
-          <button
-            type="button"
-            onClick={() => {
-              setIsCreatingAccount(!isCreatingAccount);
-              setError(false);
-            }}
-            className="text-xs font-black text-black hover:underline transition-colors inline-flex items-center gap-1"
-          >
-            <UserPlus className="w-3.5 h-3.5 stroke-[2.5]" />
-            <span>
-              {isCreatingAccount
-                ? (isKh ? 'មានគណនីរួចហើយ? ចូលគណនី' : 'Already have an account? Log In')
-                : (isKh ? 'បង្កើតគណនីថ្មី' : "Don't have an account? Create Account")}
+          {/* Divider between Telegram Sign In and Demo */}
+          <div className="flex items-center gap-3 py-1">
+            <span className="h-0.5 flex-1 bg-stone-200 rounded-full" />
+            <span className="text-[10px] font-black uppercase text-stone-400 tracking-wider">
+              {isKh ? 'ឬ' : 'OR'}
             </span>
-          </button>
+            <span className="h-0.5 flex-1 bg-stone-200 rounded-full" />
+          </div>
 
-          <div>
+          <div className="text-center">
+            <p className="text-xs font-bold text-stone-500 mb-2.5">
+              {isKh ? 'សាកល្បងមើលគំរូកម្មវិធីរបស់យើង' : 'Try out our app demo'}
+            </p>
             <button
               type="button"
               onClick={onDemoLogin}
-              className="w-full py-2 px-3 bg-[#E8F8F0] hover:bg-[#DDF4E8] text-[#1E7B53] font-black rounded-xl border-2 border-black transition-all flex items-center justify-center gap-2 text-xs shadow-xs active:translate-y-0.5"
+              className="w-full py-2.5 px-3 bg-[#E8F8F0] hover:bg-[#DDF4E8] text-[#1E7B53] font-black rounded-xl border-2 border-black transition-all flex items-center justify-center gap-2 text-xs shadow-xs active:translate-y-0.5 cursor-pointer"
             >
-              <span>{isKh ? '✨ សាកល្បងមើលគំរូ' : '✨ Try Demo Mode (Explore App)'}</span>
+              <span>{isKh ? '✨ កម្មវិធីគំរូ KOMA' : '✨ KOMA Demo'}</span>
             </button>
           </div>
         </div>

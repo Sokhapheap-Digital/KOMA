@@ -1,5 +1,5 @@
 import React from 'react';
-import { ShieldCheck, Scale, BookOpen, X } from 'lucide-react';
+import { ShieldCheck, Scale, BookOpen, X, PhoneCall } from 'lucide-react';
 import { Child, Language, getChildName } from '../types';
 
 interface QuickActionsModalProps {
@@ -11,6 +11,7 @@ interface QuickActionsModalProps {
   onRecordGrowth: () => void;
   onOpenBooklet: () => void;
   onAddChild?: () => void;
+  onEmergencyHotline?: () => void;
 }
 
 export const QuickActionsModal: React.FC<QuickActionsModalProps> = ({
@@ -21,6 +22,8 @@ export const QuickActionsModal: React.FC<QuickActionsModalProps> = ({
   onRecordVaccine,
   onRecordGrowth,
   onOpenBooklet,
+  onAddChild,
+  onEmergencyHotline,
 }) => {
   if (!isOpen) return null;
 
@@ -122,6 +125,28 @@ export const QuickActionsModal: React.FC<QuickActionsModalProps> = ({
               </p>
               <p className="text-[10px] text-stone-500 font-semibold leading-tight mt-1 truncate">
                 {isKh ? 'ក្រសួងសុខាភិបាល' : 'Cambodian MOH book'}
+              </p>
+            </div>
+          </button>
+
+          {/* 4. Emergency Hotline */}
+          <button
+            type="button"
+            onClick={() => {
+              onClose();
+              onEmergencyHotline?.();
+            }}
+            className="p-3 bg-white border-2 border-black rounded-2xl flex items-center gap-3 text-left hover:bg-stone-50 active:translate-y-0.5 transition-all shadow-xs cursor-pointer group"
+          >
+            <div className="w-11 h-11 rounded-xl border-2 border-black bg-[#FDF0ED] text-[#EE6748] flex items-center justify-center shrink-0">
+              <PhoneCall className="w-5 h-5 stroke-[2.5]" />
+            </div>
+            <div className="min-w-0">
+              <p className="text-xs font-black text-black leading-tight">
+                {isKh ? 'ខ្សែទូរស័ព្ទបន្ទាន់' : 'Emergency Hotline'}
+              </p>
+              <p className="text-[10px] text-stone-500 font-semibold leading-tight mt-1 truncate">
+                {isKh ? '១១៩ / គន្ធបុប្ផា / កុមារជាតិ' : '119 / Kids Hospitals'}
               </p>
             </div>
           </button>

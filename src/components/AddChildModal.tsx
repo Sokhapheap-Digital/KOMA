@@ -23,8 +23,7 @@ export const AddChildModal: React.FC<AddChildModalProps> = ({
   const [name, setName] = useState('');
   const [gender, setGender] = useState<'male' | 'female'>('male');
   const [birthDate, setBirthDate] = useState('');
-  const [birthTime, setBirthTime] = useState('');
-  const [birthLocation, setBirthLocation] = useState('National Pediatric Hospital, Phnom Penh');
+  const [birthLocation, setBirthLocation] = useState('');
   const [bloodType, setBloodType] = useState<Child['bloodType']>('O+');
   const [allergies, setAllergies] = useState('');
   const [hasReceivedBirthVaccines, setHasReceivedBirthVaccines] = useState(true);
@@ -79,11 +78,28 @@ export const AddChildModal: React.FC<AddChildModalProps> = ({
   };
 
   const colorThemes = ['#36B37E', '#4AAEE8', '#EE6748', '#8b5cf6', '#06b6d4', '#ec4899'];
-  const [selectedColor, setSelectedColor] = useState(colorThemes[0]);
+  const [selectedColor, setSelectedColor] = useState('');
+  const [errorMsg, setErrorMsg] = useState('');
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if ((!name.trim() && !nameKh.trim()) || !birthDate.trim()) return;
+    if (!name.trim() && !nameKh.trim()) {
+      setErrorMsg(isKh ? 'សូមបញ្ចូលឈ្មោះកូន។' : 'Please enter child’s name.');
+      return;
+    }
+    if (!birthDate.trim()) {
+      setErrorMsg(isKh ? 'សូមជ្រើសរើសថ្ងៃខែឆ្នាំកំណើត។' : 'Please select birth date.');
+      return;
+    }
+    if (!birthLocation.trim()) {
+      setErrorMsg(isKh ? 'សូមបញ្ចូលទីកន្លែង ឬមន្ទីរពេទ្យសម្រាល។' : 'Please fill in the birth hospital/location.');
+      return;
+    }
+    if (!selectedColor) {
+      setErrorMsg(isKh ? 'សូមជ្រើសរើសពណ៌សម្គាល់សម្រាប់កូន។' : 'Please choose a calendar color tag.');
+      return;
+    }
+    setErrorMsg('');
 
     const generatedVaccines = generateVaccineSchedule(birthDate);
 
@@ -126,7 +142,12 @@ export const AddChildModal: React.FC<AddChildModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs overflow-y-auto">
+    <div 
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs overflow-y-auto"
+    >
       <div 
         id="add-child-modal"
         className="w-full max-w-sm bg-white rounded-3xl p-5 shadow-2xl border-2 border-black relative my-6 animate-in fade-in zoom-in-95 duration-150"
@@ -297,11 +318,14 @@ export const AddChildModal: React.FC<AddChildModalProps> = ({
               ))}
             </datalist>
 
-            {isHospitalOpen && (
-              <div className="absolute left-0 right-0 top-full mt-1 bg-white border-2 border-black rounded-2xl shadow-xl max-h-40 overflow-y-auto z-50 py-1 divide-y divide-black/10">
-                {hospitalOptions
-                  .filter((h) => !birthLocation || h.toLowerCase().includes(birthLocation.toLowerCase()))
-                  .map((h, i) => (
+            {isHospitalOpen && (() => {
+              const matches = hospitalOptions.filter(
+                (h) => !birthLocation || h.toLowerCase().includes(birthLocation.toLowerCase())
+              );
+              if (matches.length === 0) return null;
+              return (
+                <div className="absolute left-0 right-0 top-full mt-1 bg-white border-2 border-black rounded-2xl shadow-xl max-h-40 overflow-y-auto z-50 py-1 divide-y divide-black/10">
+                  {matches.map((h, i) => (
                     <button
                       key={i}
                       type="button"
@@ -314,8 +338,9 @@ export const AddChildModal: React.FC<AddChildModalProps> = ({
                       {h}
                     </button>
                   ))}
-              </div>
-            )}
+                </div>
+              );
+            })()}
           </div>
 
           {/* Blood Type & Allergy */}
@@ -380,14 +405,21 @@ export const AddChildModal: React.FC<AddChildModalProps> = ({
                   key={c}
                   type="button"
                   onClick={() => setSelectedColor(c)}
-                  className={`w-6 h-6 rounded-full border-2 border-black transition-all ${
-                    selectedColor === c ? 'scale-125 ring-2 ring-black ring-offset-1' : 'opacity-80'
+                  className={`w-6 h-6 rounded-full border-2 border-black transition-all cursor-pointer ${
+                    selectedColor === c ? 'scale-125 ring-2 ring-black ring-offset-1' : 'opacity-70 hover:opacity-100 hover:scale-110'
                   }`}
                   style={{ backgroundColor: c }}
+                  aria-label={`Color ${c}`}
                 />
               ))}
             </div>
           </div>
+
+          {errorMsg && (
+            <p className="text-xs font-bold text-[#EE6748] text-center bg-[#FDF0ED] p-2 rounded-xl border border-[#EE6748]">
+              {errorMsg}
+            </p>
+          )}
 
           {/* Actions */}
           <div className="flex gap-2 pt-2">

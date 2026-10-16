@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import {
   Plus,
   Scale,
@@ -10,7 +10,7 @@ import {
 import { Child, Language, ParentProfile, VaccineDose, getChildName, getParentName } from '../types';
 import { translations } from '../data/translations';
 import { calculateAge, formatDate } from '../data/cambodiaVaccineSchedule';
-import { KidMascot, KidAvatarFace } from './KidMascot';
+import { KidMascot, KidAvatarFace, MascotAction } from './KidMascot';
 
 interface HomeViewProps {
   parent: ParentProfile;
@@ -23,6 +23,7 @@ interface HomeViewProps {
   onCheckVaccine: (child: Child, vaccine: VaccineDose) => void;
   onTriggerBirthdayWish: (child: Child) => void;
   language: Language;
+  isDemo?: boolean;
 }
 
 export const HomeView: React.FC<HomeViewProps> = ({
@@ -36,11 +37,10 @@ export const HomeView: React.FC<HomeViewProps> = ({
   onCheckVaccine,
   onTriggerBirthdayWish,
   language,
+  isDemo = false,
 }) => {
   const t = translations[language];
   const isKh = language === 'kh';
-
-  const [searchQuery, setSearchQuery] = useState('');
 
   // Sort children from oldest to youngest
   const sortedKids = [...childrenList].sort((a, b) => {
@@ -85,17 +85,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
   });
   dueReminders.sort((a, b) => a.daysDiff - b.daysDiff);
 
-  // Filtered reminders based on search
-  const filteredReminders = dueReminders.filter((item) => {
-    if (!searchQuery.trim()) return true;
-    const q = searchQuery.toLowerCase();
-    return (
-      item.child.name.toLowerCase().includes(q) ||
-      (item.child.nameKh && item.child.nameKh.toLowerCase().includes(q)) ||
-      item.vaccine.nameEn.toLowerCase().includes(q) ||
-      item.vaccine.nameKh.toLowerCase().includes(q)
-    );
-  });
+  const filteredReminders = dueReminders;
 
   // Capsule card background colors (matching screenshot's yellow, mint, coral)
   const capsuleColors = [
@@ -105,14 +95,53 @@ export const HomeView: React.FC<HomeViewProps> = ({
     { bg: '#4AAEE8', text: '#FFFFFF', label: 'bg-white/20' },
   ];
 
+  // Mascot interactive state & idle animation loop
+  const [mascotAction, setMascotAction] = useState<MascotAction>('idle');
+  const [mascotBubble, setMascotBubble] = useState<string | null>(null);
+  const actionTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+
+  const handleMascotClick = () => {
+    if (actionTimeoutRef.current) clearTimeout(actionTimeoutRef.current);
+    setMascotAction('hello');
+    setMascotBubble(isKh ? 'សួស្តី! 👋' : 'Hello! 👋');
+    actionTimeoutRef.current = setTimeout(() => {
+      setMascotAction('idle');
+      setMascotBubble(null);
+    }, 2500);
+  };
+
+  useEffect(() => {
+    const idleActions: MascotAction[] = ['sparkling-eyes', 'scared-shot', 'heart-hands'];
+    const interval = setInterval(() => {
+      setMascotAction((current) => {
+        if (current !== 'idle') return current;
+        const chosen = idleActions[Math.floor(Math.random() * idleActions.length)];
+        if (actionTimeoutRef.current) clearTimeout(actionTimeoutRef.current);
+        actionTimeoutRef.current = setTimeout(() => {
+          setMascotAction('idle');
+          setMascotBubble(null);
+        }, 2500);
+        return chosen;
+      });
+    }, 8500);
+
+    return () => {
+      clearInterval(interval);
+      if (actionTimeoutRef.current) clearTimeout(actionTimeoutRef.current);
+    };
+  }, []);
+
   return (
     <div className="pb-24 pt-3 px-4 space-y-4">
-      {/* 1. Parent Profile moved down into Home page body */}
-      <div
-        onClick={onEditParent}
-        className="flex items-center gap-3 px-1 py-1 cursor-pointer select-none group"
-      >
-        <div className="w-12 h-12 rounded-full border-2 border-black overflow-hidden bg-[#5CB8E4] flex items-center justify-center shrink-0 shadow-xs group-hover:scale-105 transition-transform">
+      {/* 1. Parent Profile in Home page body */}
+      <div className="flex items-center gap-3 px-1 py-1 select-none">
+        <button
+          type="button"
+          onClick={onEditParent}
+          className="w-12 h-12 rounded-full border-2 border-black overflow-hidden bg-[#5CB8E4] flex items-center justify-center shrink-0 shadow-xs hover:scale-105 active:scale-95 transition-all cursor-pointer"
+          title={isKh ? 'មើល ឬកែប្រែប្រវត្តិរូបអាណាព្យាបាល' : 'View / Edit Parent Profile'}
+          aria-label={isKh ? 'ប្រវត្តិរូបអាណាព្យាបាល' : 'Parent Profile'}
+        >
           {parent?.photoUrl ? (
             <img
               src={parent.photoUrl}
@@ -123,9 +152,9 @@ export const HomeView: React.FC<HomeViewProps> = ({
           ) : (
             <KidAvatarFace variant="boy" className="w-9 h-9" bg="transparent" />
           )}
-        </div>
-        <div>
-          <h1 className="text-base font-black text-black leading-tight">
+        </button>
+        <div onClick={onEditParent} className="cursor-pointer">
+          <h1 className="text-base font-black text-black leading-tight hover:underline">
             {isKh ? 'សួរស្ដី,' : 'Greeting,'} {getParentName(parent, language) || (isKh ? 'សុខា' : 'Sokha')}
           </h1>
         </div>
@@ -160,20 +189,11 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 }}
               >
                 <div className="w-9 h-9 rounded-full border-2 border-black overflow-hidden bg-white shrink-0 flex items-center justify-center">
-                  {kid.photoUrl ? (
-                    <img
-                      src={kid.photoUrl}
-                      alt={getChildName(kid, language)}
-                      referrerPolicy="no-referrer"
-                      className="w-full h-full object-cover"
-                    />
-                  ) : (
-                    <KidAvatarFace
-                      variant={isGirl ? 'girl' : 'boy'}
-                      className="w-8 h-8"
-                      bg="transparent"
-                    />
-                  )}
+                  <KidAvatarFace
+                    variant={isGirl ? 'girl' : 'boy'}
+                    className="w-8 h-8"
+                    bg="transparent"
+                  />
                 </div>
 
                 <div className="text-left pr-1">
@@ -188,19 +208,17 @@ export const HomeView: React.FC<HomeViewProps> = ({
             );
           })}
 
-          {/* Quick Add Pill matching Image 1 */}
-          <div
+          {/* Quick Add Button: only the plus sign */}
+          <button
+            type="button"
             id="btn-add-kid-pill"
             onClick={onAddNewChild}
-            className="flex items-center gap-1.5 px-3 py-2 rounded-2xl border-2 border-dashed border-black bg-white hover:bg-stone-50 cursor-pointer shrink-0 transition-transform active:scale-95 shadow-xs"
+            className="w-9 h-9 rounded-full border-2 border-black bg-white hover:bg-stone-50 flex items-center justify-center text-black shrink-0 transition-transform active:scale-90 shadow-xs cursor-pointer ml-0.5"
+            title={isKh ? 'បន្ថែមទារក/កុមារថ្មី' : 'Add new child'}
+            aria-label={isKh ? 'បន្ថែមទារក/កុមារថ្មី' : 'Add new child'}
           >
-            <div className="w-8 h-8 rounded-full border-2 border-black bg-[#FAF7EE] flex items-center justify-center text-black">
-              <Plus className="w-4 h-4 stroke-[3]" />
-            </div>
-            <span className="text-xs font-black text-black whitespace-nowrap">
-              {isKh ? 'បន្ថែម' : 'Add'}
-            </span>
-          </div>
+            <Plus className="w-4 h-4 stroke-[3]" />
+          </button>
         </div>
       </div>
 
@@ -209,12 +227,20 @@ export const HomeView: React.FC<HomeViewProps> = ({
       {activeChild ? (
         <div className="bg-white border-2 border-black rounded-3xl p-4 shadow-sm relative">
           <div className="flex items-center justify-between">
-            {/* Left: Mascot Character Illustration */}
-            <div className="w-28 shrink-0 flex items-center justify-center">
+            {/* Left: Mascot Character Illustration with Interaction */}
+            <div className="w-28 shrink-0 flex items-center justify-center relative">
+              {mascotBubble && (
+                <div className="absolute -top-7 left-1/2 -translate-x-1/2 bg-white text-black text-xs font-black px-2.5 py-1 rounded-full border-2 border-black shadow-md whitespace-nowrap animate-bounce z-20">
+                  {mascotBubble}
+                  <div className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-2 h-2 bg-white border-b-2 border-r-2 border-black rotate-45" />
+                </div>
+              )}
               <KidMascot
                 variant={activeChild.gender === 'female' ? 'girl' : 'boy'}
                 number={activeChildRank}
-                className="w-28 h-40 drop-shadow-xs"
+                action={mascotAction}
+                onClick={handleMascotClick}
+                className="w-28 h-40 drop-shadow-xs hover:scale-105 active:scale-95 transition-transform cursor-pointer"
               />
             </div>
 
@@ -229,10 +255,9 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 </p>
               </div>
 
-              {/* Age badge */}
+              {/* Age badge: only age, no calendar icon */}
               <div className="mt-3">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#FEF3D6] border-2 border-black/20 text-stone-900 text-xs sm:text-sm font-black rounded-full shadow-2xs">
-                  <CalendarIcon className="w-3.5 h-3.5 text-[#FABE2C] stroke-[2.5]" />
+                <span className="inline-flex items-center px-3 py-1 bg-[#FEF3D6] border-2 border-black/20 text-stone-900 text-xs sm:text-sm font-black rounded-full shadow-2xs key-feature">
                   <span>{isKh ? age.labelKh : age.labelEn}</span>
                 </span>
               </div>
@@ -247,10 +272,10 @@ export const HomeView: React.FC<HomeViewProps> = ({
               <span className="text-[10px] font-bold text-stone-500 uppercase tracking-tight">
                 {isKh ? 'ទម្ងន់' : 'Weight'}
               </span>
-              <span className="text-xs font-black text-black mt-0.5">
+              <span className="text-xs font-black text-black mt-0.5 key-feature">
                 {latestGrowth ? `${latestGrowth.weightKg} kg` : '--'}
               </span>
-              <span className="mt-1 px-1.5 py-0.2 text-[9px] font-black text-[#EE6748] border border-[#EE6748] rounded-full bg-white">
+              <span className="mt-1 px-1.5 py-0.2 text-[9px] font-black text-[#EE6748] border border-[#EE6748] rounded-full bg-white key-feature">
                 {latestGrowth ? (isKh ? 'ស្តង់ដារ' : 'Standard') : 'Normal'}
               </span>
             </div>
@@ -261,10 +286,10 @@ export const HomeView: React.FC<HomeViewProps> = ({
               <span className="text-[10px] font-bold text-stone-500 uppercase tracking-tight">
                 {isKh ? 'វ៉ាក់សាំង' : 'Vaccines'}
               </span>
-              <span className="text-xs font-black text-black mt-0.5">
+              <span className="text-xs font-black text-black mt-0.5 key-feature">
                 {completedVaccinesCount}/{totalVaccinesCount}
               </span>
-              <span className="mt-1 px-1.5 py-0.2 text-[9px] font-black text-[#1D79AD] border border-[#4AAEE8] rounded-full bg-white">
+              <span className="mt-1 px-1.5 py-0.2 text-[9px] font-black text-[#1D79AD] border border-[#4AAEE8] rounded-full bg-white key-feature">
                 {completedVaccinesCount > 0 ? (isKh ? 'ទាន់ពេល' : 'On Schedule') : (isKh ? 'ថ្មី' : 'New')}
               </span>
             </div>
@@ -275,10 +300,10 @@ export const HomeView: React.FC<HomeViewProps> = ({
               <span className="text-[10px] font-bold text-stone-500 uppercase tracking-tight">
                 {isKh ? 'ដូសបន្ទាប់' : 'Next Dose'}
               </span>
-              <span className="text-xs font-black text-black mt-0.5 truncate max-w-[70px]">
+              <span className="text-xs font-black text-black mt-0.5 truncate max-w-[70px] key-feature">
                 {nextVaccine ? (isKh ? nextVaccine.nameKh : nextVaccine.nameEn) : (isKh ? 'រួចរាល់' : 'Completed')}
               </span>
-              <span className="mt-1 px-1.5 py-0.2 text-[9px] font-black text-[#8C6400] border border-[#FABE2C] rounded-full bg-white">
+              <span className="mt-1 px-1.5 py-0.2 text-[9px] font-black text-[#8C6400] border border-[#FABE2C] rounded-full bg-white key-feature">
                 {isKh ? 'គ្រោងទុក' : 'Scheduled'}
               </span>
             </div>
@@ -361,9 +386,9 @@ export const HomeView: React.FC<HomeViewProps> = ({
                     </div>
 
                     <div className="min-w-0">
-                      <p className="text-xs font-black text-black truncate">
+                      <h4 className="text-xs font-black text-black truncate font-bold">
                         {isKh ? item.vaccine.nameKh : item.vaccine.nameEn}
-                      </p>
+                      </h4>
                       <p className="text-[11px] text-stone-500 font-bold truncate">
                         {getChildName(item.child, language)} • {item.daysDiff === 0 ? (isKh ? 'ថ្ងៃនេះ' : 'Today') : (isKh ? `នៅសល់ ${item.daysDiff} ថ្ងៃ` : `${item.daysDiff}d left`)}
                       </p>
@@ -389,8 +414,8 @@ export const HomeView: React.FC<HomeViewProps> = ({
         )}
       </div>
 
-      {/* 5. Birthday Celebration Banner */}
-      {activeChild && (
+      {/* 5. Birthday Celebration Banner - Only on Demo */}
+      {isDemo && activeChild && (
         <div className="bg-[#FEF3D6] border-2 border-black rounded-2xl p-3.5 shadow-xs flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
             <div className="w-10 h-10 rounded-xl bg-[#FABE2C] border-2 border-black flex items-center justify-center text-black shrink-0">

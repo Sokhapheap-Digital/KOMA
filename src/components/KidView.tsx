@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import {
   Edit,
   CheckCircle2,
@@ -26,7 +26,7 @@ import { Child, Language, VaccineCategoryType, VaccineDose, getChildName } from 
 import { translations } from '../data/translations';
 import { calculateAge, formatDate } from '../data/cambodiaVaccineSchedule';
 import { WHO_GROWTH_STANDARDS } from '../data/growthStandards';
-import { KidMascot, KidAvatarFace } from './KidMascot';
+import { KidMascot, KidAvatarFace, MascotAction } from './KidMascot';
 
 interface KidViewProps {
   child: Child;
@@ -92,6 +92,42 @@ export const KidView: React.FC<KidViewProps> = ({
   const currentWeight = latestGrowth?.weightKg || 12.5;
   const currentHeight = latestGrowth?.heightCm || 82;
 
+  // Mascot interactive state & idle animation loop (matching Home tab)
+  const [mascotAction, setMascotAction] = useState<MascotAction>('idle');
+  const [mascotBubble, setMascotBubble] = useState<string | null>(null);
+  const actionTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+
+  const handleMascotClick = () => {
+    if (actionTimeoutRef.current) clearTimeout(actionTimeoutRef.current);
+    setMascotAction('hello');
+    setMascotBubble(isKh ? 'សួស្តី! 👋' : 'Hello! 👋');
+    actionTimeoutRef.current = setTimeout(() => {
+      setMascotAction('idle');
+      setMascotBubble(null);
+    }, 2500);
+  };
+
+  useEffect(() => {
+    const idleActions: MascotAction[] = ['sparkling-eyes', 'scared-shot', 'heart-hands'];
+    const interval = setInterval(() => {
+      setMascotAction((current) => {
+        if (current !== 'idle') return current;
+        const chosen = idleActions[Math.floor(Math.random() * idleActions.length)];
+        if (actionTimeoutRef.current) clearTimeout(actionTimeoutRef.current);
+        actionTimeoutRef.current = setTimeout(() => {
+          setMascotAction('idle');
+          setMascotBubble(null);
+        }, 2500);
+        return chosen;
+      });
+    }, 8500);
+
+    return () => {
+      clearInterval(interval);
+      if (actionTimeoutRef.current) clearTimeout(actionTimeoutRef.current);
+    };
+  }, []);
+
   // Chart data
   const chartData = WHO_GROWTH_STANDARDS.map((who) => {
     const kidRecord = child.growthRecords.find((r) => Math.round(r.ageMonths) === who.ageMonths);
@@ -130,20 +166,11 @@ export const KidView: React.FC<KidViewProps> = ({
               }`}
             >
               <div className="w-5 h-5 rounded-full border border-black overflow-hidden bg-white shrink-0 flex items-center justify-center">
-                {k.photoUrl ? (
-                  <img
-                    src={k.photoUrl}
-                    alt={getChildName(k, language)}
-                    referrerPolicy="no-referrer"
-                    className="w-full h-full object-cover"
-                  />
-                ) : (
-                  <KidAvatarFace
-                    variant={isGirl ? 'girl' : 'boy'}
-                    className="w-5 h-5"
-                    bg="transparent"
-                  />
-                )}
+                <KidAvatarFace
+                  variant={isGirl ? 'girl' : 'boy'}
+                  className="w-5 h-5"
+                  bg="transparent"
+                />
               </div>
               <span>{getChildName(k, language)}</span>
             </button>
@@ -203,37 +230,37 @@ export const KidView: React.FC<KidViewProps> = ({
         <button
           type="button"
           onClick={() => setActiveSection('health')}
-          className={`py-2 px-1 text-center rounded-2xl border-2 border-black font-black text-xs transition-all active:translate-y-0.5 shadow-xs ${
+          className={`min-h-[44px] py-1.5 px-1 flex items-center justify-center text-center rounded-2xl border-2 border-black font-black text-[10.5px] sm:text-xs leading-tight transition-all active:translate-y-0.5 shadow-xs ${
             activeSection === 'health'
               ? 'bg-[#FABE2C] text-black ring-2 ring-black ring-offset-1'
               : 'bg-white text-stone-700 hover:bg-stone-50'
           }`}
         >
-          {isKh ? 'សុខភាព & លូតលាស់' : 'Health & Growth'}
+          <span>{isKh ? 'សុខភាព & លូតលាស់' : 'Health & Growth'}</span>
         </button>
 
         <button
           type="button"
           onClick={() => setActiveSection('vaccination')}
-          className={`py-2 px-1 text-center rounded-2xl border-2 border-black font-black text-xs transition-all active:translate-y-0.5 shadow-xs ${
+          className={`min-h-[44px] py-1.5 px-1 flex items-center justify-center text-center rounded-2xl border-2 border-black font-black text-[10.5px] sm:text-xs leading-tight transition-all active:translate-y-0.5 shadow-xs ${
             activeSection === 'vaccination'
               ? 'bg-[#FABE2C] text-black ring-2 ring-black ring-offset-1'
               : 'bg-white text-stone-700 hover:bg-stone-50'
           }`}
         >
-          {isKh ? 'កាលវិភាគវ៉ាក់សាំង' : 'Vaccine Schedule'}
+          <span>{isKh ? 'កាលវិភាគវ៉ាក់សាំង' : 'Vaccine Schedule'}</span>
         </button>
 
         <button
           type="button"
           onClick={() => setActiveSection('detail')}
-          className={`py-2 px-1 text-center rounded-2xl border-2 border-black font-black text-xs transition-all active:translate-y-0.5 shadow-xs ${
+          className={`min-h-[44px] py-1.5 px-1 flex items-center justify-center text-center rounded-2xl border-2 border-black font-black text-[10.5px] sm:text-xs leading-tight transition-all active:translate-y-0.5 shadow-xs ${
             activeSection === 'detail'
               ? 'bg-[#FABE2C] text-black ring-2 ring-black ring-offset-1'
               : 'bg-white text-stone-700 hover:bg-stone-50'
           }`}
         >
-          {isKh ? 'ព័ត៌មានលម្អិត' : 'Kid Details'}
+          <span>{isKh ? 'ព័ត៌មានលម្អិត' : 'Kid Details'}</span>
         </button>
       </div>
 
@@ -291,12 +318,20 @@ export const KidView: React.FC<KidViewProps> = ({
                 </button>
               </div>
 
-              {/* Right: Kid Mascot Illustration */}
-              <div className="w-32 flex justify-center">
+              {/* Right: Kid Mascot Illustration with Interaction */}
+              <div className="w-32 flex justify-center relative">
+                {mascotBubble && (
+                  <div className="absolute -top-7 left-1/2 -translate-x-1/2 bg-white text-black text-xs font-black px-2.5 py-1 rounded-full border-2 border-black shadow-md whitespace-nowrap animate-bounce z-20">
+                    {mascotBubble}
+                    <div className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-2 h-2 bg-white border-b-2 border-r-2 border-black rotate-45" />
+                  </div>
+                )}
                 <KidMascot
                   variant={child.gender === 'female' ? 'girl' : 'boy'}
                   number={childRank}
-                  className="w-28 h-36 drop-shadow-xs"
+                  action={mascotAction}
+                  onClick={handleMascotClick}
+                  className="w-28 h-36 drop-shadow-xs hover:scale-105 active:scale-95 transition-transform cursor-pointer"
                 />
               </div>
             </div>
@@ -363,9 +398,13 @@ export const KidView: React.FC<KidViewProps> = ({
                   <XAxis dataKey="ageLabel" tick={{ fontSize: 9, fontWeight: 700 }} stroke="#A3A3A3" />
                   <YAxis tick={{ fontSize: 9, fontWeight: 700 }} stroke="#A3A3A3" />
                   <Tooltip
+                    labelFormatter={(val) => {
+                      const num = String(val).replace(/[^0-9]/g, '');
+                      return `${num} months`;
+                    }}
                     contentStyle={{
                       backgroundColor: '#FFFFFF',
-                      border: '2px solid #18181B',
+                      border: '2px solid #a8a29e',
                       borderRadius: '12px',
                       fontSize: '11px',
                       fontWeight: 'bold',
@@ -412,7 +451,7 @@ export const KidView: React.FC<KidViewProps> = ({
                 <tbody className="divide-y divide-black/10">
                   {child.growthRecords.map((rec) => (
                     <tr key={rec.id} className="text-black font-bold">
-                      <td className="py-1.5">{rec.ageMonths}m</td>
+                      <td className="py-1.5">{rec.ageMonths} {isKh ? 'ខែ' : 'months'}</td>
                       <td className="py-1.5 text-black">{rec.weightKg} kg</td>
                       <td className="py-1.5 text-black">{rec.heightCm} cm</td>
                       <td className="py-1.5 text-stone-500 font-medium">{formatDate(rec.date, language)}</td>
@@ -496,9 +535,9 @@ export const KidView: React.FC<KidViewProps> = ({
 
                       <div className="min-w-0">
                         <div className="flex items-center gap-2">
-                          <p className="text-xs font-black text-black truncate">
+                          <h4 className="text-xs font-black text-black truncate font-bold">
                             {isKh ? vac.nameKh : vac.nameEn}
-                          </p>
+                          </h4>
                           <span className="text-[9px] font-bold px-1.5 py-0.2 rounded-full border border-black bg-[#FAF7EE] text-black shrink-0">
                             {vac.category}
                           </span>

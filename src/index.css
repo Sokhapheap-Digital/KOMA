@@ -1,11 +1,90 @@
+@import url('https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap');
 @import "tailwindcss";
 
 @layer base {
+  :root {
+    color-scheme: light;
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    overscroll-behavior: none;
+    background-color: #FAF7EE;
+  }
+
   body {
     font-family: 'Plus Jakarta Sans', 'Kantumruy Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    background-color: #FAF7EE;
     color: #18181B;
   }
+
+  :lang(kh),
+  [lang="kh"] {
+    font-family: 'Kantumruy Pro', 'Plus Jakarta Sans', sans-serif;
+    font-weight: 400;
+  }
+}
+
+/* Khmer Font Typography (matching Image 5):
+   Kantumruy Pro with clean distinction:
+   - Headings, titles, badges, buttons, and bold text (.font-bold, .font-black, b, strong) are rendered in 700 bold.
+   - Body copy, labels, and regular text are rendered in clean 400 regular.
+*/
+:lang(kh),
+[lang="kh"] {
+  font-family: 'Kantumruy Pro', 'Plus Jakarta Sans', sans-serif;
+}
+
+:lang(kh) h1,
+:lang(kh) h2,
+:lang(kh) h3,
+:lang(kh) h4,
+:lang(kh) h5,
+:lang(kh) h6,
+:lang(kh) [role="heading"],
+:lang(kh) b,
+:lang(kh) strong,
+:lang(kh) .font-bold,
+:lang(kh) .font-black,
+:lang(kh) .font-extrabold,
+:lang(kh) .font-semibold,
+:lang(kh) button,
+:lang(kh) button *,
+:lang(kh) [role="button"],
+:lang(kh) [role="button"] *,
+:lang(kh) .key-feature,
+:lang(kh) .key-feature * {
+  font-weight: 700 !important;
+}
+
+:lang(kh) .font-normal,
+:lang(kh) .font-medium {
+  font-weight: 400 !important;
+}
+
+/* Telegram Login Widget button clipping & background removal */
+#telegram-login-widget {
+  display: inline-flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  border-radius: 20px !important;
+  overflow: hidden !important;
+  -webkit-mask-image: -webkit-radial-gradient(white, black);
+  background-color: transparent !important;
+}
+
+#telegram-login-widget iframe {
+  display: block !important;
+  border-radius: 20px !important;
+  overflow: hidden !important;
+  background-color: transparent !important;
+  color-scheme: light !important;
+  border: none !important;
 }
 
 /* Hide scrollbars visually across the application while keeping scrolling functionality */
@@ -26,26 +105,51 @@ body,
   height: 0;
 }
 
-/* Neo-brutalist cartoon card & button helpers */
+/* Neo-brutalist cartoon card & button helpers with grayish outlines */
 .cartoon-card {
   background-color: #FFFFFF;
-  border: 2px solid #18181B;
+  border: 2px solid #a8a29e;
   border-radius: 1.5rem;
 }
 
 .cartoon-pill {
-  border: 2px solid #18181B;
+  border: 2px solid #a8a29e;
   border-radius: 9999px;
 }
 
 .cartoon-btn {
-  border: 2px solid #18181B;
+  border: 2px solid #a8a29e;
   font-weight: 700;
   transition: transform 0.1s ease, background-color 0.15s ease;
 }
 
 .cartoon-btn:active {
   transform: translateY(1.5px);
+}
+
+/* Make all black outlines and borders a clean, modern gray */
+.border-black,
+.border-b-black,
+.border-t-black,
+.border-r-black,
+.border-l-black,
+.border-x-black,
+.border-y-black,
+[class*="border-black"] {
+  border-color: #a8a29e !important;
+}
+
+.border-black\/10,
+.border-black\/20 {
+  border-color: #e7e5e4 !important;
+}
+
+.divide-black\/10 > :not([hidden]) ~ :not([hidden]) {
+  border-color: #e7e5e4 !important;
+}
+
+.ring-black {
+  --tw-ring-color: #a8a29e !important;
 }
 
 @media print {

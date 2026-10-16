@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { X, User, Phone, Mail, MapPin, Camera } from 'lucide-react';
+import { X, Phone, Camera, LogOut } from 'lucide-react';
 import { Language, ParentProfile } from '../types';
 import { translations } from '../data/translations';
 import { compressImage } from '../lib/imageUtils';
@@ -9,6 +9,7 @@ interface EditParentModalProps {
   language: Language;
   onSave: (updated: ParentProfile) => void;
   onClose: () => void;
+  onLogout?: () => void;
 }
 
 export const EditParentModal: React.FC<EditParentModalProps> = ({
@@ -16,6 +17,7 @@ export const EditParentModal: React.FC<EditParentModalProps> = ({
   language,
   onSave,
   onClose,
+  onLogout,
 }) => {
   const t = translations[language];
   const isKh = language === 'kh';
@@ -23,9 +25,8 @@ export const EditParentModal: React.FC<EditParentModalProps> = ({
   const [name, setName] = useState(parent.name);
   const [nameKh, setNameKh] = useState(parent.nameKh || (parent.name === 'Sokha' ? 'សុខា' : ''));
   const [phone, setPhone] = useState(parent.phone);
-  const [email, setEmail] = useState(parent.email);
-  const [address, setAddress] = useState(parent.address);
   const [photoUrl, setPhotoUrl] = useState(parent.photoUrl);
+  const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
 
   const sampleAvatars = [
     'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=150&auto=format&fit=crop&q=80',
@@ -33,6 +34,8 @@ export const EditParentModal: React.FC<EditParentModalProps> = ({
     'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150&auto=format&fit=crop&q=80',
     'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150&auto=format&fit=crop&q=80',
   ];
+
+  const [errorMsg, setErrorMsg] = useState('');
 
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -48,44 +51,44 @@ export const EditParentModal: React.FC<EditParentModalProps> = ({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim() && !nameKh.trim()) return;
+    if (!name.trim() && !nameKh.trim()) {
+      setErrorMsg(isKh ? 'សូមបញ្ចូលឈ្មោះអាណាព្យាបាល។' : 'Please enter parent’s name.');
+      return;
+    }
+    setErrorMsg('');
 
     onSave({
       name: name.trim(),
       nameKh: nameKh.trim() || (name.trim() === 'Sokha' ? 'សុខា' : undefined),
       phone: phone.trim(),
-      email: email.trim(),
-      address: address.trim(),
+      email: parent.email || '',
+      address: parent.address || '',
       photoUrl,
     });
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs overflow-y-auto">
+    <div 
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs overflow-y-auto"
+    >
       <div className="w-full max-w-sm bg-white rounded-3xl p-5 shadow-2xl border-2 border-black relative my-6 animate-in fade-in zoom-in-95 duration-150">
-        <div className="flex items-center justify-between pb-3 border-b-2 border-black/10">
-          <div className="flex items-center gap-2">
-            <div className="w-10 h-10 rounded-full border-2 border-black bg-[#FABE2C] flex items-center justify-center text-black">
-              <User className="w-5 h-5 stroke-[2.5]" />
-            </div>
-            <div>
-              <h3 className="text-sm font-black text-black">
-                {t.editProfile || 'Edit Profile'}
-              </h3>
-              <p className="text-[11px] text-stone-500 font-bold">
-                {isKh ? 'ព័ត៌មានអាណាព្យាបាល' : 'Parent Profile'}
-              </p>
-            </div>
-          </div>
-          <button onClick={onClose} className="p-1 rounded-full border border-black bg-[#FAF7EE] text-black hover:bg-stone-100 transition-colors">
-            <X className="w-4 h-4 stroke-[2.5]" />
-          </button>
-        </div>
+        {/* Top-Right Close Button */}
+        <button
+          type="button"
+          onClick={onClose}
+          className="absolute top-4 right-4 p-1.5 rounded-full border border-black bg-[#FAF7EE] text-black hover:bg-stone-100 transition-colors z-10 cursor-pointer shadow-2xs"
+          aria-label="Close"
+        >
+          <X className="w-4 h-4 stroke-[2.5]" />
+        </button>
 
-        <form onSubmit={handleSubmit} className="mt-4 space-y-3">
+        <form onSubmit={handleSubmit} className="space-y-3 pt-1">
           {/* Photo */}
           <div>
-            <label className="block text-xs font-black text-black mb-1 flex items-center justify-between">
+            <label className="block text-xs font-black text-black mb-1.5 flex items-center justify-between pr-8">
               <span>{isKh ? 'រូបថតប្រវត្តិរូប' : 'Profile Picture'}</span>
               <label className="cursor-pointer text-[10px] text-black font-black flex items-center gap-1 bg-white px-2 py-0.5 rounded-full border border-black shadow-xs active:translate-y-0.5">
                 <Camera className="w-3 h-3 stroke-[2.5]" />
@@ -107,7 +110,7 @@ export const EditParentModal: React.FC<EditParentModalProps> = ({
                     key={i}
                     type="button"
                     onClick={() => setPhotoUrl(url)}
-                    className={`w-8 h-8 rounded-full border-2 transition-all overflow-hidden ${
+                    className={`w-8 h-8 rounded-full border-2 transition-all overflow-hidden cursor-pointer ${
                       photoUrl === url ? 'border-black ring-2 ring-black scale-105' : 'border-stone-300 opacity-60'
                     }`}
                   >
@@ -153,52 +156,91 @@ export const EditParentModal: React.FC<EditParentModalProps> = ({
               type="text"
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
-              className="w-full px-3 py-2 text-xs bg-[#FAF7EE] border-2 border-black rounded-2xl text-black font-bold"
+              placeholder="e.g. 012 345 678"
+              className="w-full px-3 py-2 text-xs bg-[#FAF7EE] border-2 border-black rounded-2xl text-black font-bold focus:outline-none focus:bg-white"
             />
           </div>
 
-          <div>
-            <label className="block text-xs font-black text-black mb-1 flex items-center gap-1">
-              <Mail className="w-3.5 h-3.5 text-black stroke-[2.5]" />
-              <span>{isKh ? 'អ៊ីមែល' : 'Email Address'}</span>
-            </label>
-            <input
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="w-full px-3 py-2 text-xs bg-[#FAF7EE] border-2 border-black rounded-2xl text-black font-bold"
-            />
-          </div>
+          {/* Log Out Button under Phone Number */}
+          {onLogout && (
+            <div className="pt-1">
+              <button
+                type="button"
+                onClick={() => setShowLogoutConfirm(true)}
+                className="w-full py-2.5 px-3 bg-[#FDF0ED] hover:bg-[#FCE2DC] text-[#EE6748] font-black rounded-2xl border-2 border-[#EE6748] transition-all flex items-center justify-center gap-2 text-xs shadow-xs active:translate-y-0.5 cursor-pointer"
+              >
+                <LogOut className="w-4 h-4 stroke-[2.5]" />
+                <span>{isKh ? 'ចាកចេញពីគណនី (Log Out)' : 'Log Out'}</span>
+              </button>
+            </div>
+          )}
 
-          <div>
-            <label className="block text-xs font-black text-black mb-1 flex items-center gap-1">
-              <MapPin className="w-3.5 h-3.5 text-black stroke-[2.5]" />
-              <span>{isKh ? 'អាសយដ្ឋាន' : 'Address'}</span>
-            </label>
-            <input
-              type="text"
-              value={address}
-              onChange={(e) => setAddress(e.target.value)}
-              className="w-full px-3 py-2 text-xs bg-[#FAF7EE] border-2 border-black rounded-2xl text-black font-bold"
-            />
-          </div>
+          {errorMsg && (
+            <p className="text-xs font-bold text-[#EE6748] text-center bg-[#FDF0ED] p-2 rounded-xl border border-[#EE6748]">
+              {errorMsg}
+            </p>
+          )}
 
           <div className="flex gap-2 pt-2">
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 py-2.5 text-xs font-black text-black bg-white hover:bg-stone-50 rounded-2xl border-2 border-black active:translate-y-0.5 transition-all"
+              className="flex-1 py-2.5 text-xs font-black text-black bg-white hover:bg-stone-50 rounded-2xl border-2 border-black active:translate-y-0.5 transition-all cursor-pointer"
             >
               {t.cancel || 'Cancel'}
             </button>
             <button
               type="submit"
-              className="flex-1 py-2.5 text-xs font-black text-black bg-[#FABE2C] hover:bg-[#F5B51B] rounded-2xl border-2 border-black shadow-xs active:translate-y-0.5 transition-all"
+              className="flex-1 py-2.5 text-xs font-black text-black bg-[#FABE2C] hover:bg-[#F5B51B] rounded-2xl border-2 border-black shadow-xs active:translate-y-0.5 transition-all cursor-pointer"
             >
               {isKh ? 'រក្សាទុក' : 'Save Changes'}
             </button>
           </div>
         </form>
+
+        {/* Confirmation Modal before Logout */}
+        {showLogoutConfirm && (
+          <div
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setShowLogoutConfirm(false);
+            }}
+            className="fixed inset-0 z-60 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-150"
+          >
+            <div className="w-full max-w-xs bg-white rounded-3xl p-5 border-2 border-black shadow-2xl space-y-4 text-center">
+              <div className="w-12 h-12 rounded-full bg-[#FDF0ED] border-2 border-black text-[#EE6748] mx-auto flex items-center justify-center">
+                <LogOut className="w-6 h-6 stroke-[2.5]" />
+              </div>
+              <div>
+                <h4 className="text-sm font-black text-black">
+                  {isKh ? 'តើអ្នកពិតជាចង់ចាកចេញមែនទេ?' : 'Confirm Log Out?'}
+                </h4>
+                <p className="text-xs text-stone-500 font-medium mt-1">
+                  {isKh ? 'តើអ្នកប្រាកដថាចង់ចាកចេញពីគណនីនេះមែនទេ?' : 'Are you sure you want to log out of your account?'}
+                </p>
+              </div>
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => setShowLogoutConfirm(false)}
+                  className="flex-1 py-2 text-xs font-black text-black bg-white hover:bg-stone-50 rounded-xl border-2 border-black active:translate-y-0.5 transition-all cursor-pointer"
+                >
+                  {isKh ? 'បោះបង់' : 'Cancel'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowLogoutConfirm(false);
+                    onClose();
+                    onLogout?.();
+                  }}
+                  className="flex-1 py-2 text-xs font-black text-white bg-[#EE6748] hover:bg-[#E05333] rounded-xl border-2 border-black shadow-xs active:translate-y-0.5 transition-all cursor-pointer"
+                >
+                  {isKh ? 'ចាកចេញ' : 'Log Out'}
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

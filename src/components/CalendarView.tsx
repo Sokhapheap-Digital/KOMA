@@ -35,10 +35,10 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
   const [viewMode, setViewMode] = useState<'list' | 'calendar'>('list');
   const [selectedChildFilter, setSelectedChildFilter] = useState<'all' | string>('all');
 
-  // Calendar date state (defaults to October 2026, Day 3 matching Image 3)
+  // Calendar date state (defaults to October 2026, showing all events of the month)
   const [currentYear, setCurrentYear] = useState(2026);
   const [currentMonth, setCurrentMonth] = useState(9); // 9 is October (0-indexed)
-  const [selectedDay, setSelectedDay] = useState<number | null>(3);
+  const [selectedDay, setSelectedDay] = useState<number | null>(null);
 
   const monthNamesEn = [
     'January', 'February', 'March', 'April', 'May', 'June',
@@ -53,6 +53,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
   const daysOfWeekKh = ['អាទិត្យ', 'ច័ន្ទ', 'អង្គារ', 'ពុធ', 'ព្រហស្បតិ៍', 'សុក្រ', 'សៅរ៍'];
 
   const handlePrevMonth = () => {
+    setSelectedDay(null);
     if (currentMonth === 0) {
       setCurrentMonth(11);
       setCurrentYear(currentYear - 1);
@@ -62,6 +63,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
   };
 
   const handleNextMonth = () => {
+    setSelectedDay(null);
     if (currentMonth === 11) {
       setCurrentMonth(0);
       setCurrentYear(currentYear + 1);
@@ -267,7 +269,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
                           {isKh ? item.vaccine.nameKh : item.vaccine.nameEn}
                         </h4>
                         <p className="text-[10px] font-medium text-stone-500 mt-0.5 truncate">
-                          {getChildName(item.child, language)} • {item.vaccine.isCompleted ? (isKh ? 'ចាក់រួច' : 'Completed') : (isKh ? 'កាលបរិច្ឆេទ' : 'Due')} (
+                          {getChildName(item.child, language)} • {item.vaccine.isCompleted ? (isKh ? 'ចាក់រួច' : 'Completed') : (item.daysOverdue ? (isKh ? 'ហួសកាលកំណត់' : 'Overdue') : (isKh ? 'ជិតដល់ពេល' : 'Due Soon'))} (
                           {item.vaccine.completedDate
                             ? formatDate(item.vaccine.completedDate, language)
                             : item.vaccine.dueDate
@@ -364,7 +366,15 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
                 const dayNum = i + 1;
                 const dayEvents = monthEvents.filter((e) => e.day === dayNum);
                 const isSelected = selectedDay === dayNum;
-                const hasEvent = dayEvents.length > 0;
+
+                // Unique children with scheduled items on this day
+                const dayKidsMap = new Map<string, Child>();
+                dayEvents.forEach((e) => {
+                  if (!dayKidsMap.has(e.child.id)) {
+                    dayKidsMap.set(e.child.id, e.child);
+                  }
+                });
+                const dayKids = Array.from(dayKidsMap.values());
 
                 return (
                   <button
@@ -379,12 +389,19 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
                   >
                     <span className="text-xs leading-none">{dayNum}</span>
 
-                    {/* Pink/Red dot beneath event days */}
-                    {hasEvent && !isSelected && (
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#EE6748] mt-1" />
-                    )}
-                    {hasEvent && isSelected && (
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#FABE2C] mt-1" />
+                    {/* Dots for each child scheduled on this day with their chosen color */}
+                    {dayKids.length > 0 && (
+                      <div className="flex items-center justify-center gap-1 mt-1 max-w-full px-0.5">
+                        {dayKids.map((kid) => (
+                          <span
+                            key={kid.id}
+                            className={`w-1.5 h-1.5 rounded-full shrink-0 ${
+                              isSelected ? 'ring-1 ring-white' : ''
+                            }`}
+                            style={{ backgroundColor: kid.colorTheme || '#EE6748' }}
+                          />
+                        ))}
+                      </div>
                     )}
                   </button>
                 );

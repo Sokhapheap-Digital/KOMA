@@ -11,7 +11,12 @@ export const HelpModal: React.FC<HelpModalProps> = ({ language, onClose }) => {
   const isKh = language === 'kh';
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-200">
+    <div 
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-200"
+    >
       <div className="bg-white rounded-3xl max-w-sm w-full p-5 shadow-2xl border-2 border-black space-y-3.5 animate-in zoom-in-95 duration-150">
         
         {/* Header */}

@@ -34,6 +34,7 @@ export const EditChildModal: React.FC<EditChildModalProps> = ({
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [isPhotoActionOpen, setIsPhotoActionOpen] = useState(false);
   const [isViewingPhoto, setIsViewingPhoto] = useState(false);
+  const [errorMsg, setErrorMsg] = useState('');
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [isHospitalOpen, setIsHospitalOpen] = useState(false);
@@ -90,7 +91,11 @@ export const EditChildModal: React.FC<EditChildModalProps> = ({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim() && !nameKh.trim()) return;
+    if (!name.trim() && !nameKh.trim()) {
+      setErrorMsg(isKh ? 'សូមបញ្ចូលឈ្មោះកូន។' : 'Please enter child’s name.');
+      return;
+    }
+    setErrorMsg('');
 
     onSave({
       ...child,
@@ -107,7 +112,12 @@ export const EditChildModal: React.FC<EditChildModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs overflow-y-auto">
+    <div 
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs overflow-y-auto"
+    >
       <div className="w-full max-w-sm bg-white rounded-3xl p-5 shadow-2xl border-2 border-black relative my-6 animate-in fade-in zoom-in-95 duration-150">
         {/* Top-Right Close Button */}
         <button
@@ -122,49 +132,46 @@ export const EditChildModal: React.FC<EditChildModalProps> = ({
         <form onSubmit={handleSubmit} className="space-y-3">
           {/* Photo */}
           <div>
-            <div className="flex items-center justify-between mb-1.5 pr-8">
-              <span className="text-xs font-black text-black">
-                {isKh ? 'រូបថតកូន' : 'Child Photo'}
-              </span>
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-3 min-w-0">
+                <button
+                  type="button"
+                  onClick={() => setIsPhotoActionOpen(true)}
+                  className="group relative w-14 h-14 rounded-full overflow-hidden border-2 border-black bg-[#FAF7EE] flex items-center justify-center shrink-0 shadow-xs cursor-pointer hover:ring-2 hover:ring-black hover:ring-offset-1 transition-all"
+                  title={isKh ? 'ចុចដើម្បីមើល ឬបង្ហោះរូបថត' : 'Click to view or upload photo'}
+                >
+                  {photoUrl ? (
+                    <img src={photoUrl} alt="Preview" referrerPolicy="no-referrer" className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
+                  ) : (
+                    <Camera className="w-6 h-6 text-stone-400 group-hover:text-black transition-colors" />
+                  )}
+                  <div className="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity text-white">
+                    <Camera className="w-4 h-4 stroke-[2.5]" />
+                  </div>
+                </button>
+                <div
+                  onClick={() => setIsPhotoActionOpen(true)}
+                  className="cursor-pointer min-w-0"
+                >
+                  <p className="text-xs font-bold text-stone-700 hover:text-black transition-colors">
+                    {isKh ? 'ចុចលើរូបដើម្បីមើល ឬផ្លាស់ប្តូរ' : 'Click photo to view or upload'}
+                  </p>
+                  <p className="text-[10px] text-stone-400 font-medium mt-0.5">
+                    {isKh ? 'ទម្រង់ JPG, PNG ឬ WebP' : 'JPG, PNG or WebP format'}
+                  </p>
+                </div>
+              </div>
+
               {onDelete && (
                 <button
                   type="button"
                   onClick={() => setShowDeleteConfirm(true)}
-                  className="cursor-pointer text-[10px] text-[#EE6748] hover:bg-[#FDF0ED] font-black flex items-center gap-1 bg-white px-2.5 py-0.5 rounded-full border border-[#EE6748] shadow-xs active:translate-y-0.5 transition-all"
+                  className="cursor-pointer text-[10px] text-[#EE6748] hover:bg-[#FDF0ED] font-black flex items-center gap-1 bg-white px-2.5 py-1 rounded-full border border-[#EE6748] shadow-xs active:translate-y-0.5 transition-all shrink-0"
                 >
                   <Trash2 className="w-3 h-3 stroke-[2.5]" />
                   <span>{isKh ? 'លុបទិន្នន័យកូន' : 'Delete Kid'}</span>
                 </button>
               )}
-            </div>
-
-            <div className="flex items-center gap-3">
-              <button
-                type="button"
-                onClick={() => setIsPhotoActionOpen(true)}
-                className="group relative w-14 h-14 rounded-full overflow-hidden border-2 border-black bg-[#FAF7EE] flex items-center justify-center shrink-0 shadow-xs cursor-pointer hover:ring-2 hover:ring-black hover:ring-offset-1 transition-all"
-                title={isKh ? 'ចុចដើម្បីមើល ឬបង្ហោះរូបថត' : 'Click to view or upload photo'}
-              >
-                {photoUrl ? (
-                  <img src={photoUrl} alt="Preview" referrerPolicy="no-referrer" className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
-                ) : (
-                  <Camera className="w-6 h-6 text-stone-400 group-hover:text-black transition-colors" />
-                )}
-                <div className="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity text-white">
-                  <Camera className="w-4 h-4 stroke-[2.5]" />
-                </div>
-              </button>
-              <div
-                onClick={() => setIsPhotoActionOpen(true)}
-                className="cursor-pointer"
-              >
-                <p className="text-xs font-bold text-stone-700 hover:text-black transition-colors">
-                  {isKh ? 'ចុចលើរូបដើម្បីមើល ឬផ្លាស់ប្តូរ' : 'Click photo to view or upload'}
-                </p>
-                <p className="text-[10px] text-stone-400 font-medium mt-0.5">
-                  {isKh ? 'ទម្រង់ JPG, PNG ឬ WebP' : 'JPG, PNG or WebP format'}
-                </p>
-              </div>
             </div>
 
             <input
@@ -266,11 +273,14 @@ export const EditChildModal: React.FC<EditChildModalProps> = ({
               ))}
             </datalist>
 
-            {isHospitalOpen && (
-              <div className="absolute left-0 right-0 top-full mt-1 bg-white border-2 border-black rounded-2xl shadow-xl max-h-40 overflow-y-auto z-50 py-1 divide-y divide-black/10">
-                {hospitalOptions
-                  .filter((h) => !birthLocation || h.toLowerCase().includes(birthLocation.toLowerCase()))
-                  .map((h, i) => (
+            {isHospitalOpen && (() => {
+              const matches = hospitalOptions.filter(
+                (h) => !birthLocation || h.toLowerCase().includes(birthLocation.toLowerCase())
+              );
+              if (matches.length === 0) return null;
+              return (
+                <div className="absolute left-0 right-0 top-full mt-1 bg-white border-2 border-black rounded-2xl shadow-xl max-h-40 overflow-y-auto z-50 py-1 divide-y divide-black/10">
+                  {matches.map((h, i) => (
                     <button
                       key={i}
                       type="button"
@@ -283,8 +293,9 @@ export const EditChildModal: React.FC<EditChildModalProps> = ({
                       {h}
                     </button>
                   ))}
-              </div>
-            )}
+                </div>
+              );
+            })()}
           </div>
 
           <div className="grid grid-cols-2 gap-2">
@@ -339,6 +350,12 @@ export const EditChildModal: React.FC<EditChildModalProps> = ({
             </div>
           </div>
 
+          {errorMsg && (
+            <p className="text-xs font-bold text-[#EE6748] text-center bg-[#FDF0ED] p-2 rounded-xl border border-[#EE6748]">
+              {errorMsg}
+            </p>
+          )}
+
           <div className="flex gap-2 pt-2">
             <button
               type="button"
@@ -358,7 +375,12 @@ export const EditChildModal: React.FC<EditChildModalProps> = ({
 
         {/* Photo Action Modal: View or Upload */}
         {isPhotoActionOpen && (
-          <div className="fixed inset-0 z-60 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-150">
+          <div 
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setIsPhotoActionOpen(false);
+            }}
+            className="fixed inset-0 z-60 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-150"
+          >
             <div className="w-full max-w-xs bg-white rounded-3xl p-5 border-2 border-black shadow-2xl space-y-3.5 text-center relative">
               <div className="flex items-center justify-between pb-2 border-b-2 border-black/10">
                 <h4 className="text-xs font-black text-black">
@@ -416,7 +438,12 @@ export const EditChildModal: React.FC<EditChildModalProps> = ({
 
         {/* Full-Screen Lightbox Photo Viewer */}
         {isViewingPhoto && (
-          <div className="fixed inset-0 z-70 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-150">
+          <div 
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setIsViewingPhoto(false);
+            }}
+            className="fixed inset-0 z-70 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-150"
+          >
             <div className="w-full max-w-sm bg-white rounded-3xl p-4 border-2 border-black shadow-2xl relative space-y-3">
               <div className="flex items-center justify-between pb-2 border-b-2 border-black/10">
                 <span className="text-xs font-black text-black">
@@ -465,7 +492,12 @@ export const EditChildModal: React.FC<EditChildModalProps> = ({
 
         {/* Delete Confirmation Modal */}
         {showDeleteConfirm && (
-          <div className="fixed inset-0 z-60 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-150">
+          <div 
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setShowDeleteConfirm(false);
+            }}
+            className="fixed inset-0 z-60 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-150"
+          >
             <div className="w-full max-w-xs bg-white rounded-3xl p-5 border-2 border-black shadow-2xl space-y-4 text-center">
               <div className="w-12 h-12 rounded-full bg-[#FDF0ED] border-2 border-black text-[#EE6748] mx-auto flex items-center justify-center">
                 <Trash2 className="w-6 h-6 stroke-[2.5]" />

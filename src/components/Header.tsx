@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Menu, ChevronDown, Check } from 'lucide-react';
+import { ChevronDown, Check } from 'lucide-react';
 import { Language } from '../types';
 import { CambodiaFlag, EnglishFlag } from './FlagIcons';
 
@@ -7,7 +7,6 @@ interface HeaderProps {
   language?: Language;
   onLanguageChange?: (lang: Language) => void;
   titleBadge?: string;
-  onOpenMenu?: () => void;
   activeTab?: string;
   parent?: any;
   activeChild?: any;
@@ -17,7 +16,6 @@ interface HeaderProps {
 export const Header: React.FC<HeaderProps> = ({
   language = 'en',
   onLanguageChange,
-  onOpenMenu,
 }) => {
   const isKh = language === 'kh';
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
@@ -41,32 +39,21 @@ export const Header: React.FC<HeaderProps> = ({
   return (
     <header className="shrink-0 w-full bg-[#FAFAF5] border-b border-stone-300 sticky top-0 z-30 select-none pt-[env(safe-area-inset-top)]">
       <div className="relative flex items-center justify-between px-4 py-2.5 min-h-[58px]">
-        {/* Left Side: Hamburger Menu Button */}
+        {/* Left Side Edge: koma-uploaded.png */}
         <div className="flex items-center">
-          {onOpenMenu && (
-            <button
-              id="header-btn-menu"
-              type="button"
-              onClick={onOpenMenu}
-              className="w-10 h-10 bg-white hover:bg-stone-50 border-2 border-stone-400 rounded-full shadow-xs active:translate-y-0.5 text-black flex items-center justify-center transition-all cursor-pointer"
-              aria-label={isKh ? 'ម៉ឺនុយ' : 'Menu'}
-            >
-              <Menu className="w-5 h-5 stroke-[2.5]" />
-            </button>
-          )}
+          <img
+            src="/koma-uploaded.png"
+            alt="KOMA"
+            className="h-[25px] w-auto object-contain select-none"
+          />
         </div>
 
-        {/* Center: Prominently Visible KOMA Logo */}
-        <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 flex items-center gap-1.5 pointer-events-none">
+        {/* Center: Logo in the middle */}
+        <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 flex items-center pointer-events-none">
           <img
             src="/logo.png"
             alt="KOMA Logo"
-            className="w-8 h-8 object-contain shrink-0"
-          />
-          <img
-            src="/koma-text.svg"
-            alt="KOMA"
-            className="h-6 w-auto object-contain"
+            className="w-9 h-9 object-contain select-none"
           />
         </div>
 
@@ -79,7 +66,7 @@ export const Header: React.FC<HeaderProps> = ({
                 id="header-lang-dropdown-trigger"
                 type="button"
                 onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-                className="flex items-center gap-1.5 px-2.5 py-1.5 bg-white hover:bg-stone-50 border-2 border-stone-400 rounded-full shadow-xs transition-all active:scale-95 cursor-pointer"
+                className="h-[34px] flex items-center gap-1.5 px-2.5 bg-white hover:bg-stone-50 border-2 border-stone-400 rounded-full shadow-xs transition-all active:scale-95 cursor-pointer"
                 aria-label="Select Language"
                 aria-expanded={isDropdownOpen}
               >
