@@ -65,9 +65,9 @@ export const AddGrowthModal: React.FC<AddGrowthModalProps> = ({
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs overflow-y-auto"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs overflow-y-auto overflow-x-hidden touch-pan-y overscroll-x-none"
     >
-      <div className="w-full max-w-md max-h-[92vh] bg-white rounded-3xl p-5 sm:p-6 shadow-2xl border-2 border-black relative my-auto animate-in fade-in zoom-in-95 duration-150 overflow-y-auto select-none">
+      <div className="w-full max-w-md max-h-[92vh] bg-white rounded-3xl p-5 sm:p-6 shadow-2xl border-2 border-black relative my-auto animate-in fade-in zoom-in-95 duration-150 overflow-y-auto overflow-x-hidden touch-pan-y select-none">
         <div className="flex items-center justify-between pb-3 border-b-2 border-black/10">
           <div className="flex items-center gap-2.5">
             <div className="w-10 h-10 rounded-full border-2 border-black bg-[#E8F8F0] flex items-center justify-center text-[#36B37E] shrink-0">
@@ -136,12 +136,12 @@ export const AddGrowthModal: React.FC<AddGrowthModalProps> = ({
               required
               value={date}
               onChange={(e) => setDate(e.target.value)}
-              className="w-full px-3 py-2 text-xs bg-[#FAF7EE] border-2 border-black rounded-2xl focus:outline-none focus:bg-white font-bold text-black"
+              className="w-full min-w-0 max-w-full box-border px-3 py-2 text-xs bg-[#FAF7EE] border-2 border-black rounded-2xl focus:outline-none focus:bg-white font-bold text-black"
             />
           </div>
 
           <div className="grid grid-cols-2 gap-2.5">
-            <div>
+            <div className="min-w-0">
               <label className="block text-xs font-black text-black mb-1">
                 {isKh ? 'ទម្ងន់ (គីឡូក្រាម) *' : `${t.weightLabel || 'Weight (kg)'} *`}
               </label>
@@ -152,11 +152,11 @@ export const AddGrowthModal: React.FC<AddGrowthModalProps> = ({
                 placeholder="e.g. 11.5"
                 value={weightKg}
                 onChange={(e) => setWeightKg(e.target.value)}
-                className="w-full px-3 py-2 text-xs bg-[#FAF7EE] border-2 border-black rounded-2xl focus:outline-none focus:bg-white font-bold text-black"
+                className="w-full min-w-0 max-w-full box-border px-3 py-2 text-xs bg-[#FAF7EE] border-2 border-black rounded-2xl focus:outline-none focus:bg-white font-bold text-black"
               />
             </div>
 
-            <div>
+            <div className="min-w-0">
               <label className="block text-xs font-black text-black mb-1">
                 {isKh ? 'កម្ពស់ (សង់ទីម៉ែត្រ) *' : `${t.heightLabel || 'Height (cm)'} *`}
               </label>
@@ -167,7 +167,7 @@ export const AddGrowthModal: React.FC<AddGrowthModalProps> = ({
                 placeholder="e.g. 85.0"
                 value={heightCm}
                 onChange={(e) => setHeightCm(e.target.value)}
-                className="w-full px-3 py-2 text-xs bg-[#FAF7EE] border-2 border-black rounded-2xl focus:outline-none focus:bg-white font-bold text-black"
+                className="w-full min-w-0 max-w-full box-border px-3 py-2 text-xs bg-[#FAF7EE] border-2 border-black rounded-2xl focus:outline-none focus:bg-white font-bold text-black"
               />
             </div>
           </div>

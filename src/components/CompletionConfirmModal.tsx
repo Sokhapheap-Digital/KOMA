@@ -114,11 +114,11 @@ export const CompletionConfirmModal: React.FC<CompletionConfirmModalProps> = ({
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs overflow-y-auto"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs overflow-y-auto overflow-x-hidden touch-pan-y overscroll-x-none"
     >
       <div
         id="completion-confirm-modal"
-        className="w-full max-w-md max-h-[92vh] bg-white rounded-3xl p-4 sm:p-5 shadow-2xl border-2 border-black relative my-auto animate-in fade-in zoom-in-95 duration-150 overflow-y-auto select-none"
+        className="w-full max-w-md max-h-[92vh] bg-white rounded-3xl p-4 sm:p-5 shadow-2xl border-2 border-black relative my-auto animate-in fade-in zoom-in-95 duration-150 overflow-y-auto overflow-x-hidden touch-pan-y select-none"
       >
         {/* Header */}
         <div className="flex items-start justify-between pb-3 border-b-2 border-black/10">
@@ -231,7 +231,7 @@ export const CompletionConfirmModal: React.FC<CompletionConfirmModalProps> = ({
               required
               value={date}
               onChange={(e) => setDate(e.target.value)}
-              className="w-full px-3 py-2 text-xs bg-[#FAF7EE] border-2 border-black rounded-2xl focus:outline-none focus:bg-white font-bold text-black"
+              className="w-full min-w-0 max-w-full box-border px-3 py-2 text-xs bg-[#FAF7EE] border-2 border-black rounded-2xl focus:outline-none focus:bg-white font-bold text-black"
             />
           </div>
 

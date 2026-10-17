@@ -61,9 +61,9 @@ export const AddVaccineModal: React.FC<AddVaccineModalProps> = ({
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
-      className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto"
+      className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto overflow-x-hidden touch-pan-y overscroll-x-none"
     >
-      <div className="bg-white rounded-3xl max-w-md w-full p-5 shadow-2xl border-2 border-black relative my-auto animate-in fade-in zoom-in-95 duration-150">
+      <div className="bg-white rounded-3xl max-w-md w-full p-5 shadow-2xl border-2 border-black relative my-auto animate-in fade-in zoom-in-95 duration-150 overflow-x-hidden touch-pan-y">
         {/* Close Button */}
         <button
           onClick={onClose}
@@ -116,15 +116,15 @@ export const AddVaccineModal: React.FC<AddVaccineModalProps> = ({
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-2">
-            <div>
+          <div className="grid grid-cols-2 gap-2.5">
+            <div className="min-w-0">
               <label className="block text-xs font-black text-black mb-1">
                 {isKh ? 'ប្រភេទ' : 'Category'}
               </label>
               <select
                 value={category}
                 onChange={(e) => setCategory(e.target.value as VaccineCategoryType)}
-                className="w-full px-2.5 py-2 bg-[#FAF7EE] border-2 border-black rounded-2xl text-black text-xs font-bold focus:outline-none focus:bg-white"
+                className="w-full min-w-0 max-w-full box-border px-2.5 py-2 bg-[#FAF7EE] border-2 border-black rounded-2xl text-black text-xs font-bold focus:outline-none focus:bg-white"
               >
                 <option value="BCG">BCG</option>
                 <option value="OPV">OPV (Polio)</option>
@@ -134,14 +134,14 @@ export const AddVaccineModal: React.FC<AddVaccineModalProps> = ({
               </select>
             </div>
 
-            <div>
+            <div className="min-w-0">
               <label className="block text-xs font-black text-black mb-1">
                 {isKh ? 'ស្ថានភាព' : 'Status'}
               </label>
               <select
                 value={isCompleted ? 'completed' : 'scheduled'}
                 onChange={(e) => setIsCompleted(e.target.value === 'completed')}
-                className="w-full px-2.5 py-2 bg-[#FAF7EE] border-2 border-black rounded-2xl text-black text-xs font-bold focus:outline-none focus:bg-white"
+                className="w-full min-w-0 max-w-full box-border px-2.5 py-2 bg-[#FAF7EE] border-2 border-black rounded-2xl text-black text-xs font-bold focus:outline-none focus:bg-white"
               >
                 <option value="scheduled">{isKh ? 'គ្រោងទុក (Scheduled)' : 'Scheduled'}</option>
                 <option value="completed">{isKh ? 'បានចាក់រួច (Completed)' : 'Completed'}</option>
@@ -166,7 +166,7 @@ export const AddVaccineModal: React.FC<AddVaccineModalProps> = ({
                   setDueDate(e.target.value);
                 }
               }}
-              className="w-full px-3 py-2 bg-[#FAF7EE] border-2 border-black rounded-2xl text-black text-xs font-bold focus:outline-none focus:bg-white"
+              className="w-full min-w-0 max-w-full box-border px-3 py-2 bg-[#FAF7EE] border-2 border-black rounded-2xl text-black text-xs font-bold focus:outline-none focus:bg-white"
             />
           </div>
 

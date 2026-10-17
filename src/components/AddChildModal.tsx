@@ -149,11 +149,11 @@ export const AddChildModal: React.FC<AddChildModalProps> = ({
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs overflow-y-auto"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs overflow-y-auto overflow-x-hidden touch-pan-y overscroll-x-none"
     >
       <div 
         id="add-child-modal"
-        className="w-full max-w-sm bg-white rounded-3xl p-5 shadow-2xl border-2 border-black relative my-6 animate-in fade-in zoom-in-95 duration-150"
+        className="w-full max-w-sm bg-white rounded-3xl p-5 shadow-2xl border-2 border-black relative my-6 animate-in fade-in zoom-in-95 duration-150 overflow-x-hidden touch-pan-y"
       >
         <div className="flex items-center justify-between pb-3 border-b-2 border-black/10">
           <div className="flex items-center gap-2.5">
@@ -257,30 +257,30 @@ export const AddChildModal: React.FC<AddChildModalProps> = ({
           </div>
 
           {/* Birth Date & Time */}
-          <div className="grid grid-cols-2 gap-2">
-            <div>
+          <div className="grid grid-cols-2 gap-2.5">
+            <div className="min-w-0">
               <label className="block text-xs font-black text-black mb-1 flex items-center gap-1">
-                <Calendar className="w-3.5 h-3.5 text-black stroke-[2.5]" />
-                <span>{isKh ? 'ថ្ងៃខែឆ្នាំកំណើត' : 'Date of birth'}</span>
+                <Calendar className="w-3.5 h-3.5 text-black stroke-[2.5] shrink-0" />
+                <span className="truncate">{isKh ? 'ថ្ងៃខែឆ្នាំកំណើត' : 'Date of birth'}</span>
               </label>
               <input
                 type="date"
                 required
                 value={birthDate}
                 onChange={(e) => setBirthDate(e.target.value)}
-                className="w-full px-2.5 py-1.5 text-xs bg-[#FAF7EE] border-2 border-black rounded-2xl focus:outline-none focus:bg-white font-bold text-black"
+                className="w-full min-w-0 max-w-full box-border px-2 py-1.5 text-xs bg-[#FAF7EE] border-2 border-black rounded-2xl focus:outline-none focus:bg-white font-bold text-black"
               />
             </div>
-            <div>
+            <div className="min-w-0">
               <label className="block text-xs font-black text-black mb-1 flex items-center gap-1">
-                <Clock className="w-3.5 h-3.5 text-black stroke-[2.5]" />
-                <span>{isKh ? 'ម៉ោងកំណើត' : 'Time of birth'}</span>
+                <Clock className="w-3.5 h-3.5 text-black stroke-[2.5] shrink-0" />
+                <span className="truncate">{isKh ? 'ម៉ោងកំណើត' : 'Time of birth'}</span>
               </label>
               <input
                 type="time"
                 value={birthTime}
                 onChange={(e) => setBirthTime(e.target.value)}
-                className="w-full px-2.5 py-1.5 text-xs bg-[#FAF7EE] border-2 border-black rounded-2xl focus:outline-none focus:bg-white font-bold text-black"
+                className="w-full min-w-0 max-w-full box-border px-2 py-1.5 text-xs bg-[#FAF7EE] border-2 border-black rounded-2xl focus:outline-none focus:bg-white font-bold text-black"
               />
             </div>
           </div>
@@ -338,16 +338,16 @@ export const AddChildModal: React.FC<AddChildModalProps> = ({
           </div>
 
           {/* Blood Type & Allergy */}
-          <div className="grid grid-cols-2 gap-2">
-            <div>
+          <div className="grid grid-cols-2 gap-2.5">
+            <div className="min-w-0">
               <label className="block text-xs font-black text-black mb-1 flex items-center gap-1">
-                <Droplets className="w-3.5 h-3.5 text-black stroke-[2.5]" />
-                <span>{t.bloodType || 'Blood Type'}</span>
+                <Droplets className="w-3.5 h-3.5 text-black stroke-[2.5] shrink-0" />
+                <span className="truncate">{t.bloodType || 'Blood Type'}</span>
               </label>
               <select
                 value={bloodType}
                 onChange={(e) => setBloodType(e.target.value as Child['bloodType'])}
-                className="w-full px-2.5 py-1.5 text-xs bg-[#FAF7EE] border-2 border-black rounded-2xl focus:outline-none focus:bg-white font-bold text-black"
+                className="w-full min-w-0 max-w-full box-border px-2 py-1.5 text-xs bg-[#FAF7EE] border-2 border-black rounded-2xl focus:outline-none focus:bg-white font-bold text-black"
               >
                 {['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-', 'Unknown'].map((bt) => (
                   <option key={bt} value={bt}>
@@ -356,17 +356,17 @@ export const AddChildModal: React.FC<AddChildModalProps> = ({
                 ))}
               </select>
             </div>
-            <div>
+            <div className="min-w-0">
               <label className="block text-xs font-black text-black mb-1 flex items-center gap-1">
-                <AlertCircle className="w-3.5 h-3.5 text-black stroke-[2.5]" />
-                <span>{t.allergy || 'Allergies'}</span>
+                <AlertCircle className="w-3.5 h-3.5 text-black stroke-[2.5] shrink-0" />
+                <span className="truncate">{t.allergy || 'Allergies'}</span>
               </label>
               <input
                 type="text"
                 placeholder="e.g. Eggs, None"
                 value={allergies}
                 onChange={(e) => setAllergies(e.target.value)}
-                className="w-full px-2.5 py-1.5 text-xs bg-[#FAF7EE] border-2 border-black rounded-2xl focus:outline-none focus:bg-white font-bold text-black"
+                className="w-full min-w-0 max-w-full box-border px-2 py-1.5 text-xs bg-[#FAF7EE] border-2 border-black rounded-2xl focus:outline-none focus:bg-white font-bold text-black"
               />
             </div>
           </div>

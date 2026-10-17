@@ -206,3 +206,53 @@ body,
     break-before: page !important;
   }
 }
+
+/* Mobile Form Inputs & Grid Containment:
+   Ensures date, time, select, and text inputs strictly respect container boundaries,
+   never overflow modals on mobile, and never overlap in multi-column grids. */
+input,
+select,
+textarea {
+  box-sizing: border-box !important;
+  max-width: 100% !important;
+}
+
+input[type="date"],
+input[type="time"],
+input[type="datetime-local"] {
+  box-sizing: border-box !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  width: 100% !important;
+  display: block;
+}
+
+/* Fix iOS Safari native WebKit date and time value alignment & sizing */
+input[type="date"]::-webkit-date-and-time-value,
+input[type="time"]::-webkit-date-and-time-value {
+  text-align: left;
+  min-height: 1.2em;
+  padding: 0;
+  margin: 0;
+}
+
+/* Prevent horizontal side-to-side scrolling & panning on modals, overlays, and mobile viewports */
+html,
+body,
+#root {
+  overflow-x: hidden !important;
+  overscroll-behavior-x: none !important;
+  touch-action: pan-y !important;
+}
+
+.fixed.inset-0 {
+  overflow-x: hidden !important;
+  overscroll-behavior-x: none !important;
+  touch-action: pan-y !important;
+}
+
+.fixed.inset-0 > div {
+  max-width: 100% !important;
+  overflow-x: hidden !important;
+  overscroll-behavior-x: none !important;
+}
