@@ -254,11 +254,41 @@ export const AddChildModal: React.FC<AddChildModalProps> = ({
             </button>
           </div>
 
-          {/* Birth Date & Time */}
-          <div className="grid grid-cols-2 gap-2.5">
+          {/* /* Birth Date & Time */ */}
+<div className="flex flex-col sm:flex-row gap-3">
+  <div className="w-full sm:w-1/2">
+    <label className="block text-xs font-black text-black mb-1 flex items-center gap-1">
+      <Calendar className="w-3 h-3 text-black stroke-[2.5] shrink-0" />
+      <span className="truncate">{isKh ? 'ថ្ងៃខែឆ្នាំកំណើត' : 'Date of birth'}</span>
+    </label>
+    <input
+      type="date"
+      required
+      value={birthDate}
+      onChange={(e) => setBirthDate(e.target.value)}
+      className="w-full h-11 px-2 text-sm bg-[#FAF7EE] border-2 border-black rounded-xl focus:outline-none focus:bg-white font-semibold text-black"
+    />
+  </div>
+  <div className="w-full sm:w-1/2">
+    <label className="block text-xs font-black text-black mb-1 flex items-center gap-1">
+      <Clock className="w-3 h-3 text-black stroke-[2.5] shrink-0" />
+      <span className="truncate">{isKh ? 'ម៉ោងកំណើត' : 'Time of birth'}</span>
+    </label>
+    <input
+      type="time"
+      value={birthTime}
+      onChange={(e) => setBirthTime(e.target.value)}
+      className="w-full h-11 px-2 text-sm bg-[#FAF7EE] border-2 border-black rounded-xl focus:outline-none focus:bg-white font-semibold text-black"
+    />
+  </div>
+</div>
+
+
+          {/* Birth Date & Time
+          <div className="flex flex-col sm:flex-row gap-2">
             <div className="min-w-0">
               <label className="block text-xs font-black text-black mb-1 flex items-center gap-1">
-                <Calendar className="w-2.5 h-2.5 text-black stroke-[2.5] shrink-0" />
+                <Calendar className="w-full h-2.5 text-black stroke-[2.5] shrink-0" />
                 <span className="truncate">{isKh ? 'ថ្ងៃខែឆ្នាំកំណើត' : 'Date of birth'}</span>
               </label>
               <input
@@ -281,7 +311,7 @@ export const AddChildModal: React.FC<AddChildModalProps> = ({
                 className="w-full min-w-0 max-w-full box-border px-2 py-1.5 text-xs bg-[#FAF7EE] border-2 border-black rounded-2xl focus:outline-none focus:bg-white font-bold text-black"
               />
             </div>
-          </div>
+          </div> */}
 
           <div ref={hospitalDropdownRef} className="relative">
             <label className="block text-xs font-black text-black mb-1 flex items-center gap-1">
