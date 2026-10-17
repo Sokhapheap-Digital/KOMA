@@ -247,7 +247,6 @@ export const EditChildModal: React.FC<EditChildModalProps> = ({
             <div className="relative">
               <input
                 type="text"
-                list="edit-birth-hospital-options"
                 value={birthLocation}
                 onChange={(e) => {
                   setBirthLocation(e.target.value);
@@ -266,12 +265,6 @@ export const EditChildModal: React.FC<EditChildModalProps> = ({
                 <ChevronDown className={`w-3.5 h-3.5 stroke-[2.5] transition-transform duration-200 ${isHospitalOpen ? 'rotate-180' : ''}`} />
               </button>
             </div>
-
-            <datalist id="edit-birth-hospital-options">
-              {hospitalOptions.map((h, i) => (
-                <option key={i} value={h} />
-              ))}
-            </datalist>
 
             {isHospitalOpen && (() => {
               const matches = hospitalOptions.filter(

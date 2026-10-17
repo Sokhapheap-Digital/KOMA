@@ -33,12 +33,12 @@ export const AddVaccineModal: React.FC<AddVaccineModalProps> = ({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!nameEn.trim()) return;
+    if (!nameEn.trim() && !nameKh.trim()) return;
 
     const newDose: VaccineDose = {
       id: `custom-vac-${Date.now()}`,
       category,
-      nameEn: nameEn.trim(),
+      nameEn: nameEn.trim() || nameKh.trim(),
       nameKh: nameKh.trim() || nameEn.trim(),
       doseNumber: 1,
       totalDoses: 1,
@@ -95,7 +95,7 @@ export const AddVaccineModal: React.FC<AddVaccineModalProps> = ({
             </label>
             <input
               type="text"
-              required
+              required={!nameKh.trim()}
               value={nameEn}
               onChange={(e) => setNameEn(e.target.value)}
               placeholder="e.g. Hepatitis A Booster, COVID-19"

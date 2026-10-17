@@ -101,8 +101,8 @@ export const LoginView: React.FC<LoginViewProps> = ({
   }, [isKh]);
 
   return (
-    <div className="min-h-screen bg-[#FAF7EE] flex justify-center items-center p-4 selection:bg-[#FABE2C]/30">
-      <div className="w-full max-w-md bg-white rounded-3xl border-2 border-black p-6 sm:p-7 shadow-lg flex flex-col justify-between relative overflow-hidden">
+    <div className="h-full w-full bg-[#FAF7EE] flex justify-center items-center p-4 selection:bg-[#FABE2C]/30 overflow-y-auto">
+      <div className="w-full max-w-md bg-white rounded-3xl border-2 border-black p-6 sm:p-7 shadow-lg flex flex-col justify-between relative overflow-hidden my-auto">
         {/* Top Header & Language Toggle */}
         <div className="flex justify-between items-center mb-4">
           <div className="flex items-center gap-1.5 text-xs font-black text-[#1E7B53] bg-[#E8F8F0] px-3 py-1 rounded-full border border-[#36B37E]">

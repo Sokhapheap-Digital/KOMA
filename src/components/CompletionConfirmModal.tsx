@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { X, CheckCircle2, Building2, Calendar, Hash, Syringe, Edit3, RotateCcw } from 'lucide-react';
+import React, { useState, useRef, useEffect } from 'react';
+import { X, CheckCircle2, Building2, Calendar, Hash, Syringe, Edit3, RotateCcw, ChevronDown } from 'lucide-react';
 import { Child, Language, VaccineDose, getChildName } from '../types';
 import { translations } from '../data/translations';
 import { CAMBODIAN_HOSPITALS } from '../data/cambodiaVaccineSchedule';
@@ -56,9 +56,29 @@ export const CompletionConfirmModal: React.FC<CompletionConfirmModalProps> = ({
     currentVaccine?.isCompleted ? (currentVaccine.completedDate || '') : ''
   );
   const [hospital, setHospital] = useState(currentVaccine?.hospital || '');
+  const [isHospitalOpen, setIsHospitalOpen] = useState(false);
+  const hospitalDropdownRef = useRef<HTMLDivElement>(null);
   const [lotNumber, setLotNumber] = useState(currentVaccine?.lotNumber || '');
   const [notes, setNotes] = useState(currentVaccine?.notes || '');
   const [errorMsg, setErrorMsg] = useState('');
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (hospitalDropdownRef.current && !hospitalDropdownRef.current.contains(event.target as Node)) {
+        setIsHospitalOpen(false);
+      }
+    };
+    if (isHospitalOpen) {
+      document.addEventListener('mousedown', handleClickOutside);
+    }
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [isHospitalOpen]);
+
+  const hospitalOptions = CAMBODIAN_HOSPITALS.map((h) =>
+    typeof h === 'string' ? h : (isKh ? h.kh : h.en)
+  );
 
   const handleSelectChild = (childId: string) => {
     setSelectedChildId(childId);
@@ -215,38 +235,59 @@ export const CompletionConfirmModal: React.FC<CompletionConfirmModalProps> = ({
             />
           </div>
 
-          {/* 4. Hospital / Health Center */}
-          <div>
+          {/* 4. Hospital / Health Center (Dropdown & Typing) */}
+          <div ref={hospitalDropdownRef} className="relative">
             <label className="block text-xs font-black text-black mb-1 flex items-center gap-1.5">
               <Building2 className="w-3.5 h-3.5 text-black stroke-[2.5]" />
               <span>{t.hospitalLabel || 'Health Center / Hospital'}</span>
             </label>
-            <input
-              id="hospital-input"
-              type="text"
-              required
-              placeholder={t.hospitalPlaceholder || 'e.g. National Pediatric Hospital'}
-              value={hospital}
-              onChange={(e) => setHospital(e.target.value)}
-              className="w-full px-3 py-2 text-xs bg-[#FAF7EE] border-2 border-black rounded-2xl focus:outline-none focus:bg-white font-bold text-black"
-            />
-            {/* Quick hospital pills (Safe handling for object or string) */}
-            <div className="flex flex-wrap gap-1 mt-1.5">
-              {CAMBODIAN_HOSPITALS.slice(0, 4).map((h) => {
-                const hospitalName = typeof h === 'string' ? h : (isKh ? h.kh : h.en);
-                const shortLabel = hospitalName.split('(')[0].trim();
-                return (
-                  <button
-                    key={hospitalName}
-                    type="button"
-                    onClick={() => setHospital(hospitalName)}
-                    className="text-[10px] font-bold px-2 py-0.5 rounded-full border border-black bg-white hover:bg-[#FABE2C] text-black transition-colors cursor-pointer"
-                  >
-                    {shortLabel}
-                  </button>
-                );
-              })}
+            <div className="relative">
+              <input
+                id="hospital-input"
+                type="text"
+                required
+                placeholder={t.hospitalPlaceholder || 'e.g. National Pediatric Hospital'}
+                value={hospital}
+                onChange={(e) => {
+                  setHospital(e.target.value);
+                  setIsHospitalOpen(true);
+                }}
+                onFocus={() => setIsHospitalOpen(true)}
+                className="w-full px-3 py-2 pr-8 text-xs bg-[#FAF7EE] border-2 border-black rounded-2xl focus:outline-none focus:bg-white font-bold text-black"
+              />
+              <button
+                type="button"
+                onClick={() => setIsHospitalOpen(!isHospitalOpen)}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-black hover:text-stone-600 p-0.5 cursor-pointer"
+                aria-label="Toggle hospital options"
+              >
+                <ChevronDown className={`w-3.5 h-3.5 stroke-[2.5] transition-transform duration-200 ${isHospitalOpen ? 'rotate-180' : ''}`} />
+              </button>
             </div>
+
+            {isHospitalOpen && (() => {
+              const matches = hospitalOptions.filter(
+                (h) => !hospital || h.toLowerCase().includes(hospital.toLowerCase())
+              );
+              if (matches.length === 0) return null;
+              return (
+                <div className="absolute left-0 right-0 top-full mt-1 bg-white border-2 border-black rounded-2xl shadow-xl max-h-40 overflow-y-auto z-50 py-1 divide-y divide-black/10">
+                  {matches.map((h, i) => (
+                    <button
+                      key={i}
+                      type="button"
+                      onClick={() => {
+                        setHospital(h);
+                        setIsHospitalOpen(false);
+                      }}
+                      className="w-full text-left px-3 py-2 text-xs font-bold text-black hover:bg-[#FEF3D6] transition-colors truncate block cursor-pointer"
+                    >
+                      {h}
+                    </button>
+                  ))}
+                </div>
+              );
+            })()}
           </div>
 
           {/* 5. Lot Number (Optional) */}

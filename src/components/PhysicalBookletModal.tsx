@@ -127,7 +127,7 @@ export const PhysicalBookletModal: React.FC<PhysicalBookletModalProps> = ({
         className="w-full max-w-2xl max-h-[92vh] bg-[#FAF7EE] text-black rounded-3xl p-4 sm:p-6 shadow-2xl border-2 border-black relative my-auto animate-in fade-in zoom-in-95 duration-150 overflow-y-auto select-none print:shadow-none print:border-none print:p-0 print:m-0 print:max-h-none print:bg-white"
       >
         {/* Actions header (hidden when printing) */}
-        <div className="flex items-center justify-between pb-3 mb-3 border-b-2 border-black/10 no-print">
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b-2 border-black/10 no-print">
           <div className="flex items-center gap-2">
             <span className="text-xs font-black uppercase tracking-wider text-black bg-[#FABE2C] border border-black px-2.5 py-1 rounded-full shadow-xs">
               {isKh ? 'សៀវភៅតាមដានសុខភាពកុមារ' : 'MOH Health Booklet'}
@@ -137,13 +137,13 @@ export const PhysicalBookletModal: React.FC<PhysicalBookletModalProps> = ({
             </span>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 ml-auto">
             <button
               onClick={handlePrint}
-              className="px-3.5 py-1.5 bg-[#FABE2C] hover:bg-[#F5B51B] border-2 border-black rounded-xl text-xs font-black text-black flex items-center gap-1.5 shadow-xs active:translate-y-0.5 transition-all cursor-pointer"
+              className="px-2.5 sm:px-3.5 py-1.5 bg-[#FABE2C] hover:bg-[#F5B51B] border-2 border-black rounded-xl text-xs font-black text-black flex items-center gap-1.5 shadow-xs active:translate-y-0.5 transition-all cursor-pointer"
             >
               <Printer className="w-3.5 h-3.5 stroke-[2.5]" />
-              <span>{isKh ? 'បោះពុម្ព (២ ទំព័រ)' : 'Print / Save PDF (2 Pages)'}</span>
+              <span>{isKh ? 'បោះពុម្ព' : 'Print / Save PDF'}</span>
             </button>
             <button
               onClick={onClose}

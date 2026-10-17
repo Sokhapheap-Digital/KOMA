@@ -4,6 +4,7 @@ import { Child, Language } from '../types';
 import { translations } from '../data/translations';
 import { generateVaccineSchedule } from '../data/cambodiaVaccineSchedule';
 import { compressImage } from '../lib/imageUtils';
+import { KidAvatarFace } from './KidMascot';
 
 interface AddChildModalProps {
   language: Language;
@@ -23,6 +24,7 @@ export const AddChildModal: React.FC<AddChildModalProps> = ({
   const [name, setName] = useState('');
   const [gender, setGender] = useState<'male' | 'female'>('male');
   const [birthDate, setBirthDate] = useState('');
+  const [birthTime, setBirthTime] = useState('08:00');
   const [birthLocation, setBirthLocation] = useState('');
   const [bloodType, setBloodType] = useState<Child['bloodType']>('O+');
   const [allergies, setAllergies] = useState('');
@@ -63,7 +65,7 @@ export const AddChildModal: React.FC<AddChildModalProps> = ({
     };
   }, [isHospitalOpen]);
 
-  const [selectedAvatar, setSelectedAvatar] = useState('https://images.unsplash.com/photo-1543332164-6e82f355badc?w=150&auto=format&fit=crop&q=80');
+  const [selectedAvatar, setSelectedAvatar] = useState('');
 
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -74,6 +76,7 @@ export const AddChildModal: React.FC<AddChildModalProps> = ({
       } catch (err) {
         console.error('Failed to compress image:', err);
       }
+      e.target.value = '';
     }
   };
 
@@ -118,7 +121,7 @@ export const AddChildModal: React.FC<AddChildModalProps> = ({
       name: name.trim() || nameKh.trim(),
       nameKh: nameKh.trim() || name.trim(),
       gender,
-      photoUrl: selectedAvatar,
+      photoUrl: selectedAvatar || undefined,
       birthDate,
       birthTime,
       birthLocation,
@@ -190,7 +193,7 @@ export const AddChildModal: React.FC<AddChildModalProps> = ({
                 {selectedAvatar ? (
                   <img src={selectedAvatar} alt="Child" referrerPolicy="no-referrer" className="w-full h-full object-cover" />
                 ) : (
-                  <Camera className="w-6 h-6 text-stone-400" />
+                  <KidAvatarFace variant={gender === 'female' ? 'girl' : 'boy'} className="w-14 h-14" bg="transparent" />
                 )}
               </div>
               <span className="text-[11px] text-stone-500 font-bold">
@@ -206,7 +209,6 @@ export const AddChildModal: React.FC<AddChildModalProps> = ({
             </label>
             <input
               type="text"
-              required={!name.trim()}
               placeholder={isKh ? 'ឧ. សុភា, គាង, តារា' : 'e.g. សុភា, គាង, តារា'}
               value={nameKh}
               onChange={(e) => setNameKh(e.target.value)}
@@ -217,11 +219,10 @@ export const AddChildModal: React.FC<AddChildModalProps> = ({
           {/* English Name (Below) */}
           <div>
             <label className="block text-xs font-black text-black mb-1">
-              {isKh ? 'ឈ្មោះជាភាសាអង់គ្លេស *' : 'English Name *'}
+              {isKh ? 'ឈ្មោះជាភាសាអង់គ្លេស' : 'English Name'}
             </label>
             <input
               type="text"
-              required={!nameKh.trim()}
               placeholder="e.g. Sophea, Keang, Dara"
               value={name}
               onChange={(e) => setName(e.target.value)}
@@ -292,7 +293,6 @@ export const AddChildModal: React.FC<AddChildModalProps> = ({
             <div className="relative">
               <input
                 type="text"
-                list="add-birth-hospital-options"
                 value={birthLocation}
                 onChange={(e) => {
                   setBirthLocation(e.target.value);
@@ -311,12 +311,6 @@ export const AddChildModal: React.FC<AddChildModalProps> = ({
                 <ChevronDown className={`w-3.5 h-3.5 stroke-[2.5] transition-transform duration-200 ${isHospitalOpen ? 'rotate-180' : ''}`} />
               </button>
             </div>
-
-            <datalist id="add-birth-hospital-options">
-              {hospitalOptions.map((h, i) => (
-                <option key={i} value={h} />
-              ))}
-            </datalist>
 
             {isHospitalOpen && (() => {
               const matches = hospitalOptions.filter(

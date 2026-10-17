@@ -446,7 +446,7 @@ export const TipsView: React.FC<TipsViewProps> = ({ language }) => {
               {isKh ? 'ដោះស្រាយកូនរើសម្ហូប (Picky Eater)' : 'Picky Eater Quick Tips'}
             </h3>
           </div>
-          <div className="space-y-2 text-xs text-stone-800 font-bold">
+          <div className="space-y-2 text-xs text-stone-800 font-normal">
             <p>• {isKh ? 'ញ៉ាំអាហារជុំគ្នាជាគ្រួសារ ដើម្បីឱ្យកូនរៀនត្រាប់តាម' : 'Eat together as a family so your toddler learns by copying.'}</p>
             <p>• {isKh ? 'ដាក់ចំណែកតូចៗ កុំដាក់ច្រើនពេកនាំឱ្យកូនធុញ' : 'Serve small, manageable portions instead of overwhelming plates.'}</p>
             <p>• {isKh ? 'កុំបង្ខំ ឬដាក់ទោសកូនពេលមិនព្រមញ៉ាំ' : 'Never force-feed or punish a child for not eating.'}</p>
@@ -501,7 +501,7 @@ export const TipsView: React.FC<TipsViewProps> = ({ language }) => {
                   <span className="block text-stone-500 font-bold uppercase text-[9px]">
                     {isKh ? 'ចំនួនពេល' : 'Frequency'}
                   </span>
-                  <span className="font-black text-black block leading-tight mt-0.5">
+                  <span className="font-normal text-stone-800 block leading-tight mt-0.5">
                     {isKh ? stage.feedingFrequencyKh : stage.feedingFrequencyEn}
                   </span>
                 </div>
@@ -509,7 +509,7 @@ export const TipsView: React.FC<TipsViewProps> = ({ language }) => {
                   <span className="block text-stone-500 font-bold uppercase text-[9px]">
                     {isKh ? 'បរិមាណ' : 'Portion'}
                   </span>
-                  <span className="font-black text-black block leading-tight mt-0.5">
+                  <span className="font-normal text-stone-800 block leading-tight mt-0.5">
                     {isKh ? stage.portionSizeKh : stage.portionSizeEn}
                   </span>
                 </div>
@@ -517,7 +517,7 @@ export const TipsView: React.FC<TipsViewProps> = ({ language }) => {
                   <span className="block text-stone-500 font-bold uppercase text-[9px]">
                     {isKh ? 'កម្រិតខាប់' : 'Texture'}
                   </span>
-                  <span className="font-black text-black block leading-tight mt-0.5">
+                  <span className="font-normal text-stone-800 block leading-tight mt-0.5">
                     {isKh ? stage.textureKh : stage.textureEn}
                   </span>
                 </div>
@@ -533,7 +533,7 @@ export const TipsView: React.FC<TipsViewProps> = ({ language }) => {
                     </strong>
                   </div>
                   {(isKh ? stage.avoidKh : stage.avoidEn).map((avoidText, aIdx) => (
-                    <p key={aIdx} className="text-xs font-black text-stone-900 pl-5 leading-snug">
+                    <p key={aIdx} className="text-xs font-normal text-stone-900 pl-5 leading-snug">
                       {avoidText}
                     </p>
                   ))}
@@ -545,7 +545,7 @@ export const TipsView: React.FC<TipsViewProps> = ({ language }) => {
                 {(isKh ? stage.recommendationsKh : stage.recommendationsEn).map((recText, rIdx) => (
                   <div key={rIdx} className="flex items-start gap-2 text-xs">
                     <span className="w-1.5 h-1.5 rounded-full bg-black shrink-0 mt-1.5" />
-                    <p className="font-bold text-black leading-snug">{recText}</p>
+                    <p className="font-normal text-stone-800 leading-snug">{recText}</p>
                   </div>
                 ))}
               </div>
@@ -562,25 +562,25 @@ export const TipsView: React.FC<TipsViewProps> = ({ language }) => {
             <div className="grid grid-cols-2 gap-2 text-xs">
               <div className="p-2 bg-[#FAF7EE] border border-black rounded-xl">
                 <span className="font-black text-black block">1. {isKh ? 'ជាតិម្សៅ (Carbs)' : 'Energy (Carbs)'}</span>
-                <span className="text-[10px] text-stone-600 font-bold block mt-0.5">
+                <span className="text-[10px] text-stone-600 font-normal block mt-0.5">
                   {isKh ? 'បាយ បបរ ដំឡូងជ្វា ពោត' : 'Rice, thick porridge, corn, sweet potato'}
                 </span>
               </div>
               <div className="p-2 bg-[#FAF7EE] border border-black rounded-xl">
                 <span className="font-black text-black block">2. {isKh ? 'ប្រូតេអ៊ីន (Protein)' : 'Protein'}</span>
-                <span className="text-[10px] text-stone-600 font-bold block mt-0.5">
+                <span className="text-[10px] text-stone-600 font-normal block mt-0.5">
                   {isKh ? 'ត្រីទឹករាប ស៊ុត សាច់ សណ្តែក តៅហ៊ូ' : 'Fish, eggs, poultry, beans, tofu'}
                 </span>
               </div>
               <div className="p-2 bg-[#FAF7EE] border border-black rounded-xl">
                 <span className="font-black text-black block">3. {isKh ? 'ការពាររោគ (Vitamins)' : 'Vitamins & Greens'}</span>
-                <span className="text-[10px] text-stone-600 font-bold block mt-0.5">
+                <span className="text-[10px] text-stone-600 font-normal block mt-0.5">
                   {isKh ? 'បន្លែស្លឹកបៃតង ល្ពៅ ការ៉ុត ល្ហុងទុំ' : 'Green leaves, pumpkin, carrots, papaya'}
                 </span>
               </div>
               <div className="p-2 bg-[#FAF7EE] border border-black rounded-xl">
                 <span className="font-black text-black block">4. {isKh ? 'ខ្លាញ់ល្អ (Good Fats)' : 'Essential Fats'}</span>
-                <span className="text-[10px] text-stone-600 font-bold block mt-0.5">
+                <span className="text-[10px] text-stone-600 font-normal block mt-0.5">
                   {isKh ? 'ប្រេងឆាបន្តិចបន្តួចជួយស្រូបវីតាមីន' : 'A drop of vegetable oil to absorb vitamins'}
                 </span>
               </div>
@@ -636,7 +636,7 @@ export const TipsView: React.FC<TipsViewProps> = ({ language }) => {
                 {/* Key Parent Rule Callout */}
                 <div className="flex items-start gap-2 pb-2 border-b border-black/10">
                   <Lightbulb className="w-4 h-4 text-[#B45309] stroke-[2.5] shrink-0 mt-0.5" />
-                  <p className="text-xs font-bold text-stone-900 leading-snug">
+                  <p className="text-xs font-normal text-stone-900 leading-snug">
                     {isKh ? stage.keyRuleKh : stage.keyRuleEn}
                   </p>
                 </div>
@@ -646,7 +646,7 @@ export const TipsView: React.FC<TipsViewProps> = ({ language }) => {
                   {(isKh ? stage.tipsKh : stage.tipsEn).map((tipText, tIdx) => (
                     <div key={tIdx} className="flex items-start gap-2 text-xs">
                       <span className="w-1.5 h-1.5 rounded-full bg-black shrink-0 mt-1.5" />
-                      <p className="font-bold text-black leading-snug">{tipText}</p>
+                      <p className="font-normal text-stone-800 leading-snug">{tipText}</p>
                     </div>
                   ))}
                 </div>

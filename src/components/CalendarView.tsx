@@ -31,8 +31,8 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
   const t = translations[language];
   const isKh = language === 'kh';
 
-  // Toggle between List View (Reminders) and Calendar View
-  const [viewMode, setViewMode] = useState<'list' | 'calendar'>('list');
+  // Toggle between List View (Reminders) and Calendar View (Defaults to calendar so it shows up automatically)
+  const [viewMode, setViewMode] = useState<'list' | 'calendar'>('calendar');
   const [selectedChildFilter, setSelectedChildFilter] = useState<'all' | string>('all');
 
   // Calendar date state (defaults to October 2026, showing all events of the month)
@@ -357,7 +357,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
             </div>
 
             {/* Grid cells matching Image 3 */}
-            <div className="grid grid-cols-7 gap-1.5">
+            <div className="grid grid-cols-7 gap-1 sm:gap-1.5">
               {Array.from({ length: firstDayOfMonth }).map((_, i) => (
                 <div key={`empty-${i}`} className="h-10" />
               ))}

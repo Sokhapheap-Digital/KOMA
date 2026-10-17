@@ -46,6 +46,7 @@ export const EditParentModal: React.FC<EditParentModalProps> = ({
       } catch (err) {
         console.error('Failed to compress image:', err);
       }
+      e.target.value = '';
     }
   };
 
@@ -98,12 +99,18 @@ export const EditParentModal: React.FC<EditParentModalProps> = ({
             </label>
             
             <div className="flex items-center gap-3">
-              <img
-                src={photoUrl}
-                alt="Preview"
-                referrerPolicy="no-referrer"
-                className="w-14 h-14 rounded-full object-cover border-2 border-black shadow-xs shrink-0"
-              />
+              {photoUrl ? (
+                <img
+                  src={photoUrl}
+                  alt="Preview"
+                  referrerPolicy="no-referrer"
+                  className="w-14 h-14 rounded-full object-cover border-2 border-black shadow-xs shrink-0"
+                />
+              ) : (
+                <div className="w-14 h-14 rounded-full border-2 border-black bg-[#FAF7EE] flex items-center justify-center shrink-0 shadow-xs">
+                  <Camera className="w-6 h-6 text-stone-400" />
+                </div>
+              )}
               <div className="flex items-center gap-1.5 flex-wrap">
                 {sampleAvatars.map((url, i) => (
                   <button

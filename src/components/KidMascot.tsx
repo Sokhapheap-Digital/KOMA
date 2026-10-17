@@ -275,8 +275,21 @@ export const KidMascot: React.FC<KidMascotProps> = ({
             <rect x="30" y="116" width="100" height="36" rx="7" fill="#FFFFFF" stroke="#18181B" strokeWidth="2.8" />
             <rect x="34" y="120" width="92" height="28" rx="5" fill="#FEF3D6" />
             {isKh ? (
-              <text x="80" y="138" textAnchor="middle" fontSize="12.5" fontWeight="900" fill="#1E7B53" fontFamily="'Kantumruy Pro', sans-serif" letterSpacing="0.5">
-                ស្វាគមន៍
+              <text
+                x="80"
+                y="138"
+                textAnchor="middle"
+                fontSize="14"
+                fontWeight="bold"
+                className="font-bold"
+                fill="#1E7B53"
+                stroke="#1E7B53"
+                strokeWidth="0.35"
+                paintOrder="stroke fill"
+                fontFamily="'Kantumruy Pro', sans-serif"
+                style={{ fontWeight: 700 }}
+              >
+                សូមស្វាគមន៍
               </text>
             ) : (
               <text x="80" y="139" textAnchor="middle" fontSize="13" fontWeight="900" fill="#1E7B53" fontFamily="Plus Jakarta Sans, sans-serif" letterSpacing="0.8">
@@ -524,8 +537,21 @@ export const KidMascot: React.FC<KidMascotProps> = ({
           <rect x="30" y="116" width="100" height="36" rx="7" fill="#FFFFFF" stroke="#18181B" strokeWidth="2.8" />
           <rect x="34" y="120" width="92" height="28" rx="5" fill="#FEF3D6" />
           {isKh ? (
-            <text x="80" y="138" textAnchor="middle" fontSize="12.5" fontWeight="900" fill="#1E7B53" fontFamily="'Kantumruy Pro', sans-serif" letterSpacing="0.5">
-              ស្វាគមន៍
+            <text
+              x="80"
+              y="138"
+              textAnchor="middle"
+              fontSize="14"
+              fontWeight="bold"
+              className="font-bold"
+              fill="#1E7B53"
+              stroke="#1E7B53"
+              strokeWidth="0.35"
+              paintOrder="stroke fill"
+              fontFamily="'Kantumruy Pro', sans-serif"
+              style={{ fontWeight: 700 }}
+            >
+              សូមស្វាគមន៍
             </text>
           ) : (
             <text x="80" y="139" textAnchor="middle" fontSize="13" fontWeight="900" fill="#1E7B53" fontFamily="Plus Jakarta Sans, sans-serif" letterSpacing="0.8">
