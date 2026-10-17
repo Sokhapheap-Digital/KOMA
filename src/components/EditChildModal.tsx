@@ -112,7 +112,7 @@ export const EditChildModal: React.FC<EditChildModalProps> = ({
   };
 
   return (
-    <div 
+    <div
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -334,9 +334,8 @@ export const EditChildModal: React.FC<EditChildModalProps> = ({
                   key={c}
                   type="button"
                   onClick={() => setColorTheme(c)}
-                  className={`w-6 h-6 rounded-full border-2 border-black transition-all ${
-                    colorTheme === c ? 'scale-125 ring-2 ring-black ring-offset-1' : 'opacity-80'
-                  }`}
+                  className={`w-6 h-6 rounded-full border-2 border-black transition-all ${colorTheme === c ? 'scale-125 ring-2 ring-black ring-offset-1' : 'opacity-80'
+                    }`}
                   style={{ backgroundColor: c }}
                 />
               ))}
@@ -368,7 +367,7 @@ export const EditChildModal: React.FC<EditChildModalProps> = ({
 
         {/* Photo Action Modal: View or Upload */}
         {isPhotoActionOpen && (
-          <div 
+          <div
             onClick={(e) => {
               if (e.target === e.currentTarget) setIsPhotoActionOpen(false);
             }}
@@ -431,7 +430,7 @@ export const EditChildModal: React.FC<EditChildModalProps> = ({
 
         {/* Full-Screen Lightbox Photo Viewer */}
         {isViewingPhoto && (
-          <div 
+          <div
             onClick={(e) => {
               if (e.target === e.currentTarget) setIsViewingPhoto(false);
             }}
@@ -485,7 +484,7 @@ export const EditChildModal: React.FC<EditChildModalProps> = ({
 
         {/* Delete Confirmation Modal */}
         {showDeleteConfirm && (
-          <div 
+          <div
             onClick={(e) => {
               if (e.target === e.currentTarget) setShowDeleteConfirm(false);
             }}

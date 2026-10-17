@@ -173,7 +173,7 @@ export const AddVaccineModal: React.FC<AddVaccineModalProps> = ({
           {/* Where vaccine was taken at / Hospital / Health Center */}
           <div>
             <label className="block text-xs font-black text-black mb-1 flex items-center gap-1">
-              <Building2 className="w-3.5 h-3.5 text-black stroke-[2.5]" />
+              <Building2 className="w-2.5 h-2.5 text-black stroke-[2.5] shrink-0 " />
               <span>{isKh ? 'ទីកន្លែងចាក់ថ្នាំ / មន្ទីរពេទ្យ' : 'Where Vaccine Was Taken (Hospital / Clinic)'}</span>
             </label>
             <input

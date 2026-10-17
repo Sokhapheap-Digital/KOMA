@@ -145,13 +145,13 @@ export const AddChildModal: React.FC<AddChildModalProps> = ({
   };
 
   return (
-    <div 
+    <div
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs overflow-y-auto overflow-x-hidden touch-pan-y overscroll-x-none"
     >
-      <div 
+      <div
         id="add-child-modal"
         className="w-full max-w-sm bg-white rounded-3xl p-5 shadow-2xl border-2 border-black relative my-6 animate-in fade-in zoom-in-95 duration-150 overflow-x-hidden touch-pan-y"
       >
@@ -173,7 +173,7 @@ export const AddChildModal: React.FC<AddChildModalProps> = ({
             onClick={onClose}
             className="p-1 rounded-full border border-black bg-[#FAF7EE] text-black hover:bg-stone-100 transition-colors"
           >
-            <X className="w-4 h-4 stroke-[2.5]" />
+            <X className="w-3.5 h-3.5 stroke-[2.5]" />
           </button>
         </div>
 
@@ -235,22 +235,20 @@ export const AddChildModal: React.FC<AddChildModalProps> = ({
             <button
               type="button"
               onClick={() => setGender('male')}
-              className={`py-2 text-xs font-black rounded-2xl border-2 border-black transition-all active:translate-y-0.5 shadow-xs ${
-                gender === 'male'
-                  ? 'bg-[#4AAEE8] text-white ring-2 ring-black ring-offset-1'
-                  : 'bg-white text-stone-700 hover:bg-stone-50'
-              }`}
+              className={`py-2 text-xs font-black rounded-2xl border-2 border-black transition-all active:translate-y-0.5 shadow-xs ${gender === 'male'
+                ? 'bg-[#4AAEE8] text-white ring-2 ring-black ring-offset-1'
+                : 'bg-white text-stone-700 hover:bg-stone-50'
+                }`}
             >
               {isKh ? 'ប្រុស' : 'Boy'}
             </button>
             <button
               type="button"
               onClick={() => setGender('female')}
-              className={`py-2 text-xs font-black rounded-2xl border-2 border-black transition-all active:translate-y-0.5 shadow-xs ${
-                gender === 'female'
-                  ? 'bg-[#EE6748] text-white ring-2 ring-black ring-offset-1'
-                  : 'bg-white text-stone-700 hover:bg-stone-50'
-              }`}
+              className={`py-2 text-xs font-black rounded-2xl border-2 border-black transition-all active:translate-y-0.5 shadow-xs ${gender === 'female'
+                ? 'bg-[#EE6748] text-white ring-2 ring-black ring-offset-1'
+                : 'bg-white text-stone-700 hover:bg-stone-50'
+                }`}
             >
               {isKh ? 'ស្រី' : 'Girl'}
             </button>
@@ -260,7 +258,7 @@ export const AddChildModal: React.FC<AddChildModalProps> = ({
           <div className="grid grid-cols-2 gap-2.5">
             <div className="min-w-0">
               <label className="block text-xs font-black text-black mb-1 flex items-center gap-1">
-                <Calendar className="w-3.5 h-3.5 text-black stroke-[2.5] shrink-0" />
+                <Calendar className="w-2.5 h-2.5 text-black stroke-[2.5] shrink-0" />
                 <span className="truncate">{isKh ? 'ថ្ងៃខែឆ្នាំកំណើត' : 'Date of birth'}</span>
               </label>
               <input
@@ -273,7 +271,7 @@ export const AddChildModal: React.FC<AddChildModalProps> = ({
             </div>
             <div className="min-w-0">
               <label className="block text-xs font-black text-black mb-1 flex items-center gap-1">
-                <Clock className="w-3.5 h-3.5 text-black stroke-[2.5] shrink-0" />
+                <Clock className="w-2.5 h-2.5 text-black stroke-[2.5] shrink-0" />
                 <span className="truncate">{isKh ? 'ម៉ោងកំណើត' : 'Time of birth'}</span>
               </label>
               <input
@@ -287,7 +285,7 @@ export const AddChildModal: React.FC<AddChildModalProps> = ({
 
           <div ref={hospitalDropdownRef} className="relative">
             <label className="block text-xs font-black text-black mb-1 flex items-center gap-1">
-              <MapPin className="w-3.5 h-3.5 text-black stroke-[2.5]" />
+              <MapPin className="w-2.5 h-2.5 text-black stroke-[2.5] shrink-0" />
               <span>{t.birthLocation || 'Birth Hospital'}</span>
             </label>
             <div className="relative">
@@ -341,7 +339,7 @@ export const AddChildModal: React.FC<AddChildModalProps> = ({
           <div className="grid grid-cols-2 gap-2.5">
             <div className="min-w-0">
               <label className="block text-xs font-black text-black mb-1 flex items-center gap-1">
-                <Droplets className="w-3.5 h-3.5 text-black stroke-[2.5] shrink-0" />
+                <Droplets className="w-2.5 h-2.5 text-black stroke-[2.5] shrink-0" />
                 <span className="truncate">{t.bloodType || 'Blood Type'}</span>
               </label>
               <select
@@ -358,7 +356,7 @@ export const AddChildModal: React.FC<AddChildModalProps> = ({
             </div>
             <div className="min-w-0">
               <label className="block text-xs font-black text-black mb-1 flex items-center gap-1">
-                <AlertCircle className="w-3.5 h-3.5 text-black stroke-[2.5] shrink-0" />
+                <AlertCircle className="w-2.5 h-2.5 text-black stroke-[2.5] shrink-0" />
                 <span className="truncate">{t.allergy || 'Allergies'}</span>
               </label>
               <input
@@ -399,9 +397,8 @@ export const AddChildModal: React.FC<AddChildModalProps> = ({
                   key={c}
                   type="button"
                   onClick={() => setSelectedColor(c)}
-                  className={`w-6 h-6 rounded-full border-2 border-black transition-all cursor-pointer ${
-                    selectedColor === c ? 'scale-125 ring-2 ring-black ring-offset-1' : 'opacity-70 hover:opacity-100 hover:scale-110'
-                  }`}
+                  className={`w-6 h-6 rounded-full border-2 border-black transition-all cursor-pointer ${selectedColor === c ? 'scale-125 ring-2 ring-black ring-offset-1' : 'opacity-70 hover:opacity-100 hover:scale-110'
+                    }`}
                   style={{ backgroundColor: c }}
                   aria-label={`Color ${c}`}
                 />
