@@ -22,6 +22,16 @@ interface CompletionConfirmModalProps {
   onClose: () => void;
 }
 
+const formatToDDMMYYYY = (isoDate?: string): string => {
+  if (!isoDate) return '';
+  const parts = isoDate.split('-');
+  if (parts.length === 3 && parts[0].length === 4) {
+    const [y, m, d] = parts;
+    return `${d.padStart(2, '0')}/${m.padStart(2, '0')}/${y}`;
+  }
+  return isoDate;
+};
+
 export const CompletionConfirmModal: React.FC<CompletionConfirmModalProps> = ({
   child: initialChild,
   vaccine: initialVaccine,
@@ -110,7 +120,7 @@ export const CompletionConfirmModal: React.FC<CompletionConfirmModalProps> = ({
   };
 
   return (
-    <div 
+    <div
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -123,9 +133,8 @@ export const CompletionConfirmModal: React.FC<CompletionConfirmModalProps> = ({
         {/* Header */}
         <div className="flex items-start justify-between pb-3 border-b-2 border-black/10">
           <div className="flex items-center gap-2.5">
-            <div className={`w-10 h-10 rounded-full border-2 border-black flex items-center justify-center shrink-0 ${
-              isEditingCompleted ? 'bg-[#FAF7EE] text-black' : 'bg-[#E8F8F0] text-[#36B37E]'
-            }`}>
+            <div className={`w-10 h-10 rounded-full border-2 border-black flex items-center justify-center shrink-0 ${isEditingCompleted ? 'bg-[#FAF7EE] text-black' : 'bg-[#E8F8F0] text-[#36B37E]'
+              }`}>
               {isEditingCompleted ? (
                 <Edit3 className="w-5 h-5 stroke-[2.5]" />
               ) : (
@@ -167,11 +176,10 @@ export const CompletionConfirmModal: React.FC<CompletionConfirmModalProps> = ({
                     key={c.id}
                     type="button"
                     onClick={() => handleSelectChild(c.id)}
-                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-black border-2 border-black transition-all shrink-0 cursor-pointer ${
-                      isSelected
-                        ? 'bg-[#FABE2C] text-black shadow-xs ring-2 ring-black ring-offset-1'
-                        : 'bg-white text-stone-700 hover:bg-stone-50'
-                    }`}
+                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-black border-2 border-black transition-all shrink-0 cursor-pointer ${isSelected
+                      ? 'bg-[#FABE2C] text-black shadow-xs ring-2 ring-black ring-offset-1'
+                      : 'bg-white text-stone-700 hover:bg-stone-50'
+                      }`}
                   >
                     <div className="w-5 h-5 rounded-full border border-black overflow-hidden bg-white shrink-0 flex items-center justify-center">
                       <KidAvatarFace
@@ -220,19 +228,42 @@ export const CompletionConfirmModal: React.FC<CompletionConfirmModalProps> = ({
           </div>
 
           {/* 3. Administered Date */}
-          <div>
+          <div className="w-full min-w-0 max-w-full">
             <label className="block text-xs font-black text-black mb-1 flex items-center gap-1.5">
               <Calendar className="w-3.5 h-3.5 text-black stroke-[2.5]" />
               <span>{t.adminDate || 'Administered Date'}</span>
             </label>
-            <input
-              id="admin-date-input"
-              type="date"
-              required
-              value={date}
-              onChange={(e) => setDate(e.target.value)}
-              className="w-full min-w-0 max-w-full box-border px-3 py-2 text-xs bg-[#FAF7EE] border-2 border-black rounded-2xl focus:outline-none focus:bg-white font-bold text-black"
-            />
+            <div className="relative w-full min-w-0 max-w-full group">
+              <div className="w-full min-w-0 max-w-full box-border px-3 py-2 text-xs bg-[#FAF7EE] border-2 border-black rounded-2xl font-bold text-black flex items-center justify-between pointer-events-none group-focus-within:bg-white group-focus-within:ring-2 group-focus-within:ring-black">
+                <span className={date ? 'text-black font-bold' : 'text-stone-400 font-bold'}>
+                  {date ? formatToDDMMYYYY(date) : 'dd/mm/yyyy'}
+                </span>
+                <Calendar className="w-4 h-4 text-black stroke-[2.5] shrink-0 ml-2" />
+              </div>
+              <input
+                id="admin-date-input"
+                type="date"
+                required
+                value={date}
+                onChange={(e) => {
+                  setDate(e.target.value);
+                  if (errorMsg) setErrorMsg('');
+                }}
+                onClick={(e) => {
+                  try {
+                    (e.currentTarget as any).showPicker?.();
+                  } catch {}
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown') {
+                    try {
+                      (e.currentTarget as any).showPicker?.();
+                    } catch {}
+                  }
+                }}
+                className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10 text-[16px]"
+              />
+            </div>
           </div>
 
           {/* 4. Hospital / Health Center (Dropdown & Typing) */}

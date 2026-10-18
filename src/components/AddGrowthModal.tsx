@@ -12,6 +12,16 @@ interface AddGrowthModalProps {
   onClose: () => void;
 }
 
+const formatToDDMMYYYY = (isoDate?: string): string => {
+  if (!isoDate) return '';
+  const parts = isoDate.split('-');
+  if (parts.length === 3 && parts[0].length === 4) {
+    const [y, m, d] = parts;
+    return `${d.padStart(2, '0')}/${m.padStart(2, '0')}/${y}`;
+  }
+  return isoDate;
+};
+
 export const AddGrowthModal: React.FC<AddGrowthModalProps> = ({
   child: initialChild,
   allChildren,
@@ -131,13 +141,33 @@ export const AddGrowthModal: React.FC<AddGrowthModalProps> = ({
               <Calendar className="w-3.5 h-3.5 text-black stroke-[2.5]" />
               <span>{isKh ? 'កាលបរិច្ឆេទនៃរម្វាស់' : 'Measurement Date'}</span>
             </label>
-            <input
-              type="date"
-              required
-              value={date}
-              onChange={(e) => setDate(e.target.value)}
-              className="w-full min-w-0 max-w-full box-border px-3 py-2 text-xs bg-[#FAF7EE] border-2 border-black rounded-2xl focus:outline-none focus:bg-white font-bold text-black"
-            />
+            <div className="relative w-full min-w-0 max-w-full group">
+              <div className="w-full min-w-0 max-w-full box-border px-3 py-2 text-xs bg-[#FAF7EE] border-2 border-black rounded-2xl font-bold text-black flex items-center justify-between pointer-events-none group-focus-within:bg-white group-focus-within:ring-2 group-focus-within:ring-black">
+                <span className={date ? 'text-black font-bold' : 'text-stone-400 font-bold'}>
+                  {date ? formatToDDMMYYYY(date) : 'dd/mm/yyyy'}
+                </span>
+                <Calendar className="w-4 h-4 text-black stroke-[2.5] shrink-0 ml-2" />
+              </div>
+              <input
+                type="date"
+                required
+                value={date}
+                onChange={(e) => setDate(e.target.value)}
+                onClick={(e) => {
+                  try {
+                    (e.currentTarget as any).showPicker?.();
+                  } catch {}
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown') {
+                    try {
+                      (e.currentTarget as any).showPicker?.();
+                    } catch {}
+                  }
+                }}
+                className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10 text-[16px]"
+              />
+            </div>
           </div>
 
           <div className="grid grid-cols-2 gap-2.5">

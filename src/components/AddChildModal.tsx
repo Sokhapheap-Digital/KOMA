@@ -12,6 +12,16 @@ interface AddChildModalProps {
   onClose: () => void;
 }
 
+const formatToDDMMYYYY = (isoDate?: string): string => {
+  if (!isoDate) return '';
+  const parts = isoDate.split('-');
+  if (parts.length === 3 && parts[0].length === 4) {
+    const [y, m, d] = parts;
+    return `${d.padStart(2, '0')}/${m.padStart(2, '0')}/${y}`;
+  }
+  return isoDate;
+};
+
 export const AddChildModal: React.FC<AddChildModalProps> = ({
   language,
   onSave,
@@ -24,7 +34,7 @@ export const AddChildModal: React.FC<AddChildModalProps> = ({
   const [name, setName] = useState('');
   const [gender, setGender] = useState<'male' | 'female'>('male');
   const [birthDate, setBirthDate] = useState('');
-  const [birthTime, setBirthTime] = useState('08:00');
+  const [birthTime, setBirthTime] = useState('');
   const [birthLocation, setBirthLocation] = useState('');
   const [bloodType, setBloodType] = useState<Child['bloodType']>('O+');
   const [allergies, setAllergies] = useState('');
@@ -212,7 +222,7 @@ export const AddChildModal: React.FC<AddChildModalProps> = ({
               placeholder={isKh ? 'ឧ. សុភា, គាង, តារា' : 'e.g. សុភា, គាង, តារា'}
               value={nameKh}
               onChange={(e) => setNameKh(e.target.value)}
-              className="w-full px-3 py-2 text-xs bg-[#FAF7EE] border-2 border-black rounded-2xl focus:outline-none focus:bg-white font-bold text-black"
+              className="w-full min-w-0 max-w-full box-border px-3 py-2 text-xs bg-[#FAF7EE] border-2 border-black rounded-2xl focus:outline-none focus:bg-white font-bold text-black"
             />
           </div>
 
@@ -226,7 +236,7 @@ export const AddChildModal: React.FC<AddChildModalProps> = ({
               placeholder="e.g. Sophea, Keang, Dara"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="w-full px-3 py-2 text-xs bg-[#FAF7EE] border-2 border-black rounded-2xl focus:outline-none focus:bg-white font-bold text-black"
+              className="w-full min-w-0 max-w-full box-border px-3 py-2 text-xs bg-[#FAF7EE] border-2 border-black rounded-2xl focus:outline-none focus:bg-white font-bold text-black"
             />
           </div>
 
@@ -254,64 +264,77 @@ export const AddChildModal: React.FC<AddChildModalProps> = ({
             </button>
           </div>
 
-          {/* /* Birth Date & Time */ */}
-<div className="flex flex-col sm:flex-row gap-3">
-  <div className="w-full sm:w-1/2">
-    <label className="block text-xs font-black text-black mb-1 flex items-center gap-1">
-      <Calendar className="w-3 h-3 text-black stroke-[2.5] shrink-0" />
-      <span className="truncate">{isKh ? 'ថ្ងៃខែឆ្នាំកំណើត' : 'Date of birth'}</span>
-    </label>
-    <input
-      type="date"
-      required
-      value={birthDate}
-      onChange={(e) => setBirthDate(e.target.value)}
-      className="w-full h-11 px-2 text-sm bg-[#FAF7EE] border-2 border-black rounded-xl focus:outline-none focus:bg-white font-semibold text-black"
-    />
-  </div>
-  <div className="w-full sm:w-1/2">
-    <label className="block text-xs font-black text-black mb-1 flex items-center gap-1">
-      <Clock className="w-3 h-3 text-black stroke-[2.5] shrink-0" />
-      <span className="truncate">{isKh ? 'ម៉ោងកំណើត' : 'Time of birth'}</span>
-    </label>
-    <input
-      type="time"
-      value={birthTime}
-      onChange={(e) => setBirthTime(e.target.value)}
-      className="w-full h-11 px-2 text-sm bg-[#FAF7EE] border-2 border-black rounded-xl focus:outline-none focus:bg-white font-semibold text-black"
-    />
-  </div>
-</div>
-
-
-          {/* Birth Date & Time
-          <div className="flex flex-col sm:flex-row gap-2">
-            <div className="min-w-0">
+          {/* Birth Date & Time Section */}
+          <div className="w-full space-y-3">
+            {/* Date of Birth */}
+            <div>
               <label className="block text-xs font-black text-black mb-1 flex items-center gap-1">
-                <Calendar className="w-full h-2.5 text-black stroke-[2.5] shrink-0" />
-                <span className="truncate">{isKh ? 'ថ្ងៃខែឆ្នាំកំណើត' : 'Date of birth'}</span>
+                <Calendar className="w-3.5 h-3.5 text-black stroke-[2.5] shrink-0" />
+                <span>{isKh ? 'ថ្ងៃខែឆ្នាំកំណើត' : 'Date of birth'}</span>
               </label>
-              <input
-                type="date"
-                required
-                value={birthDate}
-                onChange={(e) => setBirthDate(e.target.value)}
-                className="w-full min-w-0 max-w-full box-border px-2 py-1.5 text-xs bg-[#FAF7EE] border-2 border-black rounded-2xl focus:outline-none focus:bg-white font-bold text-black"
-              />
+              <div className="relative w-full min-w-0 max-w-full group">
+                <div className="w-full min-w-0 max-w-full box-border px-3 py-2 text-xs bg-[#FAF7EE] border-2 border-black rounded-2xl font-bold text-black flex items-center justify-between pointer-events-none group-focus-within:bg-white group-focus-within:ring-2 group-focus-within:ring-black">
+                  <span className={birthDate ? 'text-black font-bold' : 'text-stone-400 font-bold'}>
+                    {birthDate ? formatToDDMMYYYY(birthDate) : 'dd/mm/yyyy'}
+                  </span>
+                  <Calendar className="w-4 h-4 text-black stroke-[2.5] shrink-0 ml-2" />
+                </div>
+                <input
+                  type="date"
+                  required
+                  value={birthDate}
+                  onChange={(e) => setBirthDate(e.target.value)}
+                  onClick={(e) => {
+                    try {
+                      (e.currentTarget as any).showPicker?.();
+                    } catch {}
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown') {
+                      try {
+                        (e.currentTarget as any).showPicker?.();
+                      } catch {}
+                    }
+                  }}
+                  className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10 text-[16px]"
+                />
+              </div>
             </div>
-            <div className="min-w-0">
-              <label className="block text-xs font-black text-black mb-1 flex items-center gap-1">
-                <Clock className="w-2.5 h-2.5 text-black stroke-[2.5] shrink-0" />
+
+            {/* Time of Birth */}
+            <div>
+              <label className="text-xs font-black text-black mb-1 flex items-center gap-1">
+                <Clock className="w-3.5 h-3.5 text-black stroke-[2.5] shrink-0" />
                 <span className="truncate">{isKh ? 'ម៉ោងកំណើត' : 'Time of birth'}</span>
               </label>
-              <input
-                type="time"
-                value={birthTime}
-                onChange={(e) => setBirthTime(e.target.value)}
-                className="w-full min-w-0 max-w-full box-border px-2 py-1.5 text-xs bg-[#FAF7EE] border-2 border-black rounded-2xl focus:outline-none focus:bg-white font-bold text-black"
-              />
+              <div className="relative w-full min-w-0 max-w-full group">
+                <div className="w-full min-w-0 max-w-full box-border px-3 py-2 text-xs bg-[#FAF7EE] border-2 border-black rounded-2xl font-bold text-black flex items-center justify-between pointer-events-none group-focus-within:bg-white group-focus-within:ring-2 group-focus-within:ring-black">
+                  <span className={birthTime ? 'text-black font-bold' : 'text-stone-400 font-bold'}>
+                    {birthTime || '--:--'}
+                  </span>
+                  <Clock className="w-4 h-4 text-black stroke-[2.5] shrink-0 ml-2" />
+                </div>
+                <input
+                  type="time"
+                  value={birthTime}
+                  onChange={(e) => setBirthTime(e.target.value)}
+                  onClick={(e) => {
+                    try {
+                      (e.currentTarget as any).showPicker?.();
+                    } catch {}
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown') {
+                      try {
+                        (e.currentTarget as any).showPicker?.();
+                      } catch {}
+                    }
+                  }}
+                  className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10 text-[16px]"
+                />
+              </div>
             </div>
-          </div> */}
+          </div>
 
           <div ref={hospitalDropdownRef} className="relative">
             <label className="block text-xs font-black text-black mb-1 flex items-center gap-1">

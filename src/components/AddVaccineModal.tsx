@@ -12,6 +12,16 @@ interface AddVaccineModalProps {
   onSave: (child: Child, newVaccine: VaccineDose) => void;
 }
 
+const formatToDDMMYYYY = (isoDate?: string): string => {
+  if (!isoDate) return '';
+  const parts = isoDate.split('-');
+  if (parts.length === 3 && parts[0].length === 4) {
+    const [y, m, d] = parts;
+    return `${d.padStart(2, '0')}/${m.padStart(2, '0')}/${y}`;
+  }
+  return isoDate;
+};
+
 export const AddVaccineModal: React.FC<AddVaccineModalProps> = ({
   child,
   language,
@@ -150,45 +160,67 @@ export const AddVaccineModal: React.FC<AddVaccineModalProps> = ({
           </div>
 
           {/* Date Input (Administered Date or Due Date) */}
-          <div>
-            <label className="block text-xs font-black text-black mb-1 flex items-center gap-1">
-              <Calendar className="w-3.5 h-3.5 text-black stroke-[2.5]" />
-              <span>{isCompleted ? (isKh ? 'កាលបរិច្ឆេទចាក់' : 'Administered Date') : (isKh ? 'ថ្ងៃកំណត់ចាក់' : 'Due Date')}</span>
-            </label>
-            <input
-              type="date"
-              required
-              value={isCompleted ? completedDate : dueDate}
-              onChange={(e) => {
-                if (isCompleted) {
-                  setCompletedDate(e.target.value);
-                } else {
-                  setDueDate(e.target.value);
-                }
-              }}
-              className="w-full min-w-0 max-w-full box-border px-3 py-2 bg-[#FAF7EE] border-2 border-black rounded-2xl text-black text-xs font-bold focus:outline-none focus:bg-white"
-            />
-          </div>
+          <div className="w-full min-w-0 max-w-full">
+            <div>
+              <label className="block text-xs font-black text-black mb-1 flex items-center gap-1.5">
+                <Calendar className="w-3.5 h-3.5 text-black stroke-[2.5]" />
+                <span>{isCompleted ? (isKh ? 'កាលបរិច្ឆេទចាក់' : 'Administered Date') : (isKh ? 'ថ្ងៃកំណត់ចាក់' : 'Due Date')}</span>
+              </label>
+              <div className="relative w-full min-w-0 max-w-full group">
+                <div className="w-full min-w-0 max-w-full box-border px-3 py-2 text-xs bg-[#FAF7EE] border-2 border-black rounded-2xl font-bold text-black flex items-center justify-between pointer-events-none group-focus-within:bg-white group-focus-within:ring-2 group-focus-within:ring-black">
+                  <span className={(isCompleted ? completedDate : dueDate) ? 'text-black font-bold' : 'text-stone-400 font-bold'}>
+                    {(isCompleted ? completedDate : dueDate) ? formatToDDMMYYYY(isCompleted ? completedDate : dueDate) : 'dd/mm/yyyy'}
+                  </span>
+                  <Calendar className="w-4 h-4 text-black stroke-[2.5] shrink-0 ml-2" />
+                </div>
+                <input
+                  type="date"
+                  required
+                  value={isCompleted ? completedDate : dueDate}
+                  onChange={(e) => {
+                    if (isCompleted) {
+                      setCompletedDate(e.target.value);
+                    } else {
+                      setDueDate(e.target.value);
+                    }
+                  }}
+                  onClick={(e) => {
+                    try {
+                      (e.currentTarget as any).showPicker?.();
+                    } catch {}
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown') {
+                      try {
+                        (e.currentTarget as any).showPicker?.();
+                      } catch {}
+                    }
+                  }}
+                  className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10 text-[16px]"
+                />
+              </div>
+            </div>
 
-          {/* Where vaccine was taken at / Hospital / Health Center */}
-          <div>
-            <label className="block text-xs font-black text-black mb-1 flex items-center gap-1">
-              <Building2 className="w-2.5 h-2.5 text-black stroke-[2.5] shrink-0 " />
-              <span>{isKh ? 'ទីកន្លែងចាក់ថ្នាំ / មន្ទីរពេទ្យ' : 'Where Vaccine Was Taken (Hospital / Clinic)'}</span>
-            </label>
-            <input
-              type="text"
-              list="custom-vaccine-hospitals"
-              value={hospital}
-              onChange={(e) => setHospital(e.target.value)}
-              placeholder={isKh ? 'ឧ. មន្ទីរពេទ្យកុមារជាតិ, មណ្ឌលសុខភាព...' : 'e.g. National Pediatric Hospital, Kantha Bopha...'}
-              className="w-full px-3 py-2 bg-[#FAF7EE] border-2 border-black rounded-2xl text-black text-xs font-bold focus:outline-none focus:bg-white"
-            />
-            <datalist id="custom-vaccine-hospitals">
-              {CAMBODIAN_HOSPITALS.map((h, idx) => (
-                <option key={idx} value={isKh ? h.kh : h.en} />
-              ))}
-            </datalist>
+            {/* Where vaccine was taken at / Hospital / Health Center */}
+            <div className="w-full min-w-0 max-w-full mt-3">
+              <label className="block text-xs font-black text-black mb-1 flex items-center gap-1">
+                <Building2 className="w-2.5 h-2.5 text-black stroke-[2.5] shrink-0 " />
+                <span>{isKh ? 'ទីកន្លែងចាក់ថ្នាំ / មន្ទីរពេទ្យ' : 'Where Vaccine Was Taken (Hospital / Clinic)'}</span>
+              </label>
+              <input
+                type="text"
+                list="custom-vaccine-hospitals"
+                value={hospital}
+                onChange={(e) => setHospital(e.target.value)}
+                placeholder={isKh ? 'ឧ. មន្ទីរពេទ្យកុមារជាតិ, មណ្ឌលសុខភាព...' : 'e.g. National Pediatric Hospital, Kantha Bopha...'}
+                className="w-full px-3 py-2 bg-[#FAF7EE] border-2 border-black rounded-2xl text-black text-xs font-bold focus:outline-none focus:bg-white"
+              />
+              <datalist id="custom-vaccine-hospitals">
+                {CAMBODIAN_HOSPITALS.map((h, idx) => (
+                  <option key={idx} value={isKh ? h.kh : h.en} />
+                ))}
+              </datalist>
+            </div>
           </div>
 
           <div>
