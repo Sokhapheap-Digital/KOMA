@@ -3,6 +3,7 @@ import { X, Phone, Camera, LogOut } from 'lucide-react';
 import { Language, ParentProfile } from '../types';
 import { translations } from '../data/translations';
 import { compressImage } from '../lib/imageUtils';
+import { clearTokens } from '../apiClient';
 
 interface EditParentModalProps {
   parent: ParentProfile;
@@ -238,7 +239,8 @@ export const EditParentModal: React.FC<EditParentModalProps> = ({
                   onClick={() => {
                     setShowLogoutConfirm(false);
                     onClose();
-                    onLogout?.();
+                    clearTokens();
+                      onLogout?.();
                   }}
                   className="flex-1 py-2 text-xs font-black text-white bg-[#EE6748] hover:bg-[#E05333] rounded-xl border-2 border-black shadow-xs active:translate-y-0.5 transition-all cursor-pointer"
                 >

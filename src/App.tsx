@@ -23,6 +23,7 @@ import { ChangePasswordModal } from './components/ChangePasswordModal';
 import { AddVaccineModal } from './components/AddVaccineModal';
 import { LoginView } from './components/LoginView';
 import { QuickActionsModal } from './components/QuickActionsModal';
+import { getParentProfile, fetchChildren, completeVaccine, uncompleteVaccine, addCustomVaccine, addGrowth } from './apiClient';
 
 const LOCAL_STORAGE_CHILDREN_KEY = 'koma_cambodia_children_v2';
 const LOCAL_STORAGE_PARENT_KEY = 'koma_cambodia_parent_v2';
@@ -228,7 +229,64 @@ export default function App() {
   };
 
   // Confirm completing vaccination with hospital & date
-  const handleSaveCompletedVaccine = (
+  const handleSaveCompletedVaccine = async (
+  administeredDate: string,
+  hospital: string,
+  lotNumber?: string,
+  notes?: string,
+  targetChildId?: string,
+  targetVaccineId?: string,
+  markIncomplete?: boolean
+) => {
+  if (!completingVaccine) return;
+  const childId = targetChildId || completingVaccine.child.id;
+  const vaccineId = targetVaccineId || completingVaccine.vaccine?.id;
+  try {
+    if (markIncomplete) {
+      await uncompleteVaccine(childId, vaccineId!);
+    } else {
+      await completeVaccine(childId, vaccineId!, {
+        completedDate: administeredDate,
+        hospital,
+        lotNumber: lotNumber?.trim() || undefined,
+        notes: notes?.trim() || undefined,
+      });
+    }
+    // Optimistically update UI
+    setChildrenList((prevList) =>
+      prevList.map((c) => {
+        if (c.id !== childId) return c;
+        const updatedVaccines = (c.vaccines || []).map((v) => {
+          if (v.id !== vaccineId) return v;
+          if (markIncomplete) {
+            return {
+              ...v,
+              isCompleted: false,
+              completedDate: undefined,
+              hospital: undefined,
+              lotNumber: undefined,
+              notes: undefined,
+            };
+          }
+          return {
+            ...v,
+            isCompleted: true,
+            completedDate: administeredDate,
+            hospital,
+            lotNumber: lotNumber?.trim() || undefined,
+            notes: notes?.trim() || undefined,
+          };
+        });
+        return { ...c, vaccines: updatedVaccines };
+      })
+    );
+    setCompletingVaccine(null);
+  } catch (e) {
+    console.error('Failed to save vaccine completion:', e);
+    setErrorMsg('Failed to save vaccine data');
+    setError(true);
+  }
+};
     administeredDate: string,
     hospital: string,
     lotNumber?: string,
@@ -369,6 +427,21 @@ export default function App() {
           }));
           setIsDemoMode(false);
           localStorage.removeItem(LOCAL_STORAGE_IS_DEMO_KEY);
+          // After successful Telegram login, load data from backend
+          const initData = async () => {
+            try {
+              const [profile, children] = await Promise.all([
+                getParentProfile(),
+                fetchChildren(),
+              ]);
+              setParent(profile);
+              setChildrenList(children);
+              setSelectedChildId(children[0]?.id || '');
+            } catch (e) {
+              console.error('Failed to load initial data:', e);
+            }
+          };
+          initData();
           setIsLoggedIn(true);
         }}
         onLoginSuccess={(email, password, parentNameEn, parentNameKh) => {

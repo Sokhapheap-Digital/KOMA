@@ -52,16 +52,8 @@ export const LoginView: React.FC<LoginViewProps> = ({
       setError(false);
       setIsTelegramLoading(true);
       try {
-        const response = await fetch('/api/telegram-auth', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(telegramUser),
-        });
-        const result: { user?: TelegramUser; error?: string } = await response.json();
-        if (!response.ok || !result.user) {
-          throw new Error(result.error || 'Telegram sign-in could not be verified.');
-        }
-        telegramLoginRef.current(result.user);
+        const profile = await loginWithTelegram(telegramUser);
+        telegramLoginRef.current(profile);
       } catch (error) {
         console.error('Telegram sign-in failed:', error);
         setErrorMsg(isKh
