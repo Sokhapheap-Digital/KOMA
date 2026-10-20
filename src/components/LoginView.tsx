@@ -196,7 +196,7 @@ useEffect(() => {
               id="telegram-login-widget"
               className="inline-flex justify-center items-center min-h-10 rounded-[20px] overflow-hidden bg-transparent"
               aria-busy={isTelegramLoading}
-            />
+            ></div>
             {isTelegramLoading && (
               <p className="text-xs text-stone-500 mt-2 font-bold">
                 {isKh ? 'កំពុងផ្ទៀងផ្ទាត់ Telegram...' : 'Verifying Telegram sign-in...'}
