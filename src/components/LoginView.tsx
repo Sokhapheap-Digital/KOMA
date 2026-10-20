@@ -47,7 +47,8 @@ export const LoginView: React.FC<LoginViewProps> = ({
     };
   }, [isLangOpen]);
 
-  useEffect(() => {
+    console.log('[LoginView] Registering Telegram widget');
+    console.log('[LoginView] Bot username:', 'koma_login_bot');
     const handleTelegramAuth = async (telegramUser: TelegramUser) => {
       setError(false);
       setIsTelegramLoading(true);
