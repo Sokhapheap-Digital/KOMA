@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { Language, TelegramUser } from '../types';
 import { Shield, ChevronDown, Check } from 'lucide-react';
 import { CambodiaFlag, EnglishFlag } from './FlagIcons';
+import { KidMascot } from './KidMascot';
 import { loginWithTelegram } from '../apiClient';
 
 interface LoginViewProps {
