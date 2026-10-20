@@ -30,8 +30,6 @@ export const LoginView: React.FC<LoginViewProps> = ({
   const [isTelegramLoading, setIsTelegramLoading] = useState(false);
   const [isLangOpen, setIsLangOpen] = useState(false);
   const langRef = useRef<HTMLDivElement>(null);
-  const telegramLoginRef = useRef(onTelegramLoginSuccess);
-  telegramLoginRef.current = onTelegramLoginSuccess;
   const isKh = language === 'kh';
 
   useEffect(() => {
@@ -55,7 +53,7 @@ useEffect(() => {
       setIsTelegramLoading(true);
       try {
         const profile = await loginWithTelegram(telegramUser);
-        telegramLoginRef.current(profile);
+        onTelegramLoginSuccess(profile);
       } catch (error) {
         console.error('Telegram sign-in failed:', error);
         setErrorMsg(isKh
