@@ -287,8 +287,8 @@ export default function App() {
     setError(true);
   }
 };
-    administeredDate: string,
-    hospital: string,
+
+
     lotNumber?: string,
     notes?: string,
     targetChildId?: string,
