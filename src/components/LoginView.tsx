@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { Language, TelegramUser } from '../types';
 import { Shield, ChevronDown, Check } from 'lucide-react';
 import { CambodiaFlag, EnglishFlag } from './FlagIcons';
-import { KidMascot } from './KidMascot';
+import { loginWithTelegram } from '../apiClient';
 
 interface LoginViewProps {
   language: Language;
@@ -46,7 +46,7 @@ export const LoginView: React.FC<LoginViewProps> = ({
       document.removeEventListener('mousedown', handleClickOutside);
     };
   }, [isLangOpen]);
-
+useEffect(() => {
     console.log('[LoginView] Registering Telegram widget');
     console.log('[LoginView] Bot username:', 'koma_login_bot');
     const handleTelegramAuth = async (telegramUser: TelegramUser) => {
