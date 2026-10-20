@@ -32,7 +32,7 @@ const LOCAL_STORAGE_PASSWORD_KEY = 'koma_cambodia_pass_v2';
 const LOCAL_STORAGE_IS_DEMO_KEY = 'koma_cambodia_is_demo_v2';
 
 export default function App() {
-  // 1. Language state: Khmer (default or stored) / English
+  // 1. Language state: Khmer / English
   const [language, setLanguage] = useState<Language>(() => {
     const savedLang = localStorage.getItem(LOCAL_STORAGE_LANG_KEY);
     return savedLang === 'kh' || savedLang === 'en' ? savedLang : 'en';
@@ -44,7 +44,6 @@ export default function App() {
     if (saved) {
       try {
         const parsed = JSON.parse(saved);
-        // Clear dummy or legacy parent data automatically
         if ((!parsed.email && !parsed.telegramId) || parsed.email?.endsWith('.edu.kh') || parsed.photoUrl?.startsWith('/')) {
           localStorage.removeItem(LOCAL_STORAGE_PARENT_KEY);
           return DEFAULT_PARENT;
@@ -61,14 +60,13 @@ export default function App() {
     return DEFAULT_PARENT;
   });
 
-  // 3. Children list state (ordered from older to younger by default)
+  // 3. Children list state
   const [childrenList, setChildrenList] = useState<Child[]>(() => {
     const saved = localStorage.getItem(LOCAL_STORAGE_CHILDREN_KEY);
     if (saved) {
       try {
         const parsed = JSON.parse(saved);
         if (Array.isArray(parsed) && parsed.length > 0) {
-          // Clear dummy/demo data automatically
           if (parsed.some((c: Child) => c.id === 'child-keang' || c.name === 'Keang' || c.id === 'demo-child-1' || c.id === 'demo-child-2')) {
             localStorage.removeItem(LOCAL_STORAGE_CHILDREN_KEY);
             return [];
@@ -87,7 +85,7 @@ export default function App() {
     return childrenList[0]?.id || '';
   });
 
-  // Active tab (home, kid, calendar, tips, settings)
+  // Active tab
   const [activeTab, setActiveTab] = useState<TabType>('home');
 
   // App Password state
@@ -95,7 +93,7 @@ export default function App() {
     return localStorage.getItem(LOCAL_STORAGE_PASSWORD_KEY) || '1234';
   });
 
-  // Login authentication state (defaults to false so login page shows first)
+  // Login authentication state
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [isDemoMode, setIsDemoMode] = useState<boolean>(() => {
     return localStorage.getItem(LOCAL_STORAGE_IS_DEMO_KEY) === 'true';
@@ -188,26 +186,22 @@ export default function App() {
     }
   }, [appPassword]);
 
-  // Requirement: Check child's birthday on app open!
-  // "Additionally, the app records each child's birthday, displaying a birthday cake animation with wishes for the child's happiness and safety whenever parents open the app on that day."
+  // Check child's birthday on app load
   useEffect(() => {
     const today = new Date();
     const bdayKid = childrenList.find((c) => isBirthdayToday(c.birthDate, today));
     if (bdayKid) {
-      // Show birthday celebration automatically on app open!
       setBirthdayChild(bdayKid);
     }
   }, []);
 
-  // Handler to switch language
   const handleLanguageChange = (newLang: Language) => {
     setLanguage(newLang);
   };
 
-  // Selected child object
   const activeChild = childrenList.find((c) => c.id === selectedChildId) || childrenList[0];
 
-  // Calculate total appointments due within 1 week (remind 1 week before)
+  // Calculate total appointments due within 1 week
   const now = new Date();
   let due1WeekCount = 0;
   childrenList.forEach((c) => {
@@ -223,109 +217,66 @@ export default function App() {
     });
   });
 
-  // Handle checking/completing a vaccine
   const handleTriggerCheckVaccine = (child: Child, vaccine: VaccineDose) => {
     setCompletingVaccine({ child, vaccine });
   };
 
   // Confirm completing vaccination with hospital & date
   const handleSaveCompletedVaccine = async (
-  administeredDate: string,
-  hospital: string,
-  lotNumber?: string,
-  notes?: string,
-  targetChildId?: string,
-  targetVaccineId?: string,
-  markIncomplete?: boolean
-) => {
-  if (!completingVaccine) return;
-  const childId = targetChildId || completingVaccine.child.id;
-  const vaccineId = targetVaccineId || completingVaccine.vaccine?.id;
-  try {
-    if (markIncomplete) {
-      await uncompleteVaccine(childId, vaccineId!);
-    } else {
-      await completeVaccine(childId, vaccineId!, {
-        completedDate: administeredDate,
-        hospital,
-        lotNumber: lotNumber?.trim() || undefined,
-        notes: notes?.trim() || undefined,
-      });
-    }
-    // Optimistically update UI
-    setChildrenList((prevList) =>
-      prevList.map((c) => {
-        if (c.id !== childId) return c;
-        const updatedVaccines = (c.vaccines || []).map((v) => {
-          if (v.id !== vaccineId) return v;
-          if (markIncomplete) {
-            return {
-              ...v,
-              isCompleted: false,
-              completedDate: undefined,
-              hospital: undefined,
-              lotNumber: undefined,
-              notes: undefined,
-            };
-          }
-          return {
-            ...v,
-            isCompleted: true,
-            completedDate: administeredDate,
-            hospital,
-            lotNumber: lotNumber?.trim() || undefined,
-            notes: notes?.trim() || undefined,
-          };
-        });
-        return { ...c, vaccines: updatedVaccines };
-      })
-    );
-    setCompletingVaccine(null);
-  } catch (e) {
-    console.error('Failed to save vaccine completion:', e);
-    setErrorMsg('Failed to save vaccine data');
-    setError(true);
-  }
-};
-
-
+    administeredDate: string,
+    hospital: string,
+    lotNumber?: string,
+    notes?: string,
+    targetChildId?: string,
+    targetVaccineId?: string,
+    markIncomplete?: boolean
+  ) => {
     if (!completingVaccine) return;
-
     const childId = targetChildId || completingVaccine.child.id;
     const vaccineId = targetVaccineId || completingVaccine.vaccine?.id;
-
-    setChildrenList((prevList) => {
-      return prevList.map((c) => {
-        if (c.id !== childId) return c;
-        const updatedVaccines = (c.vaccines || []).map((v) => {
-          if (v.id !== vaccineId) return v;
-          if (markIncomplete) {
+    try {
+      if (markIncomplete) {
+        await uncompleteVaccine(childId, vaccineId!);
+      } else {
+        await completeVaccine(childId, vaccineId!, {
+          completedDate: administeredDate,
+          hospital,
+          lotNumber: lotNumber?.trim() || undefined,
+          notes: notes?.trim() || undefined,
+        });
+      }
+      // Update UI state
+      setChildrenList((prevList) =>
+        prevList.map((c) => {
+          if (c.id !== childId) return c;
+          const updatedVaccines = (c.vaccines || []).map((v) => {
+            if (v.id !== vaccineId) return v;
+            if (markIncomplete) {
+              return {
+                ...v,
+                isCompleted: false,
+                completedDate: undefined,
+                hospital: undefined,
+                lotNumber: undefined,
+                notes: undefined,
+              };
+            }
             return {
               ...v,
-              isCompleted: false,
-              completedDate: undefined,
-              hospital: undefined,
-              lotNumber: undefined,
-              notes: undefined,
+              isCompleted: true,
+              completedDate: administeredDate,
+              hospital,
+              lotNumber: lotNumber?.trim() || undefined,
+              notes: notes?.trim() || undefined,
             };
-          }
-          return {
-            ...v,
-            isCompleted: true,
-            completedDate: administeredDate,
-            hospital,
-            lotNumber: lotNumber?.trim() || undefined,
-            notes: notes?.trim() || undefined,
-          };
-        });
-        return {
-          ...c,
-          vaccines: updatedVaccines,
-        };
-      });
-    });
-
-    setCompletingVaccine(null);
+          });
+          return { ...c, vaccines: updatedVaccines };
+        })
+      );
+      setCompletingVaccine(null);
+    } catch (e) {
+      console.error('Failed to save vaccine completion:', e);
+    }
   };
 
   // Add new child
@@ -421,7 +372,6 @@ export default function App() {
           }));
           setIsDemoMode(false);
           localStorage.removeItem(LOCAL_STORAGE_IS_DEMO_KEY);
-          // After successful Telegram login, load data from backend
           const initData = async () => {
             try {
               const [profile, children] = await Promise.all([
@@ -464,11 +414,8 @@ export default function App() {
 
   return (
     <div className="fixed inset-0 w-full h-full bg-[#FAF7EE] flex justify-center selection:bg-[#FABE2C]/30 overflow-hidden">
-      {/* Outer Responsive Wrapper */}
       <div className="relative w-full max-w-md sm:max-w-lg md:max-w-xl h-full overflow-hidden flex flex-col">
-        {/* Main Phone/App Container */}
         <div className="w-full h-full bg-[#FAF7EE] flex flex-col shadow-2xl relative border-x-2 border-black/10 z-20 overflow-hidden">
-          {/* Top Header */}
           <Header
             language={language}
             onLanguageChange={handleLanguageChange}
@@ -479,7 +426,6 @@ export default function App() {
             titleBadge={activeTab === 'kid' && activeChild ? getChildName(activeChild, language) : undefined}
           />
 
-          {/* Main Content Body */}
           <main className="flex-1 overflow-y-auto overflow-x-hidden w-full min-w-0 overscroll-contain">
             {activeTab === 'home' && (
               <HomeView
@@ -561,7 +507,6 @@ export default function App() {
             )}
           </main>
 
-          {/* Bottom Navigation */}
           <Navigation
             activeTab={activeTab}
             onTabChange={(tab) => setActiveTab(tab)}
@@ -578,7 +523,6 @@ export default function App() {
         </div>
       </div>
 
-      {/* Help & Hotlines Modal (opened via Help in drawer) */}
       {isHelpModalOpen && (
         <HelpModal
           language={language}
@@ -586,147 +530,135 @@ export default function App() {
         />
       )}
 
-        {/* Modals */}
-        {/* 1. Birthday Modal matching wireframe Screen 2 */}
-        {birthdayChild && (
-          <BirthdayModal
-            child={birthdayChild}
-            language={language}
-            onClose={() => setBirthdayChild(null)}
-          />
-        )}
-
-        {/* 2. Vaccine Completion Confirmation Modal matching wireframe annotation */}
-        {completingVaccine && (
-          <CompletionConfirmModal
-            child={completingVaccine.child}
-            vaccine={completingVaccine.vaccine}
-            allChildren={completingVaccine.fromQuickActions ? childrenList : undefined}
-            language={language}
-            onConfirm={handleSaveCompletedVaccine}
-            onClose={() => setCompletingVaccine(null)}
-          />
-        )}
-
-        {/* 3. Physical MOH Child Health Record Book */}
-        {physicalBookletChild && (
-          <PhysicalBookletModal
-            child={physicalBookletChild}
-            language={language}
-            onClose={() => setPhysicalBookletChild(null)}
-          />
-        )}
-
-        {/* 4. Add Child Registration Modal */}
-        {isAddChildOpen && (
-          <AddChildModal
-            language={language}
-            onSave={handleSaveNewChild}
-            onClose={() => setIsAddChildOpen(false)}
-          />
-        )}
-
-        {/* 5. Edit Child Modal */}
-        {editingChild && (
-          <EditChildModal
-            child={editingChild}
-            language={language}
-            onSave={handleUpdateChild}
-            onDelete={handleDeleteChild}
-            onClose={() => setEditingChild(null)}
-          />
-        )}
-
-        {/* 6. Edit Parent Profile Modal */}
-        {isEditParentOpen && (
-          <EditParentModal
-            parent={parent}
-            language={language}
-            onSave={(updated) => {
-              setParent(updated);
-              setIsEditParentOpen(false);
-            }}
-            onClose={() => setIsEditParentOpen(false)}
-            onLogout={() => {
-              setIsDemoMode(false);
-              localStorage.removeItem(LOCAL_STORAGE_IS_DEMO_KEY);
-              setIsLoggedIn(false);
-              setActiveTab('home');
-              setIsEditParentOpen(false);
-            }}
-          />
-        )}
-
-        {/* 7. Add Growth Record Modal */}
-        {growthRecordingChild && (
-          <AddGrowthModal
-            child={growthRecordingChild}
-            allChildren={childrenList}
-            language={language}
-            onSave={handleSaveGrowthRecord}
-            onClose={() => setGrowthRecordingChild(null)}
-          />
-        )}
-
-        {/* 8. Change Password Modal */}
-        {isChangePasswordOpen && (
-          <ChangePasswordModal
-            language={language}
-            currentSavedPassword={appPassword}
-            onSavePassword={(newPass) => {
-              setAppPassword(newPass);
-            }}
-            onClose={() => setIsChangePasswordOpen(false)}
-          />
-        )}
-
-        {/* 9. Add Custom Vaccine Modal */}
-        {addingVaccineChild && (
-          <AddVaccineModal
-            child={addingVaccineChild}
-            language={language}
-            onSave={handleSaveNewVaccine}
-            onClose={() => setAddingVaccineChild(null)}
-          />
-        )}
-
-        {/* 10. Quick Actions Modal matching Image 4 */}
-        {activeChild && (
-          <QuickActionsModal
-            isOpen={isQuickActionsOpen}
-            onClose={() => setIsQuickActionsOpen(false)}
-            activeChild={activeChild}
-            language={language}
-            onRecordVaccine={() => {
-              const targetChild = activeChild || childrenList[0];
-              if (!targetChild) return;
-              const pendingVac =
-                targetChild.vaccines?.find((v) => !v.isCompleted) ||
-                targetChild.vaccines?.[0];
-              setCompletingVaccine({
-                child: targetChild,
-                vaccine: pendingVac,
-                fromQuickActions: true,
-              });
-            }}
-            onRecordGrowth={() => {
-              const targetChild = activeChild || childrenList[0];
-              if (targetChild) setGrowthRecordingChild(targetChild);
-            }}
-            onOpenBooklet={() => {
-              const targetChild = activeChild || childrenList[0];
-              if (targetChild) setPhysicalBookletChild(targetChild);
-            }}
-            onEmergencyHotline={() => setIsEmergencyHotlineOpen(true)}
-          />
-        )}
-
-        {/* 11. Emergency Hotline Modal */}
-        <EmergencyHotlineModal
-          isOpen={isEmergencyHotlineOpen}
-          onClose={() => setIsEmergencyHotlineOpen(false)}
+      {birthdayChild && (
+        <BirthdayModal
+          child={birthdayChild}
           language={language}
+          onClose={() => setBirthdayChild(null)}
         />
-      </div>
-    );
+      )}
+
+      {completingVaccine && (
+        <CompletionConfirmModal
+          child={completingVaccine.child}
+          vaccine={completingVaccine.vaccine}
+          allChildren={completingVaccine.fromQuickActions ? childrenList : undefined}
+          language={language}
+          onConfirm={handleSaveCompletedVaccine}
+          onClose={() => setCompletingVaccine(null)}
+        />
+      )}
+
+      {physicalBookletChild && (
+        <PhysicalBookletModal
+          child={physicalBookletChild}
+          language={language}
+          onClose={() => setPhysicalBookletChild(null)}
+        />
+      )}
+
+      {isAddChildOpen && (
+        <AddChildModal
+          language={language}
+          onSave={handleSaveNewChild}
+          onClose={() => setIsAddChildOpen(false)}
+        />
+      )}
+
+      {editingChild && (
+        <EditChildModal
+          child={editingChild}
+          language={language}
+          onSave={handleUpdateChild}
+          onDelete={handleDeleteChild}
+          onClose={() => setEditingChild(null)}
+        />
+      )}
+
+      {isEditParentOpen && (
+        <EditParentModal
+          parent={parent}
+          language={language}
+          onSave={(updated) => {
+            setParent(updated);
+            setIsEditParentOpen(false);
+          }}
+          onClose={() => setIsEditParentOpen(false)}
+          onLogout={() => {
+            setIsDemoMode(false);
+            localStorage.removeItem(LOCAL_STORAGE_IS_DEMO_KEY);
+            setIsLoggedIn(false);
+            setActiveTab('home');
+            setIsEditParentOpen(false);
+          }}
+        />
+      )}
+
+      {growthRecordingChild && (
+        <AddGrowthModal
+          child={growthRecordingChild}
+          allChildren={childrenList}
+          language={language}
+          onSave={handleSaveGrowthRecord}
+          onClose={() => setGrowthRecordingChild(null)}
+        />
+      )}
+
+      {isChangePasswordOpen && (
+        <ChangePasswordModal
+          language={language}
+          currentSavedPassword={appPassword}
+          onSavePassword={(newPass) => {
+            setAppPassword(newPass);
+          }}
+          onClose={() => setIsChangePasswordOpen(false)}
+        />
+      )}
+
+      {addingVaccineChild && (
+        <AddVaccineModal
+          child={addingVaccineChild}
+          language={language}
+          onSave={handleSaveNewVaccine}
+          onClose={() => setAddingVaccineChild(null)}
+        />
+      )}
+
+      {activeChild && (
+        <QuickActionsModal
+          isOpen={isQuickActionsOpen}
+          onClose={() => setIsQuickActionsOpen(false)}
+          activeChild={activeChild}
+          language={language}
+          onRecordVaccine={() => {
+            const targetChild = activeChild || childrenList[0];
+            if (!targetChild) return;
+            const pendingVac =
+              targetChild.vaccines?.find((v) => !v.isCompleted) ||
+              targetChild.vaccines?.[0];
+            setCompletingVaccine({
+              child: targetChild,
+              vaccine: pendingVac,
+              fromQuickActions: true,
+            });
+          }}
+          onRecordGrowth={() => {
+            const targetChild = activeChild || childrenList[0];
+            if (targetChild) setGrowthRecordingChild(targetChild);
+          }}
+          onOpenBooklet={() => {
+            const targetChild = activeChild || childrenList[0];
+            if (targetChild) setPhysicalBookletChild(targetChild);
+          }}
+          onEmergencyHotline={() => setIsEmergencyHotlineOpen(true)}
+        />
+      )}
+
+      <EmergencyHotlineModal
+        isOpen={isEmergencyHotlineOpen}
+        onClose={() => setIsEmergencyHotlineOpen(false)}
+        language={language}
+      />
+    </div>
+  );
 }
