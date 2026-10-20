@@ -289,12 +289,6 @@ export default function App() {
 };
 
 
-    lotNumber?: string,
-    notes?: string,
-    targetChildId?: string,
-    targetVaccineId?: string,
-    markIncomplete?: boolean
-  ) => {
     if (!completingVaccine) return;
 
     const childId = targetChildId || completingVaccine.child.id;
