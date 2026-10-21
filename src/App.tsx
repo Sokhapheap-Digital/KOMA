@@ -446,48 +446,46 @@ export default function App() {
               />
             )}
 
-            {activeTab === 'kid' && (
-              activeChild ? (
-                <KidView
-                  child={activeChild}
-                  allChildren={childrenList}
-                  onSelectChild={(id) => setSelectedChildId(id)}
-                  onEditKidProfile={(c) => setEditingChild(c)}
-                  onEditKidDetail={(c) => setEditingChild(c)}
-                  onCheckVaccine={handleTriggerCheckVaccine}
-                  onOpenPhysicalCard={(c) => setPhysicalBookletChild(c)}
-                  onAddGrowthRecord={(c) => setGrowthRecordingChild(c)}
-                  onAddVaccine={(c) => setAddingVaccineChild(c)}
-                  language={language}
-                />
-              ) : (
-                <div className="p-4 pt-10 text-center">
-                  <div className="bg-white border-2 border-black rounded-3xl p-6 shadow-sm text-center space-y-3">
-                    <div className="w-16 h-16 rounded-2xl bg-[#FEF3D6] border-2 border-black mx-auto flex items-center justify-center">
-                      <Baby className="w-8 h-8 text-black stroke-[2.2]" />
-                    </div>
-                    <div>
-                      <h3 className="text-base font-black text-black">
-                        {language === 'kh' ? 'មិនទាន់មានទិន្នន័យកុមារនៅឡើយទេ' : 'No children added yet'}
-                      </h3>
-                      <p className="text-xs text-stone-600 font-bold mt-1">
-                        {language === 'kh'
-                          ? 'សូមចុចប៊ូតុងខាងក្រោមដើម្បីបន្ថែមប្រវត្តិរូបកូនរបស់អ្នក'
-                          : 'Add your child profile to view details, vaccines, and growth'}
-                      </p>
-                    </div>
-                    <button
-                      id="btn-add-kid-empty-view"
-                      type="button"
-                      onClick={() => setIsAddChildOpen(true)}
-                      className="inline-flex items-center gap-2 bg-[#FABE2C] hover:bg-[#F5B51B] text-black font-black text-xs px-5 py-2.5 rounded-2xl border-2 border-black shadow-xs active:translate-y-0.5 transition-all cursor-pointer"
-                    >
-                      <Plus className="w-4 h-4 stroke-[3]" />
-                      <span>{language === 'kh' ? 'បន្ថែមទិន្នន័យកូន' : 'Add Child'}</span>
-                    </button>
+            {activeTab === 'kid' && activeChild ? (
+              <KidView
+                child={activeChild}
+                allChildren={childrenList}
+                onSelectChild={(id) => setSelectedChildId(id)}
+                onEditKidProfile={(c) => setEditingChild(c)}
+                onEditKidDetail={(c) => setEditingChild(c)}
+                onCheckVaccine={handleTriggerCheckVaccine}
+                onOpenPhysicalCard={(c) => setPhysicalBookletChild(c)}
+                onAddGrowthRecord={(c) => setGrowthRecordingChild(c)}
+                onAddVaccine={(c) => setAddingVaccineChild(c)}
+                language={language}
+              />
+            ) : (
+              <div className="p-4 pt-10 text-center">
+                <div className="bg-white border-2 border-black rounded-3xl p-6 shadow-sm text-center space-y-3">
+                  <div className="w-16 h-16 rounded-2xl bg-[#FEF3D6] border-2 border-black mx-auto flex items-center justify-center">
+                    <Baby className="w-8 h-8 text-black stroke-[2.2]" />
                   </div>
+                  <div>
+                    <h3 className="text-base font-black text-black">
+                      {language === 'kh' ? 'មិនទាន់មានទិន្នន័យកុមារនៅឡើយទេ' : 'No children added yet'}
+                    </h3>
+                    <p className="text-xs text-stone-600 font-bold mt-1">
+                      {language === 'kh'
+                        ? 'សូមចុចប៊ូតុងខាងក្រៅ​ដើម្បីបន្ថែមប្រវត្តិរូបកូនរបស់អ្នក'
+                        : 'Add your child profile to view details, vaccines, and growth'}
+                    </p>
+                  </div>
+                  <button
+                    id="btn-add-kid-empty-view"
+                    type="button"
+                    onClick={() => setIsAddChildOpen(true)}
+                    className="inline-flex items-center gap-2 bg-[#FABE2C] hover:bg-[#F5B51B] text-black font-black text-xs px-5 py-2.5 rounded-2xl border-2 border-black shadow-xs active:translate-y-0.5 transition-all cursor-pointer"
+                  >
+                    <Plus className="w-4 h-4 stroke-[3]" />
+                    <span>{language === 'kh' ? 'បន្ថែម​ទិន្នន័យ​កូន' : 'Add Child'}</span>
+                  </button>
                 </div>
-              )
+              </div>
             )}
 
             {activeTab === 'calendar' && (
