@@ -420,7 +420,7 @@ export default function App() {
             language={language}
             onLanguageChange={handleLanguageChange}
             parent={parent}
-            activeChild={activeChild}
+            activeChild={activeChild ?? null}
             activeTab={activeTab}
             onAddNewChild={() => setIsAddChildOpen(true)}
             titleBadge={activeTab === 'kid' && activeChild ? getChildName(activeChild, language) : undefined}
