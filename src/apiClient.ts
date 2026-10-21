@@ -43,7 +43,7 @@ export async function apiFetch<T>(path: string, options: RequestInit = {}): Prom
 }
 
 /** Authentication: Telegram payload */
-export async function loginWithTelegram(payload: Record<string, unknown>) {
+export async function loginWithTelegram(payload: any) {
   const result = await apiFetch<{ accessToken: string; refreshToken: string; profile: any }>(
     '/api/v1/auth/telegram',
     {

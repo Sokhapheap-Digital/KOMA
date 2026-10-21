@@ -362,7 +362,7 @@ export default function App() {
       <LoginView
         language={language}
         onLanguageChange={handleLanguageChange}
-        onTelegramLoginSuccess={(user: TelegramUser) => {
+        onTelegramLoginSuccess={async (user: TelegramUser) => {
           setParent((prev) => ({
             ...prev,
             name: [user.first_name, user.last_name].filter(Boolean).join(' '),
@@ -385,7 +385,7 @@ export default function App() {
               console.error('Failed to load initial data:', e);
             }
           };
-          initData();
+          await initData();
           setIsLoggedIn(true);
         }}
         onLoginSuccess={(email, password, parentNameEn, parentNameKh) => {

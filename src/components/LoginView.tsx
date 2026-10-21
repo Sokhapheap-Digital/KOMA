@@ -210,27 +210,7 @@ useEffect(() => {
             </p>
           )}
 
-          {/* Divider between Telegram Sign In and Demo */}
-          <div className="flex items-center gap-3 py-1">
-            <span className="h-0.5 flex-1 bg-stone-200 rounded-full" />
-            <span className="text-[10px] font-black uppercase text-stone-400 tracking-wider">
-              {isKh ? 'ឬ' : 'OR'}
-            </span>
-            <span className="h-0.5 flex-1 bg-stone-200 rounded-full" />
-          </div>
 
-          <div className="text-center">
-            <p className="text-xs font-bold text-stone-500 mb-2.5">
-              {isKh ? 'សាកល្បងមើលគំរូកម្មវិធីរបស់យើង' : 'Try out our app demo'}
-            </p>
-            <button
-              type="button"
-              onClick={onDemoLogin}
-              className="w-full py-2.5 px-3 bg-[#E8F8F0] hover:bg-[#DDF4E8] text-[#1E7B53] font-black rounded-xl border-2 border-black transition-all flex items-center justify-center gap-2 text-xs shadow-xs active:translate-y-0.5 cursor-pointer"
-            >
-              <span>{isKh ? '✨ កម្មវិធីគំរូ KOMA' : '✨ KOMA Demo'}</span>
-            </button>
-          </div>
         </div>
       </div>
     </div>
