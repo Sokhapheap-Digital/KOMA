@@ -631,9 +631,7 @@ export default function App() {
           onRecordVaccine={() => {
             const targetChild = activeChild || childrenList[0];
             if (!targetChild) return;
-            const pendingVac =
-              targetChild.vaccines?.find((v) => !v.isCompleted) ||
-              targetChild.vaccines?.[0];
+            const pendingVac = (targetChild.vaccines ?? []).find((v) => !v.isCompleted) || (targetChild.vaccines ?? [])[0];
             setCompletingVaccine({
               child: targetChild,
               vaccine: pendingVac,
