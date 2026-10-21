@@ -364,12 +364,12 @@ export default function App() {
         onLanguageChange={handleLanguageChange}
         onTelegramLoginSuccess={async (user: TelegramUser) => {
           setParent((prev) => ({
-            ...prev,
-            name: [user.first_name, user.last_name].filter(Boolean).join(' '),
-            photoUrl: user.photo_url || prev.photoUrl,
-            telegramId: user.id,
-            telegramUsername: user.username,
-          }));
+  ...prev,
+  name: user?.first_name ? [user.first_name, user.last_name].filter(Boolean).join(' ') : prev.name,
+  photoUrl: user?.photo_url || prev.photoUrl,
+  telegramId: user?.id,
+  telegramUsername: user?.username,
+}))
           setIsDemoMode(false);
           localStorage.removeItem(LOCAL_STORAGE_IS_DEMO_KEY);
           const initData = async () => {
