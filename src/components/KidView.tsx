@@ -130,7 +130,7 @@ export const KidView: React.FC<KidViewProps> = ({
 
   // Chart data
   const chartData = WHO_GROWTH_STANDARDS.map((who) => {
-    const kidRecord = child.growthRecords.find((r) => Math.round(r.ageMonths) === who.ageMonths);
+    const kidRecord = (child.growthRecords ?? []).find((r) => Math.round(r.ageMonths) === who.ageMonths);
     return {
       ageMonths: who.ageMonths,
       ageLabel: `${who.ageMonths}m`,

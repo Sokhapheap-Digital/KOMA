@@ -4,7 +4,7 @@
  * Uses the environment variable REACT_APP_API_URL if defined, otherwise defaults to the production URL.
  */
 
-export const API_BASE_URL = (process.env.REACT_APP_API_URL || 'https://koma-backend-xcek.onrender.com').replace(/\/+$/, ''); // strip trailing slash
+export const API_BASE_URL = ((import.meta.env.VITE_API_URL) || (import.meta.env.REACT_APP_API_URL) || 'https://koma-backend-xcek.onrender.com').replace(/\/+$/, ''); // strip trailing slash
 
 /** Helper to get stored access token */
 export function getAccessToken(): string | null {

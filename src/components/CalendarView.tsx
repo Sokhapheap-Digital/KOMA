@@ -92,7 +92,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
 
   const allVaccineItems: VaccineItemWithChild[] = [];
   relevantChildren.forEach((child) => {
-    child.vaccines.forEach((v) => {
+    (child.vaccines ?? []).forEach((v) => {
       let daysOverdue: number | undefined;
       let daysDue: number | undefined;
       if (v.dueDate) {
@@ -139,7 +139,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
 
   const monthEvents: CalendarEvent[] = [];
   relevantChildren.forEach((child) => {
-    child.vaccines.forEach((v) => {
+    (child.vaccines ?? []).forEach((v) => {
       const dateTarget = v.completedDate || v.dueDate;
       if (dateTarget) {
         const [y, m, d] = dateTarget.split('-').map(Number);

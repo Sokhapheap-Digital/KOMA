@@ -55,7 +55,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
   // Calculate stats for active child
   const completedVaccinesCount = activeChild ? activeChild.vaccines.filter((v) => v.isCompleted).length : 0;
   const totalVaccinesCount = activeChild ? activeChild.vaccines.length : 0;
-  const nextVaccine = activeChild?.vaccines.find((v) => !v.isCompleted);
+  const nextVaccine = (activeChild?.vaccines ?? []).find((v) => !v.isCompleted);
   const latestGrowth = activeChild?.growthRecords[activeChild.growthRecords.length - 1];
 
   // Upcoming reminders due in 1-2 months (up to ~60 days)
