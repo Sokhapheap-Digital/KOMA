@@ -42,8 +42,9 @@ export const HomeView: React.FC<HomeViewProps> = ({
   const t = translations[language];
   const isKh = language === 'kh';
 
+  const safeChildren = Array.isArray(childrenList) ? childrenList : [];
   // Sort children from oldest to youngest
-  const sortedKids = [...childrenList].sort((a, b) => {
+  const sortedKids = [...safeChildren].sort((a, b) => {
     return new Date(a.birthDate).getTime() - new Date(b.birthDate).getTime();
   });
 

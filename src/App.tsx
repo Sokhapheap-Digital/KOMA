@@ -23,7 +23,7 @@ import { ChangePasswordModal } from './components/ChangePasswordModal';
 import { AddVaccineModal } from './components/AddVaccineModal';
 import { LoginView } from './components/LoginView';
 import { QuickActionsModal } from './components/QuickActionsModal';
-import { getParentProfile, fetchChildren, completeVaccine, uncompleteVaccine, addCustomVaccine, addGrowth } from './apiClient';
+import { getParentProfile, fetchChildren, createChild, completeVaccine, uncompleteVaccine, addCustomVaccine, addGrowth } from './apiClient';
 
 const LOCAL_STORAGE_CHILDREN_KEY = 'koma_cambodia_children_v2';
 const LOCAL_STORAGE_PARENT_KEY = 'koma_cambodia_parent_v2';
@@ -189,7 +189,8 @@ export default function App() {
   // Check child's birthday on app load
   useEffect(() => {
     const today = new Date();
-    const bdayKid = childrenList.find((c) => isBirthdayToday(c.birthDate, today));
+    const safeChildren = Array.isArray(childrenList) ? childrenList : [];
+    const bdayKid = safeChildren.find((c) => isBirthdayToday(c.birthDate, today));
     if (bdayKid) {
       setBirthdayChild(bdayKid);
     }
@@ -199,12 +200,13 @@ export default function App() {
     setLanguage(newLang);
   };
 
-  const activeChild = childrenList.find((c) => c.id === selectedChildId) || childrenList[0];
+  const safeChildren = Array.isArray(childrenList) ? childrenList : [];
+  const activeChild = safeChildren.find((c) => c.id === selectedChildId) || safeChildren[0];
 
   // Calculate total appointments due within 1 week
   const now = new Date();
   let due1WeekCount = 0;
-  childrenList.forEach((c) => {
+  safeChildren.forEach((c) => {
     c.vaccines.forEach((v) => {
       if (!v.isCompleted && v.dueDate) {
         const [y, m, d] = v.dueDate.split('-').map(Number);
@@ -246,8 +248,9 @@ export default function App() {
         });
       }
       // Update UI state
-      setChildrenList((prevList) =>
-        prevList.map((c) => {
+      setChildrenList((prevList) => {
+        const arr = Array.isArray(prevList) ? prevList : [];
+        return arr.map((c) => {
           if (c.id !== childId) return c;
           const updatedVaccines = (c.vaccines || []).map((v) => {
             if (v.id !== vaccineId) return v;
@@ -271,32 +274,54 @@ export default function App() {
             };
           });
           return { ...c, vaccines: updatedVaccines };
-        })
-      );
+        });
+      });
       setCompletingVaccine(null);
     } catch (e) {
       console.error('Failed to save vaccine completion:', e);
     }
   };
 
-  // Add new child
-  const handleSaveNewChild = (newChild: Child) => {
-    setChildrenList((prev) => [...prev, newChild]);
-    setSelectedChildId(newChild.id);
-    setIsAddChildOpen(false);
-    setActiveTab('kid');
+  // Add new child (persist to backend)
+  const handleSaveNewChild = async (newChild: Child) => {
+    try {
+      // Persist child to Supabase via API
+      const savedChild = await createChild(newChild);
+      // Update local state with the saved child (which may include server-generated fields)
+      setChildrenList((prev) => {
+        const arr = Array.isArray(prev) ? prev : [];
+        return [...arr, savedChild];
+      });
+      setSelectedChildId(savedChild.id);
+      setIsAddChildOpen(false);
+      setActiveTab('kid');
+    } catch (e) {
+      console.error('Failed to create child on server:', e);
+      // Optionally, still add locally to avoid lost data
+      setChildrenList((prev) => {
+        const arr = Array.isArray(prev) ? prev : [];
+        return [...arr, newChild];
+      });
+      setSelectedChildId(newChild.id);
+      setIsAddChildOpen(false);
+      setActiveTab('kid');
+    }
   };
 
   // Update existing child
   const handleUpdateChild = (updated: Child) => {
-    setChildrenList((prev) => prev.map((c) => (c.id === updated.id ? updated : c)));
+    setChildrenList((prev) => {
+      const arr = Array.isArray(prev) ? prev : [];
+      return arr.map((c) => (c.id === updated.id ? updated : c));
+    });
     setEditingChild(null);
   };
 
   // Delete child
   const handleDeleteChild = (childId: string) => {
     setChildrenList((prev) => {
-      const remaining = prev.filter((c) => c.id !== childId);
+      const arr = Array.isArray(prev) ? prev : [];
+      const remaining = arr.filter((c) => c.id !== childId);
       if (selectedChildId === childId) {
         setSelectedChildId(remaining[0]?.id || '');
       }
@@ -309,36 +334,38 @@ export default function App() {
   const handleSaveGrowthRecord = (rec: GrowthRecord, targetChildId?: string) => {
     const childId = targetChildId || growthRecordingChild?.id;
     if (!childId) return;
-    setChildrenList((prev) =>
-      prev.map((c) => {
+    setChildrenList((prev) => {
+      const arr = Array.isArray(prev) ? prev : [];
+      return arr.map((c) => {
         if (c.id !== childId) return c;
         return {
           ...c,
           growthRecords: [...c.growthRecords, rec],
         };
-      })
-    );
+      });
+    });
     setGrowthRecordingChild(null);
   };
 
   // Add custom vaccination
   const handleSaveNewVaccine = (targetChild: Child, newVaccine: VaccineDose) => {
-    setChildrenList((prev) =>
-      prev.map((c) => {
+    setChildrenList((prev) => {
+      const arr = Array.isArray(prev) ? prev : [];
+      return arr.map((c) => {
         if (c.id !== targetChild.id) return c;
         return {
           ...c,
           vaccines: [...c.vaccines, newVaccine],
         };
-      })
-    );
+      });
+    });
     setAddingVaccineChild(null);
   };
 
   // Reset demo data
   const handleResetData = () => {
     const initial = createInitialChildren();
-    setChildrenList(initial);
+    setChildrenList(Array.isArray(initial) ? initial : []);
     setParent(DEFAULT_PARENT);
     setSelectedChildId(initial[0]?.id || '');
     localStorage.removeItem(LOCAL_STORAGE_CHILDREN_KEY);
@@ -347,7 +374,7 @@ export default function App() {
 
   const handleDemoLogin = () => {
     const demoKids = createDemoChildren();
-    setChildrenList(demoKids);
+    setChildrenList(Array.isArray(demoKids) ? demoKids : []);
     setParent(DEMO_PARENT);
     if (demoKids.length > 0) {
       setSelectedChildId(demoKids[0].id);
@@ -379,7 +406,7 @@ export default function App() {
                 fetchChildren(),
               ]);
               setParent(profile);
-              setChildrenList(children);
+              setChildrenList(Array.isArray(children) ? children : []);
               setSelectedChildId(children[0]?.id || '');
             } catch (e) {
               console.error('Failed to load initial data:', e);
