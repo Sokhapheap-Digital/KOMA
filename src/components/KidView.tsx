@@ -10,18 +10,10 @@ import {
   AlertTriangle,
   Info,
   Clock,
-  BookOpen
+  BookOpen,
 } from 'lucide-react';
-import {
-  ResponsiveContainer,
-  AreaChart,
-  Area,
-  Line,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip
-} from 'recharts';
+import { EditVaccineDueDateModal } from './EditVaccineDueDateModal';
+import { ResponsiveContainer, AreaChart, Area, Line, XAxis, YAxis, CartesianGrid, Tooltip } from 'recharts';
 import { Child, Language, VaccineCategoryType, VaccineDose, getChildName } from '../types';
 import { translations } from '../data/translations';
 import { calculateAge, formatDate } from '../data/cambodiaVaccineSchedule';
@@ -64,6 +56,10 @@ export const KidView: React.FC<KidViewProps> = ({
 
   // Growth chart metric toggle: weight vs height
   const [growthMetric, setGrowthMetric] = useState<'weight' | 'height'>('weight');
+
+  // ----- New state for editing vaccine due date -----
+  const [editingVaccine, setEditingVaccine] = useState<VaccineDose | null>(null);
+
 
   const age = calculateAge(child.birthDate);
 
@@ -550,15 +546,23 @@ export const KidView: React.FC<KidViewProps> = ({
                           {isKh ? vac.recommendedAgeLabelKh : vac.recommendedAgeLabelEn}
                         </p>
 
-                        <div className="flex items-center gap-2 mt-0.5 text-[10px] text-stone-500 font-medium">
-                          <Calendar className="w-3 h-3 text-stone-400 shrink-0" />
-                          <span>
-                            {vac.isCompleted ? (isKh ? 'បានចាក់៖ ' : 'Administered: ') : (isKh ? 'កាលបរិច្ឆេទ៖ ' : 'Due: ')}
-                            <strong className="text-black">
-                              {formatDate(vac.completedDate || vac.dueDate, language)}
-                            </strong>
-                          </span>
-                        </div>
+                      <div className="flex items-center gap-2 mt-0.5 text-[10px] text-stone-500 font-medium">
+                        <Calendar className="w-3 h-3 text-stone-400 shrink-0" />
+                        <span>
+                          {vac.isCompleted ? (isKh ? 'បានចាក់៖ ' : 'Administered: ') : (isKh ? 'កាលបរិច្ឆេទ៖ ' : 'Due: ')}
+                          <strong className="text-black">
+                            {formatDate(vac.completedDate || vac.dueDate, language)}
+                          </strong>
+                        </span>
+                        {/* Edit due date button */}
+                        <button
+                          type="button"
+                          onClick={() => setEditingVaccine(vac)}
+                          className="p-1 rounded-full border border-black bg-[#FAF7EE] text-black hover:bg-stone-50"
+                        >
+                          <Edit className="w-4 h-4 stroke-[2.5]" />
+                        </button>
+                      </div>
 
                         {vac.hospital && (
                           <p className="flex items-center gap-1 text-[10px] text-[#1E7B53] font-bold mt-0.5">
