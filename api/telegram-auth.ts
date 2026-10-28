@@ -9,6 +9,11 @@ interface ApiResponse {
   status(code: number): ApiResponse;
   setHeader(name: string, value: string): void;
   json(body: unknown): void;
+  end(): void;
+}
+  status(code: number): ApiResponse;
+  setHeader(name: string, value: string): void;
+  json(body: unknown): void;
 }
 
 interface TelegramUser {
