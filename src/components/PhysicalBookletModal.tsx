@@ -22,17 +22,18 @@ export const PhysicalBookletModal: React.FC<PhysicalBookletModalProps> = ({
     window.print();
   };
 
+  const safeVaccines = child.vaccines || [];
   // Split vaccines cleanly for the 2-page MOH booklet
   // Page 1: Infancy Vaccines (Birth through 14 Weeks, up to ~6 months)
   // Page 2: Older Toddler Vaccines (9 Months through 18 Months + Custom Vaccines)
-  const page1Vaccines = child.vaccines.filter((v) => v.recommendedAgeMonths < 9);
-  const page2Vaccines = child.vaccines.filter((v) => v.recommendedAgeMonths >= 9);
+  const page1Vaccines = safeVaccines.filter((v) => v.recommendedAgeMonths < 9);
+  const page2Vaccines = safeVaccines.filter((v) => v.recommendedAgeMonths >= 9);
 
   // If for any reason filtering is skewed (e.g. all custom), fallback to half/half
-  const finalPage1 = page1Vaccines.length > 0 ? page1Vaccines : child.vaccines.slice(0, 8);
-  const finalPage2 = page1Vaccines.length > 0 ? page2Vaccines : child.vaccines.slice(8);
+  const finalPage1 = page1Vaccines.length > 0 ? page1Vaccines : safeVaccines.slice(0, 8);
+  const finalPage2 = page1Vaccines.length > 0 ? page2Vaccines : safeVaccines.slice(8);
 
-  const renderVaccineTable = (vaccinesList: typeof child.vaccines, pageTitle: string) => (
+  const renderVaccineTable = (vaccinesList: VaccineDose[], pageTitle: string) => (
     <div className="space-y-1.5">
       <div className="flex items-center justify-between">
         <h3 className="text-xs font-black uppercase tracking-wider text-black">

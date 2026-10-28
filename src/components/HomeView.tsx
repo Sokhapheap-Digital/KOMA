@@ -54,10 +54,12 @@ export const HomeView: React.FC<HomeViewProps> = ({
   const age = activeChild ? calculateAge(activeChild.birthDate) : { labelEn: '', labelKh: '' };
 
   // Calculate stats for active child
-  const completedVaccinesCount = activeChild ? activeChild.vaccines.filter((v) => v.isCompleted).length : 0;
-  const totalVaccinesCount = activeChild ? activeChild.vaccines.length : 0;
-  const nextVaccine = (activeChild?.vaccines ?? []).find((v) => !v.isCompleted);
-  const latestGrowth = activeChild?.growthRecords[activeChild.growthRecords.length - 1];
+  const safeActiveVaccines = activeChild?.vaccines || [];
+  const safeActiveGrowth = activeChild?.growthRecords || [];
+  const completedVaccinesCount = activeChild ? safeActiveVaccines.filter((v) => v.isCompleted).length : 0;
+  const totalVaccinesCount = activeChild ? safeActiveVaccines.length : 0;
+  const nextVaccine = safeActiveVaccines.find((v) => !v.isCompleted);
+  const latestGrowth = safeActiveGrowth[safeActiveGrowth.length - 1];
 
   // Upcoming reminders due in 1-2 months (up to ~60 days)
   const now = new Date();
@@ -69,7 +71,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
 
   const dueReminders: DueReminderItem[] = [];
   sortedKids.forEach((child) => {
-    child.vaccines.forEach((v) => {
+    (child.vaccines || []).forEach((v) => {
       if (!v.isCompleted && v.dueDate) {
         const [y, m, d] = v.dueDate.split('-').map(Number);
         const dueDateObj = new Date(y, m - 1, d);

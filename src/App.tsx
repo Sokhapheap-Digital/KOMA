@@ -23,7 +23,21 @@ import { ChangePasswordModal } from './components/ChangePasswordModal';
 import { AddVaccineModal } from './components/AddVaccineModal';
 import { LoginView } from './components/LoginView';
 import { QuickActionsModal } from './components/QuickActionsModal';
-import { getParentProfile, fetchChildren, createChild, completeVaccine, uncompleteVaccine, addCustomVaccine, addGrowth } from './apiClient';
+import {
+  getParentProfile,
+  updateParentProfile,
+  fetchChildren,
+  createChild,
+  updateChild,
+  deleteChild,
+  completeVaccine,
+  uncompleteVaccine,
+  addCustomVaccine,
+  addGrowth,
+  updatePin,
+  loginDemo,
+  logout,
+} from './apiClient';
 
 const LOCAL_STORAGE_CHILDREN_KEY = 'koma_cambodia_children_v2';
 const LOCAL_STORAGE_PARENT_KEY = 'koma_cambodia_parent_v2';
@@ -186,7 +200,7 @@ export default function App() {
     }
   }, [appPassword]);
 
-  // Check child's birthday on app load
+  // Check child's birthday on app load and restore active session if access token exists
   useEffect(() => {
     const today = new Date();
     const safeChildren = Array.isArray(childrenList) ? childrenList : [];
@@ -194,10 +208,34 @@ export default function App() {
     if (bdayKid) {
       setBirthdayChild(bdayKid);
     }
+
+    const token = localStorage.getItem('koma_access_token');
+    if (token) {
+      getParentProfile()
+        .then((profile) => {
+          if (profile) {
+            setParent(profile);
+            setIsLoggedIn(true);
+            return fetchChildren();
+          }
+        })
+        .then((kids) => {
+          if (Array.isArray(kids) && kids.length > 0) {
+            setChildrenList(kids);
+            setSelectedChildId(kids[0].id);
+          }
+        })
+        .catch((e) => {
+          console.warn('Could not restore session from token:', e);
+        });
+    }
   }, []);
 
   const handleLanguageChange = (newLang: Language) => {
     setLanguage(newLang);
+    if (isLoggedIn) {
+      updateParentProfile({ preferredLanguage: newLang }).catch(() => {});
+    }
   };
 
   const safeChildren = Array.isArray(childrenList) ? childrenList : [];
@@ -207,7 +245,7 @@ export default function App() {
   const now = new Date();
   let due1WeekCount = 0;
   safeChildren.forEach((c) => {
-    c.vaccines.forEach((v) => {
+    (c.vaccines || []).forEach((v) => {
       if (!v.isCompleted && v.dueDate) {
         const [y, m, d] = v.dueDate.split('-').map(Number);
         const dueObj = new Date(y, m - 1, d);
@@ -308,8 +346,24 @@ export default function App() {
     }
   };
 
-  // Update existing child
-  const handleUpdateChild = (updated: Child) => {
+  // Update existing child (persist to backend)
+  const handleUpdateChild = async (updated: Child) => {
+    try {
+      await updateChild(updated.id, {
+        name: updated.name,
+        nameKh: updated.nameKh,
+        gender: updated.gender,
+        birthDate: updated.birthDate,
+        birthTime: updated.birthTime,
+        birthLocation: updated.birthLocation,
+        bloodType: updated.bloodType,
+        allergies: updated.allergies,
+        colorTheme: updated.colorTheme,
+        photoUrl: updated.photoUrl?.startsWith('data:') ? undefined : (updated.photoUrl || ''),
+      });
+    } catch (e) {
+      console.error('Failed to update child on server:', e);
+    }
     setChildrenList((prev) => {
       const arr = Array.isArray(prev) ? prev : [];
       return arr.map((c) => (c.id === updated.id ? updated : c));
@@ -317,8 +371,13 @@ export default function App() {
     setEditingChild(null);
   };
 
-  // Delete child
-  const handleDeleteChild = (childId: string) => {
+  // Delete child (persist to backend)
+  const handleDeleteChild = async (childId: string) => {
+    try {
+      await deleteChild(childId);
+    } catch (e) {
+      console.error('Failed to delete child on server:', e);
+    }
     setChildrenList((prev) => {
       const arr = Array.isArray(prev) ? prev : [];
       const remaining = arr.filter((c) => c.id !== childId);
@@ -330,32 +389,60 @@ export default function App() {
     setEditingChild(null);
   };
 
-  // Add growth record
-  const handleSaveGrowthRecord = (rec: GrowthRecord, targetChildId?: string) => {
+  // Add growth record (persist to backend)
+  const handleSaveGrowthRecord = async (rec: GrowthRecord, targetChildId?: string) => {
     const childId = targetChildId || growthRecordingChild?.id;
     if (!childId) return;
+    try {
+      await addGrowth(childId, {
+        date: rec.date,
+        weightKg: rec.weightKg,
+        heightCm: rec.heightCm,
+        headCircumferenceCm: rec.headCircumferenceCm,
+        notes: rec.notes,
+      });
+    } catch (e) {
+      console.error('Failed to save growth record on server:', e);
+    }
     setChildrenList((prev) => {
       const arr = Array.isArray(prev) ? prev : [];
       return arr.map((c) => {
         if (c.id !== childId) return c;
         return {
           ...c,
-          growthRecords: [...c.growthRecords, rec],
+          growthRecords: [...(c.growthRecords || []), rec],
         };
       });
     });
     setGrowthRecordingChild(null);
   };
 
-  // Add custom vaccination
-  const handleSaveNewVaccine = (targetChild: Child, newVaccine: VaccineDose) => {
+  // Add custom vaccination (persist to backend)
+  const handleSaveNewVaccine = async (targetChild: Child, newVaccine: VaccineDose) => {
+    try {
+      await addCustomVaccine(targetChild.id, {
+        nameEn: newVaccine.nameEn,
+        nameKh: newVaccine.nameKh,
+        category: newVaccine.category,
+        doseNumber: newVaccine.doseNumber,
+        totalDoses: newVaccine.totalDoses,
+        dueDate: newVaccine.dueDate,
+        isCompleted: newVaccine.isCompleted,
+        completedDate: newVaccine.completedDate,
+        hospital: newVaccine.hospital,
+        lotNumber: newVaccine.lotNumber,
+        notes: newVaccine.notes,
+      });
+    } catch (e) {
+      console.error('Failed to save new custom vaccine on server:', e);
+    }
     setChildrenList((prev) => {
       const arr = Array.isArray(prev) ? prev : [];
       return arr.map((c) => {
         if (c.id !== targetChild.id) return c;
         return {
           ...c,
-          vaccines: [...c.vaccines, newVaccine],
+          vaccines: [...(c.vaccines || []), newVaccine],
         };
       });
     });
@@ -372,12 +459,27 @@ export default function App() {
     localStorage.removeItem(LOCAL_STORAGE_PARENT_KEY);
   };
 
-  const handleDemoLogin = () => {
-    const demoKids = createDemoChildren();
-    setChildrenList(Array.isArray(demoKids) ? demoKids : []);
-    setParent(DEMO_PARENT);
-    if (demoKids.length > 0) {
-      setSelectedChildId(demoKids[0].id);
+  const handleDemoLogin = async () => {
+    try {
+      const demoParent = await loginDemo();
+      setParent(demoParent);
+      const kids = await fetchChildren();
+      if (Array.isArray(kids) && kids.length > 0) {
+        setChildrenList(kids);
+        setSelectedChildId(kids[0].id);
+      } else {
+        const demoKids = createDemoChildren();
+        setChildrenList(demoKids);
+        setSelectedChildId(demoKids[0]?.id || '');
+      }
+    } catch (e) {
+      console.warn('Backend demo login not reachable or error, using local demo fallback:', e);
+      const demoKids = createDemoChildren();
+      setChildrenList(Array.isArray(demoKids) ? demoKids : []);
+      setParent(DEMO_PARENT);
+      if (demoKids.length > 0) {
+        setSelectedChildId(demoKids[0].id);
+      }
     }
     setIsDemoMode(true);
     localStorage.setItem(LOCAL_STORAGE_IS_DEMO_KEY, 'true');
@@ -604,12 +706,26 @@ export default function App() {
         <EditParentModal
           parent={parent}
           language={language}
-          onSave={(updated) => {
+          onSave={async (updated) => {
+            try {
+              await updateParentProfile({
+                name: updated.name,
+                nameKh: updated.nameKh,
+                phone: updated.phone,
+                email: updated.email,
+                address: updated.address,
+                photoUrl: updated.photoUrl?.startsWith('data:') ? undefined : (updated.photoUrl || ''),
+                preferredLanguage: language,
+              });
+            } catch (e) {
+              console.error('Failed to update parent profile on server:', e);
+            }
             setParent(updated);
             setIsEditParentOpen(false);
           }}
           onClose={() => setIsEditParentOpen(false)}
-          onLogout={() => {
+          onLogout={async () => {
+            await logout();
             setIsDemoMode(false);
             localStorage.removeItem(LOCAL_STORAGE_IS_DEMO_KEY);
             setIsLoggedIn(false);
@@ -633,7 +749,12 @@ export default function App() {
         <ChangePasswordModal
           language={language}
           currentSavedPassword={appPassword}
-          onSavePassword={(newPass) => {
+          onSavePassword={async (newPass) => {
+            try {
+              await updatePin(appPassword, newPass);
+            } catch (e) {
+              console.error('Failed to update PIN on server:', e);
+            }
             setAppPassword(newPass);
           }}
           onClose={() => setIsChangePasswordOpen(false)}

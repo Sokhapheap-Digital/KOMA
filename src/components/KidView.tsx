@@ -82,13 +82,16 @@ export const KidView: React.FC<KidViewProps> = ({
   );
   const childRank = sortedAllKids.findIndex((k) => k.id === child.id) + 1;
 
-  const completedVaccines = child.vaccines.filter((v) => v.isCompleted);
-  const totalVaccines = child.vaccines.length;
+  const safeVaccines = child.vaccines || [];
+  const safeGrowthRecords = child.growthRecords || [];
+
+  const completedVaccines = safeVaccines.filter((v) => v.isCompleted);
+  const totalVaccines = safeVaccines.length;
   const completionPercent = totalVaccines > 0 ? Math.round((completedVaccines.length / totalVaccines) * 100) : 0;
   const healthScore = Math.min(100, Math.max(60, 70 + Math.round(completionPercent * 0.3)));
 
   // Latest growth values
-  const latestGrowth = child.growthRecords[child.growthRecords.length - 1];
+  const latestGrowth = safeGrowthRecords[safeGrowthRecords.length - 1];
   const currentWeight = latestGrowth?.weightKg || 12.5;
   const currentHeight = latestGrowth?.heightCm || 82;
 
@@ -142,7 +145,7 @@ export const KidView: React.FC<KidViewProps> = ({
   });
 
   // Filtered vaccines for vaccine tab
-  const filteredVaccines = child.vaccines.filter((v) => {
+  const filteredVaccines = safeVaccines.filter((v) => {
     if (vaccineFilter === 'complete') return v.isCompleted;
     if (vaccineFilter === 'upcoming') return !v.isCompleted;
     return true; // 'all'
@@ -449,7 +452,7 @@ export const KidView: React.FC<KidViewProps> = ({
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-black/10">
-                  {child.growthRecords.map((rec) => (
+                  {safeGrowthRecords.map((rec) => (
                     <tr key={rec.id} className="text-black font-bold">
                       <td className="py-1.5">{rec.ageMonths} {isKh ? 'ខែ' : 'months'}</td>
                       <td className="py-1.5 text-black">{rec.weightKg} kg</td>
