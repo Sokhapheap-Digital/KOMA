@@ -3,14 +3,14 @@ import { X, Phone, Camera, LogOut } from 'lucide-react';
 import { Language, ParentProfile } from '../types';
 import { translations } from '../data/translations';
 import { compressImage } from '../lib/imageUtils';
-import { clearTokens } from '../apiClient';
+import { saveErrorMessage } from '../lib/errors';
 
 interface EditParentModalProps {
   parent: ParentProfile;
   language: Language;
-  onSave: (updated: ParentProfile) => void;
+  onSave: (updated: ParentProfile) => Promise<void>;
   onClose: () => void;
-  onLogout?: () => void;
+  onLogout?: () => Promise<void>;
 }
 
 export const EditParentModal: React.FC<EditParentModalProps> = ({
@@ -37,6 +37,7 @@ export const EditParentModal: React.FC<EditParentModalProps> = ({
   ];
 
   const [errorMsg, setErrorMsg] = useState('');
+  const [isSaving, setIsSaving] = useState(false);
 
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -51,22 +52,31 @@ export const EditParentModal: React.FC<EditParentModalProps> = ({
     }
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSaving) return;
     if (!name.trim() && !nameKh.trim()) {
       setErrorMsg(isKh ? 'សូមបញ្ចូលឈ្មោះអាណាព្យាបាល។' : 'Please enter parent’s name.');
       return;
     }
     setErrorMsg('');
+    setIsSaving(true);
 
-    onSave({
-      name: name.trim(),
-      nameKh: nameKh.trim() || (name.trim() === 'Sokha' ? 'សុខា' : undefined),
-      phone: phone.trim(),
-      email: parent.email || '',
-      address: parent.address || '',
-      photoUrl,
-    });
+    try {
+      await onSave({
+        ...parent,
+        name: name.trim(),
+        nameKh: nameKh.trim() || (name.trim() === 'Sokha' ? 'សុខា' : ''),
+        phone: phone.trim(),
+        email: parent.email || '',
+        address: parent.address || '',
+        photoUrl,
+      });
+    } catch (err) {
+      console.error('Failed to update parent profile:', err);
+      setErrorMsg(saveErrorMessage(err, isKh));
+      setIsSaving(false);
+    }
   };
 
   return (
@@ -199,9 +209,10 @@ export const EditParentModal: React.FC<EditParentModalProps> = ({
             </button>
             <button
               type="submit"
-              className="flex-1 py-2.5 text-xs font-black text-black bg-[#FABE2C] hover:bg-[#F5B51B] rounded-2xl border-2 border-black shadow-xs active:translate-y-0.5 transition-all cursor-pointer"
+              disabled={isSaving}
+              className="flex-1 py-2.5 text-xs font-black text-black bg-[#FABE2C] hover:bg-[#F5B51B] rounded-2xl border-2 border-black shadow-xs active:translate-y-0.5 transition-all cursor-pointer disabled:opacity-60 disabled:cursor-wait"
             >
-              {isKh ? 'រក្សាទុក' : 'Save Changes'}
+              {isSaving ? (isKh ? 'កំពុងរក្សាទុក...' : 'Saving...') : (isKh ? 'រក្សាទុក' : 'Save Changes')}
             </button>
           </div>
         </form>
@@ -239,8 +250,7 @@ export const EditParentModal: React.FC<EditParentModalProps> = ({
                   onClick={() => {
                     setShowLogoutConfirm(false);
                     onClose();
-                    clearTokens();
-                      onLogout?.();
+                    onLogout?.();
                   }}
                   className="flex-1 py-2 text-xs font-black text-white bg-[#EE6748] hover:bg-[#E05333] rounded-xl border-2 border-black shadow-xs active:translate-y-0.5 transition-all cursor-pointer"
                 >

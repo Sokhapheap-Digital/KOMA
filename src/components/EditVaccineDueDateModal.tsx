@@ -1,17 +1,17 @@
 // src/components/EditVaccineDueDateModal.tsx
 import React, { useState } from 'react';
-import { X, Calendar, CheckCircle2 } from 'lucide-react';
+import { X, Calendar, CircleCheck } from 'lucide-react';
 import { Child, Language, VaccineDose, getChildName } from '../types';
 import { translations } from '../data/translations';
-import { updateVaccineDueDate } from '../apiClient';
+import { saveErrorMessage } from '../lib/errors';
 
 interface EditVaccineDueDateModalProps {
   child: Child;
   vaccine: VaccineDose;
   language: Language;
   onClose: () => void;
-  /** Callback after successful update to refresh UI */
-  onUpdated: (updatedVaccine: VaccineDose) => void;
+  /** Persists the new due date and updates app state; rejects if saving failed. */
+  onSave: (dueDate: string) => Promise<void>;
 }
 
 export const EditVaccineDueDateModal: React.FC<EditVaccineDueDateModalProps> = ({
@@ -19,23 +19,31 @@ export const EditVaccineDueDateModal: React.FC<EditVaccineDueDateModalProps> = (
   vaccine,
   language,
   onClose,
-  onUpdated,
+  onSave,
 }) => {
   const t = translations[language];
   const isKh = language === 'kh';
   const [dueDate, setDueDate] = useState(vaccine.dueDate);
+  const [errorMsg, setErrorMsg] = useState('');
+  const [isSaving, setIsSaving] = useState(false);
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
-    try {
-      await updateVaccineDueDate(child.id, vaccine.id, dueDate);
-      const updated = { ...vaccine, dueDate };
-      onUpdated(updated);
-    } catch (err) {
-      // In a real app you might show a toast; for now just log
-      console.error('Failed to update due date', err);
+    if (isSaving) return;
+    if (dueDate === vaccine.dueDate) {
+      onClose();
+      return;
     }
-    onClose();
+    setErrorMsg('');
+    setIsSaving(true);
+    try {
+      await onSave(dueDate);
+      onClose();
+    } catch (err) {
+      console.error('Failed to update due date', err);
+      setErrorMsg(saveErrorMessage(err, isKh));
+      setIsSaving(false);
+    }
   };
 
   return (
@@ -77,7 +85,7 @@ export const EditVaccineDueDateModal: React.FC<EditVaccineDueDateModalProps> = (
             <input
               type="text"
               readOnly
-              value={vaccine.nameEn || vaccine.nameKh}
+              value={(isKh ? vaccine.nameKh : vaccine.nameEn) || vaccine.nameEn || vaccine.nameKh}
               className="w-full px-3 py-2 bg-[#FAF7EE] border-2 border-black rounded-2xl text-black text-xs font-bold"
             />
           </div>
@@ -97,6 +105,12 @@ export const EditVaccineDueDateModal: React.FC<EditVaccineDueDateModalProps> = (
             />
           </div>
 
+          {errorMsg && (
+            <p className="text-xs font-bold text-[#EE6748] text-center bg-[#FDF0ED] p-2 rounded-xl border border-[#EE6748]">
+              {errorMsg}
+            </p>
+          )}
+
           {/* Action buttons */}
           <div className="pt-2 flex gap-2">
             <button
@@ -108,10 +122,11 @@ export const EditVaccineDueDateModal: React.FC<EditVaccineDueDateModalProps> = (
             </button>
             <button
               type="submit"
-              className="flex-1 py-2.5 px-3 bg-[#36B37E] hover:bg-[#2FA270] text-white font-black rounded-2xl text-xs border-2 border-black flex items-center justify-center gap-1.5"
+              disabled={isSaving}
+              className="flex-1 py-2.5 px-3 bg-[#36B37E] hover:bg-[#2FA270] text-white font-black rounded-2xl text-xs border-2 border-black flex items-center justify-center gap-1.5 disabled:opacity-60 disabled:cursor-wait"
             >
-              <CheckCircle2 className="w-4 h-4 stroke-[2.5]" />
-              {isKh ? 'រក្សាទុក' : 'Save'}
+              <CircleCheck className="w-4 h-4 stroke-[2.5]" />
+              {isSaving ? (isKh ? 'កំពុងរក្សាទុក...' : 'Saving...') : (isKh ? 'រក្សាទុក' : 'Save')}
             </button>
           </div>
         </form>
@@ -119,4 +134,3 @@ export const EditVaccineDueDateModal: React.FC<EditVaccineDueDateModalProps> = (
     </div>
   );
 };
-

@@ -1,6 +1,6 @@
 import React from 'react';
-import { X, Printer, CheckCircle2 } from 'lucide-react';
-import { Child, Language, getChildName } from '../types';
+import { X, Printer, CircleCheck } from 'lucide-react';
+import { Child, Language, VaccineDose, getChildName } from '../types';
 import { translations } from '../data/translations';
 import { formatDate } from '../data/cambodiaVaccineSchedule';
 
@@ -97,7 +97,7 @@ export const PhysicalBookletModal: React.FC<PhysicalBookletModalProps> = ({
                   <td className="p-2">
                     {vac.isCompleted ? (
                       <div className="flex items-center gap-1 text-[#1E7B53] font-black print:text-black">
-                        <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                        <CircleCheck className="w-3.5 h-3.5 shrink-0" />
                         <span>{isKh ? 'បានចាក់' : 'Completed'}</span>
                       </div>
                     ) : (
@@ -212,7 +212,7 @@ export const PhysicalBookletModal: React.FC<PhysicalBookletModalProps> = ({
               <span className="text-[10px] text-stone-500 font-bold uppercase block">
                 {isKh ? 'ទីកន្លែងកើត / Place of Birth' : 'Place of Birth'}:
               </span>
-              <span className="font-medium text-black">{child.birthLocation || 'Phnom Penh, Cambodia'}</span>
+              <span className="font-medium text-black">{child.birthLocation || (isKh ? 'មិនទាន់កត់ត្រា' : 'Not recorded')}</span>
             </div>
           </div>
 

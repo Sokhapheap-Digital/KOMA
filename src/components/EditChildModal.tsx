@@ -1,14 +1,15 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { X, Calendar, Clock, MapPin, Droplets, AlertCircle, Camera, ChevronDown, Trash2, Eye, Upload } from 'lucide-react';
+import { X, Calendar, Clock, MapPin, Droplets, CircleAlert, Camera, ChevronDown, Trash2, Eye, Upload } from 'lucide-react';
 import { Child, Language } from '../types';
 import { translations } from '../data/translations';
 import { compressImage } from '../lib/imageUtils';
+import { saveErrorMessage } from '../lib/errors';
 
 interface EditChildModalProps {
   child: Child;
   language: Language;
-  onSave: (updated: Child) => void;
-  onDelete?: (childId: string) => void;
+  onSave: (updated: Child) => Promise<void>;
+  onDelete?: (childId: string) => Promise<void>;
   onClose: () => void;
 }
 
@@ -45,6 +46,7 @@ export const EditChildModal: React.FC<EditChildModalProps> = ({
   const [isPhotoActionOpen, setIsPhotoActionOpen] = useState(false);
   const [isViewingPhoto, setIsViewingPhoto] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
+  const [isSaving, setIsSaving] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [isHospitalOpen, setIsHospitalOpen] = useState(false);
@@ -99,26 +101,51 @@ export const EditChildModal: React.FC<EditChildModalProps> = ({
     child.colorTheme && colorThemes.includes(child.colorTheme) ? child.colorTheme : colorThemes[0]
   );
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSaving) return;
     if (!name.trim() && !nameKh.trim()) {
       setErrorMsg(isKh ? 'សូមបញ្ចូលឈ្មោះកូន។' : 'Please enter child’s name.');
       return;
     }
+    if (!birthLocation.trim()) {
+      setErrorMsg(isKh ? 'សូមបញ្ចូលទីកន្លែង ឬមន្ទីរពេទ្យសម្រាល។' : 'Please fill in the birth hospital/location.');
+      return;
+    }
     setErrorMsg('');
+    setIsSaving(true);
 
-    onSave({
-      ...child,
-      name: name.trim() || nameKh.trim(),
-      nameKh: nameKh.trim() || name.trim(),
-      birthDate,
-      birthTime,
-      birthLocation: birthLocation.trim(),
-      bloodType,
-      allergies: allergies.trim() || 'None recorded',
-      photoUrl,
-      colorTheme,
-    });
+    try {
+      await onSave({
+        ...child,
+        name: name.trim() || nameKh.trim(),
+        nameKh: nameKh.trim() || name.trim(),
+        birthDate,
+        birthTime,
+        birthLocation: birthLocation.trim(),
+        bloodType,
+        allergies: allergies.trim() || 'None recorded',
+        photoUrl,
+        colorTheme,
+      });
+    } catch (err) {
+      console.error('Failed to update child:', err);
+      setErrorMsg(saveErrorMessage(err, isKh));
+      setIsSaving(false);
+    }
+  };
+
+  const handleConfirmDelete = async () => {
+    setShowDeleteConfirm(false);
+    if (!onDelete || isSaving) return;
+    setIsSaving(true);
+    try {
+      await onDelete(child.id);
+    } catch (err) {
+      console.error('Failed to delete child:', err);
+      setErrorMsg(saveErrorMessage(err, isKh));
+      setIsSaving(false);
+    }
   };
 
   return (
@@ -361,7 +388,7 @@ export const EditChildModal: React.FC<EditChildModalProps> = ({
             </div>
             <div className="min-w-0">
               <label className="block text-xs font-black text-black mb-1 flex items-center gap-1">
-                <AlertCircle className="w-3.5 h-3.5 text-black stroke-[2.5] shrink-0" />
+                <CircleAlert className="w-3.5 h-3.5 text-black stroke-[2.5] shrink-0" />
                 <span className="truncate">{t.allergy || 'Allergies'}</span>
               </label>
               <input
@@ -408,9 +435,10 @@ export const EditChildModal: React.FC<EditChildModalProps> = ({
             </button>
             <button
               type="submit"
-              className="flex-1 py-2.5 text-xs font-black text-black bg-[#FABE2C] hover:bg-[#F5B51B] rounded-2xl border-2 border-black shadow-xs active:translate-y-0.5 transition-all"
+              disabled={isSaving}
+              className="flex-1 py-2.5 text-xs font-black text-black bg-[#FABE2C] hover:bg-[#F5B51B] rounded-2xl border-2 border-black shadow-xs active:translate-y-0.5 transition-all disabled:opacity-60 disabled:cursor-wait"
             >
-              {isKh ? 'រក្សាទុក' : 'Save Changes'}
+              {isSaving ? (isKh ? 'កំពុងរក្សាទុក...' : 'Saving...') : (isKh ? 'រក្សាទុក' : 'Save Changes')}
             </button>
           </div>
         </form>
@@ -564,12 +592,7 @@ export const EditChildModal: React.FC<EditChildModalProps> = ({
                 </button>
                 <button
                   type="button"
-                  onClick={() => {
-                    setShowDeleteConfirm(false);
-                    if (onDelete) {
-                      onDelete(child.id);
-                    }
-                  }}
+                  onClick={handleConfirmDelete}
                   className="w-full py-2 text-xs font-black text-white bg-[#EE6748] hover:bg-[#D45537] border-2 border-black rounded-xl transition-all shadow-xs active:translate-y-0.5 cursor-pointer"
                 >
                   {isKh ? 'លុបចោល' : 'Confirm'}

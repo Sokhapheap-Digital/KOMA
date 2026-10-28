@@ -1,12 +1,27 @@
 /*
  * API client utilities for KOMA frontend.
  * Provides functions to interact with the backend at https://koma-backend-xcek.onrender.com/
- * Uses the environment variable VITE_API_URL or REACT_APP_API_URL if defined.
+ * Override with VITE_API_URL at build time (Vite only exposes variables prefixed with VITE_).
  */
 
-import { Child, DueReminderItem, BotConnectivityStatus, ParentProfile } from './types';
+import { Child, DueReminderItem, BotConnectivityStatus, ParentProfile, VaccineDose, GrowthRecord } from './types';
 
-export const API_BASE_URL = ((import.meta.env.VITE_API_URL) || (import.meta.env.REACT_APP_API_URL) || 'https://koma-backend-xcek.onrender.com').replace(/\/+$/, ''); // strip trailing slash
+export const API_BASE_URL = (import.meta.env.VITE_API_URL || 'https://koma-backend-xcek.onrender.com').replace(/\/+$/, ''); // strip trailing slash
+
+export const TELEGRAM_BOT_USERNAME = import.meta.env.VITE_TELEGRAM_BOT_USERNAME || 'koma_login_bot';
+
+/** Fired on window when the refresh token is rejected, so the app can return to the login screen. */
+export const SESSION_EXPIRED_EVENT = 'koma:session-expired';
+
+export class ApiError extends Error {
+  status: number;
+
+  constructor(message: string, status: number) {
+    super(message);
+    this.name = 'ApiError';
+    this.status = status;
+  }
+}
 
 /** Helper to get stored access token */
 export function getAccessToken(): string | null {
@@ -30,16 +45,41 @@ export function clearTokens() {
   localStorage.removeItem('koma_refresh_token');
 }
 
-let isRefreshing = false;
-let refreshSubscribers: ((token: string) => void)[] = [];
+let refreshPromise: Promise<string | null> | null = null;
 
-function subscribeTokenRefresh(cb: (token: string) => void) {
-  refreshSubscribers.push(cb);
-}
+/** Refreshes the access token once, however many requests hit a 401 at the same time. */
+function refreshAccessToken(): Promise<string | null> {
+  const refreshToken = getRefreshToken();
+  if (!refreshToken) return Promise.resolve(null);
 
-function onRefreshed(token: string) {
-  refreshSubscribers.forEach((cb) => cb(token));
-  refreshSubscribers = [];
+  if (!refreshPromise) {
+    refreshPromise = (async () => {
+      try {
+        const refreshRes = await fetch(`${API_BASE_URL}/api/v1/auth/refresh`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ refreshToken }),
+        });
+
+        if (!refreshRes.ok) {
+          clearTokens();
+          window.dispatchEvent(new Event(SESSION_EXPIRED_EVENT));
+          return null;
+        }
+
+        const data = await refreshRes.json();
+        setTokens(data.accessToken, data.refreshToken);
+        return data.accessToken as string;
+      } catch {
+        // Network failure: keep the tokens so the session survives a brief offline period.
+        return null;
+      } finally {
+        refreshPromise = null;
+      }
+    })();
+  }
+
+  return refreshPromise;
 }
 
 /** Generic fetch wrapper that includes Authorization header when token is available and handles token refresh */
@@ -62,53 +102,32 @@ export async function apiFetch<T>(path: string, options: RequestInit = {}): Prom
   let response = await fetch(url, { ...options, headers });
 
   // Handle 401 Unauthorized by attempting to refresh token
-  if (response.status === 401 && !path.includes('/auth/')) {
-    const refreshToken = getRefreshToken();
-    if (refreshToken) {
-      if (!isRefreshing) {
-        isRefreshing = true;
-        try {
-          const refreshRes = await fetch(`${API_BASE_URL}/api/v1/auth/refresh`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ refreshToken }),
-          });
-
-          if (refreshRes.ok) {
-            const data = await refreshRes.json();
-            setTokens(data.accessToken, data.refreshToken);
-            onRefreshed(data.accessToken);
-          } else {
-            clearTokens();
-          }
-        } catch {
-          clearTokens();
-        } finally {
-          isRefreshing = false;
-        }
-      }
-
-      // Wait for refresh to complete if ongoing
-      const retryToken = await new Promise<string | null>((resolve) => {
-        if (!isRefreshing) {
-          resolve(getAccessToken());
-        } else {
-          subscribeTokenRefresh((newToken) => resolve(newToken));
-        }
-      });
-
-      if (retryToken) {
-        headers['Authorization'] = `Bearer ${retryToken}`;
-        response = await fetch(url, { ...options, headers });
-      }
+  if (response.status === 401 && !path.startsWith('/api/v1/auth/')) {
+    const retryToken = await refreshAccessToken();
+    if (retryToken) {
+      headers['Authorization'] = `Bearer ${retryToken}`;
+      response = await fetch(url, { ...options, headers });
     }
   }
 
   if (!response.ok) {
     const err = await response.json().catch(() => ({}));
-    throw new Error(err.error || `HTTP ${response.status}`);
+    const detail = Array.isArray(err.details) && err.details[0]
+      ? `: ${err.details[0].field ? `${err.details[0].field} - ` : ''}${err.details[0].message}`
+      : '';
+    throw new ApiError(`${err.error || `HTTP ${response.status}`}${detail}`, response.status);
   }
   return response.json();
+}
+
+/** The backend accepts http(s) URLs and compressed image data URLs; anything else (e.g. blob:) is dropped. */
+function withStorablePhoto<T extends { photoUrl?: string | null }>(data: T): T {
+  const photoUrl = data.photoUrl;
+  if (photoUrl && !/^https?:\/\//i.test(photoUrl) && !/^data:image\//i.test(photoUrl)) {
+    const { photoUrl: _unsupported, ...rest } = data;
+    return rest as T;
+  }
+  return data;
 }
 
 /** Authentication: Telegram widget payload */
@@ -192,7 +211,7 @@ export async function getParentProfile(): Promise<ParentProfile> {
 export async function updateParentProfile(data: Partial<ParentProfile>) {
   return apiFetch<ParentProfile>('/api/v1/parent/profile', {
     method: 'PUT',
-    body: JSON.stringify(data),
+    body: JSON.stringify(withStorablePhoto(data)),
   });
 }
 
@@ -252,25 +271,16 @@ export async function fetchChildren(limit?: number, offset?: number): Promise<Ch
 }
 
 export async function createChild(childData: any): Promise<Child> {
-  const sanitized = { ...childData };
-  // Ensure photoUrl is either a valid URL or empty string for backend zod validator
-  if (sanitized.photoUrl && !sanitized.photoUrl.startsWith('http')) {
-    delete sanitized.photoUrl;
-  }
   return apiFetch<Child>('/api/v1/children', {
     method: 'POST',
-    body: JSON.stringify(sanitized),
+    body: JSON.stringify(withStorablePhoto(childData)),
   });
 }
 
 export async function updateChild(childId: string, data: any): Promise<Child> {
-  const sanitized = { ...data };
-  if (sanitized.photoUrl && !sanitized.photoUrl.startsWith('http')) {
-    delete sanitized.photoUrl;
-  }
   return apiFetch<Child>(`/api/v1/children/${childId}`, {
     method: 'PUT',
-    body: JSON.stringify(sanitized),
+    body: JSON.stringify(withStorablePhoto(data)),
   });
 }
 
@@ -292,28 +302,28 @@ export async function completeVaccine(childId: string, vaccineId: string, payloa
   lotNumber?: string;
   notes?: string;
 }) {
-  return apiFetch<any>(
+  return apiFetch<VaccineDose>(
     `/api/v1/children/${childId}/vaccines/${vaccineId}/complete`,
     { method: 'PUT', body: JSON.stringify(payload) }
   );
 }
 
 export async function uncompleteVaccine(childId: string, vaccineId: string) {
-  return apiFetch<any>(
+  return apiFetch<VaccineDose>(
     `/api/v1/children/${childId}/vaccines/${vaccineId}/uncomplete`,
     { method: 'PUT' }
   );
 }
 
 export async function updateVaccineDueDate(childId: string, vaccineId: string, dueDate: string) {
-  return apiFetch<any>(
+  return apiFetch<VaccineDose>(
     `/api/v1/children/${childId}/vaccines/${vaccineId}/due-date`,
     { method: 'PUT', body: JSON.stringify({ dueDate }) }
   );
 }
 
 export async function addCustomVaccine(childId: string, vaccine: any) {
-  return apiFetch<any>(
+  return apiFetch<VaccineDose>(
     `/api/v1/children/${childId}/vaccines/custom`,
     { method: 'POST', body: JSON.stringify(vaccine) }
   );
@@ -332,7 +342,7 @@ export async function fetchGrowth(childId: string) {
 }
 
 export async function addGrowth(childId: string, record: any) {
-  return apiFetch<any>(
+  return apiFetch<GrowthRecord>(
     `/api/v1/children/${childId}/growth`,
     { method: 'POST', body: JSON.stringify(record) }
   );

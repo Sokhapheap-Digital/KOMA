@@ -1,20 +1,20 @@
 import React, { useState, useRef, useEffect } from 'react';
 import {
-  Edit,
-  CheckCircle2,
+  SquarePen,
+  CircleCheck,
   Calendar,
   Building2,
   ShieldCheck,
   Plus,
   FileText,
-  AlertTriangle,
-  Info,
-  Clock,
+  TriangleAlert,
+  Trash2,
   BookOpen,
 } from 'lucide-react';
 import { EditVaccineDueDateModal } from './EditVaccineDueDateModal';
 import { ResponsiveContainer, AreaChart, Area, Line, XAxis, YAxis, CartesianGrid, Tooltip } from 'recharts';
-import { Child, Language, VaccineCategoryType, VaccineDose, getChildName } from '../types';
+import { Child, GrowthRecord, Language, VaccineCategoryType, VaccineDose, getChildName } from '../types';
+import { saveErrorMessage } from '../lib/errors';
 import { translations } from '../data/translations';
 import { calculateAge, formatDate } from '../data/cambodiaVaccineSchedule';
 import { WHO_GROWTH_STANDARDS } from '../data/growthStandards';
@@ -30,6 +30,9 @@ interface KidViewProps {
   onOpenPhysicalCard: (child: Child) => void;
   onAddGrowthRecord: (child: Child) => void;
   onAddVaccine: (child: Child) => void;
+  onUpdateVaccineDueDate: (child: Child, vaccine: VaccineDose, dueDate: string) => Promise<void>;
+  onDeleteGrowthRecord: (child: Child, record: GrowthRecord) => Promise<void>;
+  onDeleteCustomVaccine: (child: Child, vaccine: VaccineDose) => Promise<void>;
   language: Language;
 }
 
@@ -43,6 +46,9 @@ export const KidView: React.FC<KidViewProps> = ({
   onOpenPhysicalCard,
   onAddGrowthRecord,
   onAddVaccine,
+  onUpdateVaccineDueDate,
+  onDeleteGrowthRecord,
+  onDeleteCustomVaccine,
   language,
 }) => {
   const t = translations[language];
@@ -79,7 +85,8 @@ export const KidView: React.FC<KidViewProps> = ({
   const childRank = sortedAllKids.findIndex((k) => k.id === child.id) + 1;
 
   const safeVaccines = child.vaccines || [];
-  const safeGrowthRecords = child.growthRecords || [];
+  const safeGrowthRecords = [...(child.growthRecords || [])].sort((a, b) => a.date.localeCompare(b.date));
+  const notRecorded = isKh ? 'មិនទាន់កត់ត្រា' : 'Not recorded';
 
   const completedVaccines = safeVaccines.filter((v) => v.isCompleted);
   const totalVaccines = safeVaccines.length;
@@ -88,13 +95,13 @@ export const KidView: React.FC<KidViewProps> = ({
 
   // Latest growth values
   const latestGrowth = safeGrowthRecords[safeGrowthRecords.length - 1];
-  const currentWeight = latestGrowth?.weightKg || 12.5;
-  const currentHeight = latestGrowth?.heightCm || 82;
+  const currentWeight = latestGrowth ? `${latestGrowth.weightKg} kg` : '— kg';
+  const currentHeight = latestGrowth ? `${latestGrowth.heightCm} cm` : '— cm';
 
   // Mascot interactive state & idle animation loop (matching Home tab)
   const [mascotAction, setMascotAction] = useState<MascotAction>('idle');
   const [mascotBubble, setMascotBubble] = useState<string | null>(null);
-  const actionTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const actionTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const handleMascotClick = () => {
     if (actionTimeoutRef.current) clearTimeout(actionTimeoutRef.current);
@@ -127,18 +134,45 @@ export const KidView: React.FC<KidViewProps> = ({
     };
   }, []);
 
-  // Chart data
-  const chartData = WHO_GROWTH_STANDARDS.map((who) => {
-    const kidRecord = (child.growthRecords ?? []).find((r) => Math.round(r.ageMonths) === who.ageMonths);
+  // Chart data: WHO reference ages plus the age of every measurement, so no record is left off the curve
+  const roundAge = (months: number) => Math.round(months * 10) / 10;
+  const chartAges = Array.from(
+    new Set([...WHO_GROWTH_STANDARDS.map((w) => w.ageMonths), ...safeGrowthRecords.map((r) => roundAge(r.ageMonths))])
+  ).sort((a, b) => a - b);
+  const chartData = chartAges.map((ageMonths) => {
+    const who = WHO_GROWTH_STANDARDS.find((w) => w.ageMonths === ageMonths);
+    const kidRecord = [...safeGrowthRecords].reverse().find((r) => roundAge(r.ageMonths) === ageMonths);
     return {
-      ageMonths: who.ageMonths,
-      ageLabel: `${who.ageMonths}m`,
-      standardMedian: growthMetric === 'weight' ? who.weightP50 : who.heightP50,
-      standardLow: growthMetric === 'weight' ? who.weightP3 : who.heightP3,
-      standardHigh: growthMetric === 'weight' ? who.weightP97 : who.heightP97,
+      ageMonths,
+      ageLabel: `${ageMonths}m`,
+      standardMedian: who ? (growthMetric === 'weight' ? who.weightP50 : who.heightP50) : undefined,
       childActual: kidRecord ? (growthMetric === 'weight' ? kidRecord.weightKg : kidRecord.heightCm) : undefined,
     };
   });
+
+  const handleDeleteGrowth = async (record: GrowthRecord) => {
+    const message = isKh
+      ? `លុបរង្វាស់ថ្ងៃទី ${formatDate(record.date, language)} មែនទេ?`
+      : `Delete the measurement from ${formatDate(record.date, language)}?`;
+    if (!window.confirm(message)) return;
+    try {
+      await onDeleteGrowthRecord(child, record);
+    } catch (err) {
+      console.error('Failed to delete growth record:', err);
+      window.alert(saveErrorMessage(err, isKh));
+    }
+  };
+
+  const handleDeleteVaccine = async (vaccine: VaccineDose) => {
+    const name = isKh ? vaccine.nameKh : vaccine.nameEn;
+    if (!window.confirm(isKh ? `លុបវ៉ាក់សាំង "${name}" មែនទេ?` : `Delete the custom vaccine "${name}"?`)) return;
+    try {
+      await onDeleteCustomVaccine(child, vaccine);
+    } catch (err) {
+      console.error('Failed to delete custom vaccine:', err);
+      window.alert(saveErrorMessage(err, isKh));
+    }
+  };
 
   // Filtered vaccines for vaccine tab
   const filteredVaccines = safeVaccines.filter((v) => {
@@ -219,7 +253,7 @@ export const KidView: React.FC<KidViewProps> = ({
           onClick={() => onEditKidProfile(child)}
           className="text-xs font-black text-black bg-[#FAF7EE] hover:bg-stone-100 border-2 border-black px-3 py-1.5 rounded-full inline-flex items-center gap-1 shadow-xs active:translate-y-0.5 transition-all shrink-0"
         >
-          <Edit className="w-3.5 h-3.5 stroke-[2.5]" />
+          <SquarePen className="w-3.5 h-3.5 stroke-[2.5]" />
           <span>{t.editProfile || 'Edit'}</span>
         </button>
       </div>
@@ -341,7 +375,7 @@ export const KidView: React.FC<KidViewProps> = ({
             <div className="flex items-center justify-between">
               <div>
                 <h4 className="text-2xl font-black text-black leading-none">
-                  {growthMetric === 'weight' ? `${currentWeight} kg` : `${currentHeight} cm`}
+                  {growthMetric === 'weight' ? currentWeight : currentHeight}
                 </h4>
                 <p className="text-xs text-stone-500 font-bold mt-1">
                   {growthMetric === 'weight' ? (isKh ? 'ទម្ងន់បច្ចុប្បន្ន' : 'Current weight') : (isKh ? 'កម្ពស់បច្ចុប្បន្ន' : 'Current height')}
@@ -398,8 +432,8 @@ export const KidView: React.FC<KidViewProps> = ({
                   <YAxis tick={{ fontSize: 9, fontWeight: 700 }} stroke="#A3A3A3" />
                   <Tooltip
                     labelFormatter={(val) => {
-                      const num = String(val).replace(/[^0-9]/g, '');
-                      return `${num} months`;
+                      const num = String(val).replace(/m$/, '');
+                      return isKh ? `${num} ខែ` : `${num} months`;
                     }}
                     contentStyle={{
                       backgroundColor: '#FFFFFF',
@@ -417,6 +451,7 @@ export const KidView: React.FC<KidViewProps> = ({
                     strokeDasharray="4 4"
                     dot={false}
                     strokeWidth={1.5}
+                    connectNulls
                     name="WHO Median"
                   />
                   {/* Child's Measurement Curve */}
@@ -445,15 +480,34 @@ export const KidView: React.FC<KidViewProps> = ({
                     <th className="py-1.5 font-black">{isKh ? 'ទម្ងន់' : 'Weight'}</th>
                     <th className="py-1.5 font-black">{isKh ? 'កម្ពស់' : 'Height'}</th>
                     <th className="py-1.5 font-black">{isKh ? 'កាលបរិច្ឆេទ' : 'Date'}</th>
+                    <th className="py-1.5 font-black sr-only">{isKh ? 'លុប' : 'Delete'}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-black/10">
+                  {safeGrowthRecords.length === 0 && (
+                    <tr>
+                      <td colSpan={5} className="py-3 text-center text-stone-500 font-bold">
+                        {isKh ? 'មិនទាន់មានរង្វាស់នៅឡើយទេ' : 'No measurements recorded yet.'}
+                      </td>
+                    </tr>
+                  )}
                   {safeGrowthRecords.map((rec) => (
                     <tr key={rec.id} className="text-black font-bold">
                       <td className="py-1.5">{rec.ageMonths} {isKh ? 'ខែ' : 'months'}</td>
                       <td className="py-1.5 text-black">{rec.weightKg} kg</td>
                       <td className="py-1.5 text-black">{rec.heightCm} cm</td>
                       <td className="py-1.5 text-stone-500 font-medium">{formatDate(rec.date, language)}</td>
+                      <td className="py-1.5 text-right">
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteGrowth(rec)}
+                          className="p-1 rounded-full text-stone-400 hover:text-[#EE6748] hover:bg-[#FDF0ED] transition-colors cursor-pointer"
+                          title={isKh ? 'លុបរង្វាស់' : 'Delete measurement'}
+                          aria-label={isKh ? 'លុបរង្វាស់' : 'Delete measurement'}
+                        >
+                          <Trash2 className="w-3.5 h-3.5 stroke-[2.5]" />
+                        </button>
+                      </td>
                     </tr>
                   ))}
                 </tbody>
@@ -526,7 +580,7 @@ export const KidView: React.FC<KidViewProps> = ({
                         }`}
                       >
                         {vac.isCompleted ? (
-                          <CheckCircle2 className="w-5 h-5 stroke-[2.5]" />
+                          <CircleCheck className="w-5 h-5 stroke-[2.5]" />
                         ) : (
                           <ShieldCheck className="w-5 h-5 stroke-[2.5]" />
                         )}
@@ -554,14 +608,29 @@ export const KidView: React.FC<KidViewProps> = ({
                             {formatDate(vac.completedDate || vac.dueDate, language)}
                           </strong>
                         </span>
-                        {/* Edit due date button */}
-                        <button
-                          type="button"
-                          onClick={() => setEditingVaccine(vac)}
-                          className="p-1 rounded-full border border-black bg-[#FAF7EE] text-black hover:bg-stone-50"
-                        >
-                          <Edit className="w-4 h-4 stroke-[2.5]" />
-                        </button>
+                        {/* Edit due date button (only pending doses have a due date to move) */}
+                        {!vac.isCompleted && (
+                          <button
+                            type="button"
+                            onClick={() => setEditingVaccine(vac)}
+                            className="p-1 rounded-full border border-black bg-[#FAF7EE] text-black hover:bg-stone-50"
+                            title={isKh ? 'កែកាលបរិច្ឆេទកំណត់' : 'Change due date'}
+                            aria-label={isKh ? 'កែកាលបរិច្ឆេទកំណត់' : 'Change due date'}
+                          >
+                            <SquarePen className="w-4 h-4 stroke-[2.5]" />
+                          </button>
+                        )}
+                        {vac.isCustom && (
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteVaccine(vac)}
+                            className="p-1 rounded-full border border-black bg-[#FAF7EE] text-[#EE6748] hover:bg-[#FDF0ED]"
+                            title={isKh ? 'លុបវ៉ាក់សាំងផ្ទាល់ខ្លួន' : 'Delete custom vaccine'}
+                            aria-label={isKh ? 'លុបវ៉ាក់សាំងផ្ទាល់ខ្លួន' : 'Delete custom vaccine'}
+                          >
+                            <Trash2 className="w-4 h-4 stroke-[2.5]" />
+                          </button>
+                        )}
                       </div>
 
                         {vac.hospital && (
@@ -585,7 +654,7 @@ export const KidView: React.FC<KidViewProps> = ({
                     ) : (
                       <div className="flex items-center gap-2 shrink-0">
                         <div className="p-1 rounded-full text-[#36B37E] shrink-0">
-                          <CheckCircle2 className="w-6 h-6 stroke-[2.5]" />
+                          <CircleCheck className="w-6 h-6 stroke-[2.5]" />
                         </div>
                         <button
                           type="button"
@@ -594,7 +663,7 @@ export const KidView: React.FC<KidViewProps> = ({
                           title={isKh ? 'កែប្រែទិន្នន័យ' : 'Edit record'}
                           aria-label={isKh ? 'កែប្រែទិន្នន័យ' : 'Edit record'}
                         >
-                          <Edit className="w-3.5 h-3.5 stroke-[2.5]" />
+                          <SquarePen className="w-3.5 h-3.5 stroke-[2.5]" />
                         </button>
                       </div>
                     )}
@@ -638,7 +707,7 @@ export const KidView: React.FC<KidViewProps> = ({
                 {t.birthday || 'Birthday'}
               </span>
               <p className="font-black text-black text-sm">
-                {child.birthTime || '08:30'} • {formatDate(child.birthDate, language)}
+                {child.birthTime ? `${child.birthTime} • ` : ''}{formatDate(child.birthDate, language)}
               </p>
             </div>
 
@@ -648,7 +717,7 @@ export const KidView: React.FC<KidViewProps> = ({
                 {t.birthLocation || 'Birth Location'}
               </span>
               <p className="font-bold text-black text-sm">
-                {child.birthLocation || 'Phnom Penh, Cambodia'}
+                {child.birthLocation || notRecorded}
               </p>
             </div>
 
@@ -658,7 +727,7 @@ export const KidView: React.FC<KidViewProps> = ({
                 {t.bloodType || 'Blood Type'}
               </span>
               <p className="font-black text-black text-sm">
-                {child.bloodType === 'Unknown' ? (isKh ? 'មិនស្គាល់' : 'Unknown') : (child.bloodType || 'O+')}
+                {!child.bloodType || child.bloodType === 'Unknown' ? (isKh ? 'មិនស្គាល់' : 'Unknown') : child.bloodType}
               </p>
             </div>
 
@@ -670,7 +739,7 @@ export const KidView: React.FC<KidViewProps> = ({
               <p className="font-bold text-black text-sm flex items-center gap-1.5">
                 {child.allergies && child.allergies !== 'None recorded' ? (
                   <span className="text-black bg-[#FABE2C] border border-black px-2 py-0.5 rounded-lg inline-flex items-center gap-1">
-                    <AlertTriangle className="w-3.5 h-3.5 stroke-[2.5]" />
+                    <TriangleAlert className="w-3.5 h-3.5 stroke-[2.5]" />
                     {child.allergies}
                   </span>
                 ) : (
@@ -682,6 +751,16 @@ export const KidView: React.FC<KidViewProps> = ({
             </div>
           </div>
         </div>
+      )}
+
+      {editingVaccine && (
+        <EditVaccineDueDateModal
+          child={child}
+          vaccine={editingVaccine}
+          language={language}
+          onClose={() => setEditingVaccine(null)}
+          onSave={(dueDate) => onUpdateVaccineDueDate(child, editingVaccine, dueDate)}
+        />
       )}
     </div>
   );

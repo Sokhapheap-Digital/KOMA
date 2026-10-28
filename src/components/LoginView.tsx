@@ -3,13 +3,13 @@ import { Language, TelegramUser } from '../types';
 import { Shield, ChevronDown, Check } from 'lucide-react';
 import { CambodiaFlag, EnglishFlag } from './FlagIcons';
 import { KidMascot } from './KidMascot';
-import { loginWithTelegram } from '../apiClient';
+import { loginWithTelegram, TELEGRAM_BOT_USERNAME } from '../apiClient';
 
 interface LoginViewProps {
   language: Language;
   onLanguageChange: (lang: Language) => void;
-  onLoginSuccess?: (email: string, setPassword?: string, parentNameEn?: string, parentNameKh?: string) => void;
-  onTelegramLoginSuccess: (user: TelegramUser) => void;
+  /** Called after the Telegram payload has been exchanged for KOMA tokens; rejects if the account data can't be loaded. */
+  onTelegramLoginSuccess: () => Promise<void>;
   onDemoLogin: () => void;
 }
 
@@ -45,20 +45,29 @@ export const LoginView: React.FC<LoginViewProps> = ({
       document.removeEventListener('mousedown', handleClickOutside);
     };
   }, [isLangOpen]);
-useEffect(() => {
-    console.log('[LoginView] Registering Telegram widget');
-    console.log('[LoginView] Bot username:', 'koma_login_bot');
+  useEffect(() => {
     const handleTelegramAuth = async (telegramUser: TelegramUser) => {
       setError(false);
       setIsTelegramLoading(true);
       try {
-        const profile = await loginWithTelegram(telegramUser);
-        onTelegramLoginSuccess(profile);
+        await loginWithTelegram(telegramUser);
       } catch (error) {
         console.error('Telegram sign-in failed:', error);
         setErrorMsg(isKh
           ? 'មិនអាចផ្ទៀងផ្ទាត់ការចូលតាម Telegram បានទេ។ សូមព្យាយាមម្ដងទៀត។'
           : 'Could not verify Telegram sign-in. Please try again.');
+        setError(true);
+        setIsTelegramLoading(false);
+        return;
+      }
+
+      try {
+        await onTelegramLoginSuccess();
+      } catch (error) {
+        console.error('Signed in, but loading account data failed:', error);
+        setErrorMsg(isKh
+          ? 'បានចូលហើយ ប៉ុន្តែមិនអាចផ្ទុកទិន្នន័យបានទេ។ សូមព្យាយាមម្ដងទៀត។'
+          : 'Signed in, but your records could not be loaded. Please try again.');
         setError(true);
       } finally {
         setIsTelegramLoading(false);
@@ -69,7 +78,7 @@ useEffect(() => {
     const script = document.createElement('script');
     script.async = true;
     script.src = 'https://telegram.org/js/telegram-widget.js?22';
-    script.setAttribute('data-telegram-login', 'koma_login_bot');
+    script.setAttribute('data-telegram-login', TELEGRAM_BOT_USERNAME);
     script.setAttribute('data-size', 'large');
     script.setAttribute('data-radius', '20');
     script.setAttribute('data-onauth', 'onTelegramAuth(user)');

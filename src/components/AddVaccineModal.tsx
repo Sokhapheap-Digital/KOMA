@@ -1,15 +1,17 @@
 import React, { useState } from 'react';
-import { X, ShieldPlus, Calendar, Building2, FileText, CheckCircle2 } from 'lucide-react';
+import { X, ShieldPlus, Calendar, Building2, FileText, CircleCheck } from 'lucide-react';
 import { Child, Language, VaccineCategoryType, VaccineDose, getChildName } from '../types';
 import { translations } from '../data/translations';
 
 import { CAMBODIAN_HOSPITALS } from '../data/cambodiaVaccineSchedule';
+import { todayLocalIso } from '../lib/date';
+import { saveErrorMessage } from '../lib/errors';
 
 interface AddVaccineModalProps {
   child: Child;
   language: Language;
   onClose: () => void;
-  onSave: (child: Child, newVaccine: VaccineDose) => void;
+  onSave: (child: Child, newVaccine: VaccineDose) => Promise<void>;
 }
 
 const formatToDDMMYYYY = (isoDate?: string): string => {
@@ -35,15 +37,17 @@ export const AddVaccineModal: React.FC<AddVaccineModalProps> = ({
   const [nameKh, setNameKh] = useState('');
   const [category, setCategory] = useState<VaccineCategoryType>('OTHER');
   const [isCompleted, setIsCompleted] = useState(false);
-  const [dueDate, setDueDate] = useState(new Date().toISOString().split('T')[0]);
-  const [completedDate, setCompletedDate] = useState(new Date().toISOString().split('T')[0]);
+  const [dueDate, setDueDate] = useState(todayLocalIso);
+  const [completedDate, setCompletedDate] = useState(todayLocalIso);
   const [hospital, setHospital] = useState('');
   const [lotNumber, setLotNumber] = useState('');
   const [notes, setNotes] = useState('');
+  const [errorMsg, setErrorMsg] = useState('');
+  const [isSaving, setIsSaving] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!nameEn.trim() && !nameKh.trim()) return;
+    if ((!nameEn.trim() && !nameKh.trim()) || isSaving) return;
 
     const newDose: VaccineDose = {
       id: `custom-vac-${Date.now()}`,
@@ -56,14 +60,23 @@ export const AddVaccineModal: React.FC<AddVaccineModalProps> = ({
       recommendedAgeLabelEn: 'Custom / Additional',
       recommendedAgeLabelKh: 'បន្ថែមពិសេស',
       isCompleted,
-      dueDate,
+      // A dose recorded as already given is scheduled on the day it was given.
+      dueDate: isCompleted ? completedDate : dueDate,
       completedDate: isCompleted ? completedDate : undefined,
       hospital: hospital.trim() || undefined,
       lotNumber: lotNumber.trim() || undefined,
       notes: notes.trim() || undefined,
     };
 
-    onSave(child, newDose);
+    setErrorMsg('');
+    setIsSaving(true);
+    try {
+      await onSave(child, newDose);
+    } catch (err) {
+      console.error('Failed to save custom vaccine:', err);
+      setErrorMsg(saveErrorMessage(err, isKh));
+      setIsSaving(false);
+    }
   };
 
   return (
@@ -237,6 +250,12 @@ export const AddVaccineModal: React.FC<AddVaccineModalProps> = ({
             />
           </div>
 
+          {errorMsg && (
+            <p className="text-xs font-bold text-[#EE6748] text-center bg-[#FDF0ED] p-2 rounded-xl border border-[#EE6748]">
+              {errorMsg}
+            </p>
+          )}
+
           <div className="pt-2 flex gap-2">
             <button
               type="button"
@@ -247,10 +266,11 @@ export const AddVaccineModal: React.FC<AddVaccineModalProps> = ({
             </button>
             <button
               type="submit"
-              className="flex-1 py-2.5 px-3 bg-[#36B37E] hover:bg-[#2FA270] text-white font-black rounded-2xl text-xs border-2 border-black shadow-xs active:translate-y-0.5 transition-all flex items-center justify-center gap-1.5"
+              disabled={isSaving}
+              className="flex-1 py-2.5 px-3 bg-[#36B37E] hover:bg-[#2FA270] text-white font-black rounded-2xl text-xs border-2 border-black shadow-xs active:translate-y-0.5 transition-all flex items-center justify-center gap-1.5 disabled:opacity-60 disabled:cursor-wait"
             >
-              <CheckCircle2 className="w-4 h-4 stroke-[2.5]" />
-              <span>{isKh ? 'រក្សាទុកវ៉ាក់សាំង' : 'Save Vaccine'}</span>
+              <CircleCheck className="w-4 h-4 stroke-[2.5]" />
+              <span>{isSaving ? (isKh ? 'កំពុងរក្សាទុក...' : 'Saving...') : (isKh ? 'រក្សាទុកវ៉ាក់សាំង' : 'Save Vaccine')}</span>
             </button>
           </div>
         </form>

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { Settings, X, Plus, Baby } from 'lucide-react';
-import { Child, Language, ParentProfile, TelegramUser, VaccineDose, GrowthRecord, getChildName } from './types';
+import { Plus, Baby } from 'lucide-react';
+import { Child, Language, ParentProfile, VaccineDose, GrowthRecord, getChildName } from './types';
 import { DEFAULT_PARENT, DEMO_PARENT, createInitialChildren, createDemoChildren } from './data/defaultData';
 import { isBirthdayToday } from './data/cambodiaVaccineSchedule';
 import { Header } from './components/Header';
@@ -32,11 +32,19 @@ import {
   deleteChild,
   completeVaccine,
   uncompleteVaccine,
+  updateVaccineDueDate,
   addCustomVaccine,
+  deleteVaccine,
   addGrowth,
+  deleteGrowth,
+  checkBotConnectivity,
   updatePin,
   loginDemo,
   logout,
+  clearTokens,
+  getAccessToken,
+  getRefreshToken,
+  SESSION_EXPIRED_EVENT,
 } from './apiClient';
 
 const LOCAL_STORAGE_CHILDREN_KEY = 'koma_cambodia_children_v2';
@@ -44,6 +52,8 @@ const LOCAL_STORAGE_PARENT_KEY = 'koma_cambodia_parent_v2';
 const LOCAL_STORAGE_LANG_KEY = 'koma_cambodia_lang_v2';
 const LOCAL_STORAGE_PASSWORD_KEY = 'koma_cambodia_pass_v2';
 const LOCAL_STORAGE_IS_DEMO_KEY = 'koma_cambodia_is_demo_v2';
+
+const byDate = (a: GrowthRecord, b: GrowthRecord) => a.date.localeCompare(b.date);
 
 export default function App() {
   // 1. Language state: Khmer / English
@@ -109,9 +119,13 @@ export default function App() {
 
   // Login authentication state
   const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [isRestoringSession, setIsRestoringSession] = useState(() => Boolean(getAccessToken() || getRefreshToken()));
   const [isDemoMode, setIsDemoMode] = useState<boolean>(() => {
     return localStorage.getItem(LOCAL_STORAGE_IS_DEMO_KEY) === 'true';
   });
+
+  // The backend refuses demo logins in production, so the demo then runs entirely on local data.
+  const isLocalDemoSession = () => isDemoMode && !getAccessToken();
 
   // Modal states
   const [birthdayChild, setBirthdayChild] = useState<Child | null>(null);
@@ -200,42 +214,119 @@ export default function App() {
     }
   }, [appPassword]);
 
-  // Check child's birthday on app load and restore active session if access token exists
-  useEffect(() => {
-    const today = new Date();
-    const safeChildren = Array.isArray(childrenList) ? childrenList : [];
-    const bdayKid = safeChildren.find((c) => isBirthdayToday(c.birthDate, today));
+  const closeAllModals = () => {
+    setBirthdayChild(null);
+    setCompletingVaccine(null);
+    setPhysicalBookletChild(null);
+    setIsAddChildOpen(false);
+    setEditingChild(null);
+    setIsEditParentOpen(false);
+    setGrowthRecordingChild(null);
+    setAddingVaccineChild(null);
+    setIsChangePasswordOpen(false);
+    setIsEmergencyHotlineOpen(false);
+    setIsHelpModalOpen(false);
+    setIsQuickActionsOpen(false);
+  };
+
+  // Removes the previous account's records from state and this device's storage.
+  const clearSessionData = () => {
+    setChildrenList([]);
+    setSelectedChildId('');
+    setParent(DEFAULT_PARENT);
+    setIsDemoMode(false);
+    localStorage.removeItem(LOCAL_STORAGE_CHILDREN_KEY);
+    localStorage.removeItem(LOCAL_STORAGE_PARENT_KEY);
+    localStorage.removeItem(LOCAL_STORAGE_IS_DEMO_KEY);
+  };
+
+  // The server is the source of truth: replace local records even when the account has no children yet.
+  const applySessionData = (profile: ParentProfile, kids: Child[]) => {
+    const list = Array.isArray(kids) ? kids : [];
+    setParent(profile);
+    setChildrenList(list);
+    setSelectedChildId(list[0]?.id || '');
+    const bdayKid = list.find((c) => isBirthdayToday(c.birthDate, new Date()));
     if (bdayKid) {
       setBirthdayChild(bdayKid);
     }
+  };
 
-    const token = localStorage.getItem('koma_access_token');
-    if (token) {
-      getParentProfile()
-        .then((profile) => {
-          if (profile) {
-            setParent(profile);
-            setIsLoggedIn(true);
-            return fetchChildren();
-          }
-        })
-        .then((kids) => {
-          if (Array.isArray(kids) && kids.length > 0) {
-            setChildrenList(kids);
-            setSelectedChildId(kids[0].id);
-          }
-        })
-        .catch((e) => {
-          console.warn('Could not restore session from token:', e);
-        });
-    }
+  // Restore an existing session (access or refresh token) on app load
+  useEffect(() => {
+    if (!getAccessToken() && !getRefreshToken()) return;
+    let cancelled = false;
+
+    Promise.all([getParentProfile(), fetchChildren()])
+      .then(([profile, kids]) => {
+        if (cancelled) return;
+        applySessionData(profile, kids);
+        setIsLoggedIn(true);
+      })
+      .catch((e) => {
+        console.warn('Could not restore session from token:', e);
+      })
+      .finally(() => {
+        if (!cancelled) setIsRestoringSession(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
   }, []);
+
+  // When the refresh token is rejected, return to the login screen instead of failing silently
+  useEffect(() => {
+    const handleSessionExpired = () => {
+      closeAllModals();
+      clearSessionData();
+      setIsLoggedIn(false);
+      setActiveTab('home');
+    };
+    window.addEventListener(SESSION_EXPIRED_EVENT, handleSessionExpired);
+    return () => window.removeEventListener(SESSION_EXPIRED_EVENT, handleSessionExpired);
+  }, []);
+
+  const showTelegramConnect = isLoggedIn && !isDemoMode && parent.botConnected === false;
+
+  const refreshTelegramConnectivity = async () => {
+    try {
+      const status = await checkBotConnectivity();
+      setParent((prev) => ({ ...prev, botConnected: status.botConnected, botConnectedAt: status.botConnectedAt }));
+    } catch (e) {
+      console.warn('Could not check Telegram bot connectivity:', e);
+    }
+  };
+
+  // Parents usually come back from Telegram after pressing Start, so re-check when the app regains focus
+  useEffect(() => {
+    if (!showTelegramConnect) return;
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') refreshTelegramConnectivity();
+    };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => document.removeEventListener('visibilitychange', onVisible);
+  }, [showTelegramConnect]);
 
   const handleLanguageChange = (newLang: Language) => {
     setLanguage(newLang);
-    if (isLoggedIn) {
+    if (isLoggedIn && !isLocalDemoSession()) {
       updateParentProfile({ preferredLanguage: newLang }).catch(() => {});
     }
+  };
+
+  const updateChildInList = (childId: string, updater: (child: Child) => Child) => {
+    setChildrenList((prevList) => {
+      const arr = Array.isArray(prevList) ? prevList : [];
+      return arr.map((c) => (c.id === childId ? updater(c) : c));
+    });
+  };
+
+  const replaceVaccineInList = (childId: string, vaccineId: string, changes: Partial<VaccineDose>) => {
+    updateChildInList(childId, (c) => ({
+      ...c,
+      vaccines: (c.vaccines || []).map((v) => (v.id === vaccineId ? { ...v, ...changes } : v)),
+    }));
   };
 
   const safeChildren = Array.isArray(childrenList) ? childrenList : [];
@@ -274,109 +365,84 @@ export default function App() {
     if (!completingVaccine) return;
     const childId = targetChildId || completingVaccine.child.id;
     const vaccineId = targetVaccineId || completingVaccine.vaccine?.id;
-    try {
-      if (markIncomplete) {
-        await uncompleteVaccine(childId, vaccineId!);
-      } else {
-        await completeVaccine(childId, vaccineId!, {
-          completedDate: administeredDate,
-          hospital,
-          lotNumber: lotNumber?.trim() || undefined,
-          notes: notes?.trim() || undefined,
-        });
-      }
-      // Update UI state
-      setChildrenList((prevList) => {
-        const arr = Array.isArray(prevList) ? prevList : [];
-        return arr.map((c) => {
-          if (c.id !== childId) return c;
-          const updatedVaccines = (c.vaccines || []).map((v) => {
-            if (v.id !== vaccineId) return v;
-            if (markIncomplete) {
-              return {
-                ...v,
-                isCompleted: false,
-                completedDate: undefined,
-                hospital: undefined,
-                lotNumber: undefined,
-                notes: undefined,
-              };
-            }
-            return {
-              ...v,
-              isCompleted: true,
-              completedDate: administeredDate,
-              hospital,
-              lotNumber: lotNumber?.trim() || undefined,
-              notes: notes?.trim() || undefined,
-            };
+    if (!vaccineId) return;
+
+    const cleanLot = lotNumber?.trim() || undefined;
+    const cleanNotes = notes?.trim() || undefined;
+    let changes: Partial<VaccineDose>;
+
+    if (isLocalDemoSession()) {
+      changes = markIncomplete
+        ? { isCompleted: false, completedDate: undefined, hospital: undefined, lotNumber: undefined, notes: undefined }
+        : { isCompleted: true, completedDate: administeredDate, hospital, lotNumber: cleanLot, notes: cleanNotes };
+    } else {
+      changes = markIncomplete
+        ? await uncompleteVaccine(childId, vaccineId)
+        : await completeVaccine(childId, vaccineId, {
+            completedDate: administeredDate,
+            hospital,
+            lotNumber: cleanLot,
+            notes: cleanNotes,
           });
-          return { ...c, vaccines: updatedVaccines };
-        });
-      });
-      setCompletingVaccine(null);
-    } catch (e) {
-      console.error('Failed to save vaccine completion:', e);
     }
+
+    replaceVaccineInList(childId, vaccineId, changes);
+    setCompletingVaccine(null);
   };
 
   // Add new child (persist to backend)
-  const handleSaveNewChild = async (newChild: Child) => {
-    try {
-      // Persist child to Supabase via API
-      const savedChild = await createChild(newChild);
-      // Update local state with the saved child (which may include server-generated fields)
-      setChildrenList((prev) => {
-        const arr = Array.isArray(prev) ? prev : [];
-        return [...arr, savedChild];
+  const handleSaveNewChild = async (newChild: Child, options: { hasReceivedBirthVaccines: boolean }) => {
+    let savedChild: Child = newChild;
+    if (!isLocalDemoSession()) {
+      savedChild = await createChild({
+        name: newChild.name,
+        nameKh: newChild.nameKh,
+        gender: newChild.gender,
+        photoUrl: newChild.photoUrl || undefined,
+        birthDate: newChild.birthDate,
+        birthTime: newChild.birthTime || undefined,
+        birthLocation: newChild.birthLocation,
+        bloodType: newChild.bloodType,
+        allergies: newChild.allergies,
+        colorTheme: newChild.colorTheme,
+        hasReceivedBirthVaccines: options.hasReceivedBirthVaccines,
       });
-      setSelectedChildId(savedChild.id);
-      setIsAddChildOpen(false);
-      setActiveTab('kid');
-    } catch (e) {
-      console.error('Failed to create child on server:', e);
-      // Optionally, still add locally to avoid lost data
-      setChildrenList((prev) => {
-        const arr = Array.isArray(prev) ? prev : [];
-        return [...arr, newChild];
-      });
-      setSelectedChildId(newChild.id);
-      setIsAddChildOpen(false);
-      setActiveTab('kid');
     }
+    setChildrenList((prev) => {
+      const arr = Array.isArray(prev) ? prev : [];
+      return [...arr, savedChild];
+    });
+    setSelectedChildId(savedChild.id);
+    setIsAddChildOpen(false);
+    setActiveTab('kid');
   };
 
   // Update existing child (persist to backend)
   const handleUpdateChild = async (updated: Child) => {
-    try {
-      await updateChild(updated.id, {
+    let savedChild: Child = updated;
+    if (!isLocalDemoSession()) {
+      // The server also moves pending doses and growth ages when the birth date changes.
+      savedChild = await updateChild(updated.id, {
         name: updated.name,
         nameKh: updated.nameKh,
         gender: updated.gender,
         birthDate: updated.birthDate,
-        birthTime: updated.birthTime,
+        birthTime: updated.birthTime || '',
         birthLocation: updated.birthLocation,
         bloodType: updated.bloodType,
         allergies: updated.allergies,
         colorTheme: updated.colorTheme,
-        photoUrl: updated.photoUrl?.startsWith('data:') ? undefined : (updated.photoUrl || ''),
+        photoUrl: updated.photoUrl || '',
       });
-    } catch (e) {
-      console.error('Failed to update child on server:', e);
     }
-    setChildrenList((prev) => {
-      const arr = Array.isArray(prev) ? prev : [];
-      return arr.map((c) => (c.id === updated.id ? updated : c));
-    });
+    updateChildInList(updated.id, () => savedChild);
     setEditingChild(null);
   };
 
   // Delete child (persist to backend)
   const handleDeleteChild = async (childId: string) => {
-    try {
+    if (!isLocalDemoSession()) {
       await deleteChild(childId);
-    } catch (e) {
-      console.error('Failed to delete child on server:', e);
     }
     setChildrenList((prev) => {
       const arr = Array.isArray(prev) ? prev : [];
@@ -393,34 +459,38 @@ export default function App() {
   const handleSaveGrowthRecord = async (rec: GrowthRecord, targetChildId?: string) => {
     const childId = targetChildId || growthRecordingChild?.id;
     if (!childId) return;
-    try {
-      await addGrowth(childId, {
+    let savedRecord: GrowthRecord = rec;
+    if (!isLocalDemoSession()) {
+      savedRecord = await addGrowth(childId, {
         date: rec.date,
         weightKg: rec.weightKg,
         heightCm: rec.heightCm,
-        headCircumferenceCm: rec.headCircumferenceCm,
-        notes: rec.notes,
+        headCircumferenceCm: rec.headCircumferenceCm ?? undefined,
+        notes: rec.notes ?? undefined,
       });
-    } catch (e) {
-      console.error('Failed to save growth record on server:', e);
     }
-    setChildrenList((prev) => {
-      const arr = Array.isArray(prev) ? prev : [];
-      return arr.map((c) => {
-        if (c.id !== childId) return c;
-        return {
-          ...c,
-          growthRecords: [...(c.growthRecords || []), rec],
-        };
-      });
-    });
+    updateChildInList(childId, (c) => ({
+      ...c,
+      growthRecords: [...(c.growthRecords || []), savedRecord].sort(byDate),
+    }));
     setGrowthRecordingChild(null);
+  };
+
+  const handleDeleteGrowthRecord = async (child: Child, record: GrowthRecord) => {
+    if (!isLocalDemoSession()) {
+      await deleteGrowth(child.id, record.id);
+    }
+    updateChildInList(child.id, (c) => ({
+      ...c,
+      growthRecords: (c.growthRecords || []).filter((g) => g.id !== record.id),
+    }));
   };
 
   // Add custom vaccination (persist to backend)
   const handleSaveNewVaccine = async (targetChild: Child, newVaccine: VaccineDose) => {
-    try {
-      await addCustomVaccine(targetChild.id, {
+    let savedVaccine: VaccineDose = { ...newVaccine, isCustom: true };
+    if (!isLocalDemoSession()) {
+      savedVaccine = await addCustomVaccine(targetChild.id, {
         nameEn: newVaccine.nameEn,
         nameKh: newVaccine.nameKh,
         category: newVaccine.category,
@@ -433,20 +503,56 @@ export default function App() {
         lotNumber: newVaccine.lotNumber,
         notes: newVaccine.notes,
       });
-    } catch (e) {
-      console.error('Failed to save new custom vaccine on server:', e);
     }
-    setChildrenList((prev) => {
-      const arr = Array.isArray(prev) ? prev : [];
-      return arr.map((c) => {
-        if (c.id !== targetChild.id) return c;
-        return {
-          ...c,
-          vaccines: [...(c.vaccines || []), newVaccine],
-        };
-      });
-    });
+    updateChildInList(targetChild.id, (c) => ({
+      ...c,
+      vaccines: [...(c.vaccines || []), savedVaccine].sort((a, b) => a.dueDate.localeCompare(b.dueDate)),
+    }));
     setAddingVaccineChild(null);
+  };
+
+  const handleDeleteCustomVaccine = async (child: Child, vaccine: VaccineDose) => {
+    if (!isLocalDemoSession()) {
+      await deleteVaccine(child.id, vaccine.id);
+    }
+    updateChildInList(child.id, (c) => ({
+      ...c,
+      vaccines: (c.vaccines || []).filter((v) => v.id !== vaccine.id),
+    }));
+  };
+
+  const handleUpdateVaccineDueDate = async (child: Child, vaccine: VaccineDose, dueDate: string) => {
+    const changes: Partial<VaccineDose> = isLocalDemoSession()
+      ? { dueDate }
+      : await updateVaccineDueDate(child.id, vaccine.id, dueDate);
+    replaceVaccineInList(child.id, vaccine.id, changes);
+  };
+
+  const handleSaveParentProfile = async (updated: ParentProfile) => {
+    if (isLocalDemoSession()) {
+      setParent((prev) => ({ ...prev, ...updated }));
+    } else {
+      const saved = await updateParentProfile({
+        // The API requires a non-empty name; fall back to the Khmer name when only that is filled in.
+        name: updated.name.trim() || updated.nameKh?.trim() || parent.name,
+        nameKh: updated.nameKh,
+        phone: updated.phone,
+        email: updated.email,
+        address: updated.address,
+        photoUrl: updated.photoUrl || '',
+        preferredLanguage: language,
+      });
+      setParent((prev) => ({ ...prev, ...saved }));
+    }
+    setIsEditParentOpen(false);
+  };
+
+  const handleLogout = async () => {
+    await logout();
+    closeAllModals();
+    clearSessionData();
+    setIsLoggedIn(false);
+    setActiveTab('home');
   };
 
   // Reset demo data
@@ -460,82 +566,49 @@ export default function App() {
   };
 
   const handleDemoLogin = async () => {
+    closeAllModals();
     try {
       const demoParent = await loginDemo();
-      setParent(demoParent);
       const kids = await fetchChildren();
-      if (Array.isArray(kids) && kids.length > 0) {
-        setChildrenList(kids);
-        setSelectedChildId(kids[0].id);
-      } else {
-        const demoKids = createDemoChildren();
-        setChildrenList(demoKids);
-        setSelectedChildId(demoKids[0]?.id || '');
-      }
+      applySessionData(demoParent, kids);
     } catch (e) {
-      console.warn('Backend demo login not reachable or error, using local demo fallback:', e);
-      const demoKids = createDemoChildren();
-      setChildrenList(Array.isArray(demoKids) ? demoKids : []);
-      setParent(DEMO_PARENT);
-      if (demoKids.length > 0) {
-        setSelectedChildId(demoKids[0].id);
-      }
+      console.warn('Backend demo login not available, using the offline demo:', e);
+      // Without tokens every change in the demo stays on this device (see isLocalDemoSession).
+      clearTokens();
+      applySessionData(DEMO_PARENT, createDemoChildren());
     }
     setIsDemoMode(true);
     localStorage.setItem(LOCAL_STORAGE_IS_DEMO_KEY, 'true');
     setIsLoggedIn(true);
   };
 
+  // LoginView has already exchanged the Telegram payload for tokens; load the account's records.
+  const handleTelegramLoginSuccess = async () => {
+    closeAllModals();
+    setIsDemoMode(false);
+    localStorage.removeItem(LOCAL_STORAGE_IS_DEMO_KEY);
+    const [profile, kids] = await Promise.all([getParentProfile(), fetchChildren()]);
+    applySessionData(profile, kids);
+    setIsLoggedIn(true);
+  };
+
+  if (isRestoringSession && !isLoggedIn) {
+    return (
+      <div className="h-full w-full bg-[#FAF7EE] flex flex-col items-center justify-center gap-3 select-none">
+        <img src="/logo.png" alt="KOMA" className="w-14 h-14 object-contain animate-pulse" />
+        <p className="text-xs font-bold text-stone-500">
+          {language === 'kh' ? 'កំពុងផ្ទុកទិន្នន័យគ្រួសាររបស់អ្នក...' : 'Loading your family records...'}
+        </p>
+      </div>
+    );
+  }
+
   if (!isLoggedIn) {
     return (
       <LoginView
         language={language}
         onLanguageChange={handleLanguageChange}
-        onTelegramLoginSuccess={async (user: TelegramUser) => {
-          setParent((prev) => ({
-  ...prev,
-  name: user?.first_name ? [user.first_name, user.last_name].filter(Boolean).join(' ') : prev.name,
-  photoUrl: user?.photo_url || prev.photoUrl,
-  telegramId: user?.id,
-  telegramUsername: user?.username,
-}))
-          setIsDemoMode(false);
-          localStorage.removeItem(LOCAL_STORAGE_IS_DEMO_KEY);
-          const initData = async () => {
-            try {
-              const [profile, children] = await Promise.all([
-                getParentProfile(),
-                fetchChildren(),
-              ]);
-              setParent(profile);
-              setChildrenList(Array.isArray(children) ? children : []);
-              setSelectedChildId(children[0]?.id || '');
-            } catch (e) {
-              console.error('Failed to load initial data:', e);
-            }
-          };
-          await initData();
-          setIsLoggedIn(true);
-        }}
-        onLoginSuccess={(email, password, parentNameEn, parentNameKh) => {
-          setIsDemoMode(false);
-          localStorage.removeItem(LOCAL_STORAGE_IS_DEMO_KEY);
-          setIsLoggedIn(true);
-          setParent((prev) => {
-            const updated = {
-              ...prev,
-              email,
-              name: parentNameEn?.trim() || prev.name,
-              nameKh: parentNameKh?.trim() || prev.nameKh,
-            };
-            localStorage.setItem(LOCAL_STORAGE_PARENT_KEY, JSON.stringify(updated));
-            return updated;
-          });
-          if (password) {
-            setAppPassword(password);
-            localStorage.setItem(LOCAL_STORAGE_PASSWORD_KEY, password);
-          }
-        }}
+        onTelegramLoginSuccess={handleTelegramLoginSuccess}
         onDemoLogin={handleDemoLogin}
       />
     );
@@ -572,10 +645,12 @@ export default function App() {
                 onTriggerBirthdayWish={(kid) => setBirthdayChild(kid)}
                 language={language}
                 isDemo={isDemoMode || parent.email === 'demo.parent@koma.health.kh'}
+                showTelegramConnect={showTelegramConnect}
+                onRefreshTelegramStatus={refreshTelegramConnectivity}
               />
             )}
 
-            {activeTab === 'kid' && activeChild ? (
+            {activeTab === 'kid' && (activeChild ? (
               <KidView
                 child={activeChild}
                 allChildren={childrenList}
@@ -586,6 +661,9 @@ export default function App() {
                 onOpenPhysicalCard={(c) => setPhysicalBookletChild(c)}
                 onAddGrowthRecord={(c) => setGrowthRecordingChild(c)}
                 onAddVaccine={(c) => setAddingVaccineChild(c)}
+                onUpdateVaccineDueDate={handleUpdateVaccineDueDate}
+                onDeleteGrowthRecord={handleDeleteGrowthRecord}
+                onDeleteCustomVaccine={handleDeleteCustomVaccine}
                 language={language}
               />
             ) : (
@@ -615,7 +693,7 @@ export default function App() {
                   </button>
                 </div>
               </div>
-            )}
+            ))}
 
             {activeTab === 'calendar' && (
               <CalendarView
@@ -706,32 +784,9 @@ export default function App() {
         <EditParentModal
           parent={parent}
           language={language}
-          onSave={async (updated) => {
-            try {
-              await updateParentProfile({
-                name: updated.name,
-                nameKh: updated.nameKh,
-                phone: updated.phone,
-                email: updated.email,
-                address: updated.address,
-                photoUrl: updated.photoUrl?.startsWith('data:') ? undefined : (updated.photoUrl || ''),
-                preferredLanguage: language,
-              });
-            } catch (e) {
-              console.error('Failed to update parent profile on server:', e);
-            }
-            setParent(updated);
-            setIsEditParentOpen(false);
-          }}
+          onSave={handleSaveParentProfile}
           onClose={() => setIsEditParentOpen(false)}
-          onLogout={async () => {
-            await logout();
-            setIsDemoMode(false);
-            localStorage.removeItem(LOCAL_STORAGE_IS_DEMO_KEY);
-            setIsLoggedIn(false);
-            setActiveTab('home');
-            setIsEditParentOpen(false);
-          }}
+          onLogout={handleLogout}
         />
       )}
 

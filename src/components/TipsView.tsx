@@ -8,7 +8,7 @@ import {
   HeartHandshake,
   BookOpen,
   Utensils,
-  AlertTriangle,
+  TriangleAlert,
   Heart,
   Apple,
   Milk,
@@ -527,7 +527,7 @@ export const TipsView: React.FC<TipsViewProps> = ({ language }) => {
               {stage.avoidEn.length > 0 && (
                 <div className="bg-[#FFF1F0] border-2 border-[#E2231A] rounded-xl p-2.5 space-y-1">
                   <div className="flex items-center gap-1.5 text-xs font-black text-[#E2231A]">
-                    <AlertTriangle className="w-3.5 h-3.5 stroke-[2.5]" />
+                    <TriangleAlert className="w-3.5 h-3.5 stroke-[2.5]" />
                     <strong className="font-black text-[#E2231A] font-bold">
                       {isKh ? 'ការព្រមានសុវត្ថិភាព' : 'Safety Warning'}
                     </strong>

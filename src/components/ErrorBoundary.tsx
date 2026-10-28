@@ -1,5 +1,5 @@
 import React, { Component, ErrorInfo, ReactNode } from 'react';
-import { AlertTriangle, RotateCcw } from 'lucide-react';
+import { TriangleAlert, RotateCcw } from 'lucide-react';
 
 interface Props {
   children: ReactNode;
@@ -29,7 +29,7 @@ export class ErrorBoundary extends Component<Props, State> {
         <div className="min-h-screen bg-[#FAF7EE] flex items-center justify-center p-4">
           <div className="w-full max-w-sm bg-white rounded-3xl p-6 border-2 border-black shadow-xl text-center space-y-4">
             <div className="w-14 h-14 rounded-full bg-[#FABE2C] border-2 border-black flex items-center justify-center mx-auto text-black shadow-xs">
-              <AlertTriangle className="w-7 h-7 stroke-[2.5]" />
+              <TriangleAlert className="w-7 h-7 stroke-[2.5]" />
             </div>
             <div>
               <h2 className="text-base font-black text-black">

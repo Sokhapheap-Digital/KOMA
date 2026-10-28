@@ -1,14 +1,15 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { X, UserPlus, Calendar, Clock, MapPin, Droplets, AlertCircle, Camera, ChevronDown } from 'lucide-react';
+import { X, UserPlus, Calendar, Clock, MapPin, Droplets, CircleAlert, Camera, ChevronDown } from 'lucide-react';
 import { Child, Language } from '../types';
 import { translations } from '../data/translations';
 import { generateVaccineSchedule } from '../data/cambodiaVaccineSchedule';
 import { compressImage } from '../lib/imageUtils';
+import { saveErrorMessage } from '../lib/errors';
 import { KidAvatarFace } from './KidMascot';
 
 interface AddChildModalProps {
   language: Language;
-  onSave: (newChild: Child) => void;
+  onSave: (newChild: Child, options: { hasReceivedBirthVaccines: boolean }) => Promise<void>;
   onClose: () => void;
 }
 
@@ -93,9 +94,11 @@ export const AddChildModal: React.FC<AddChildModalProps> = ({
   const colorThemes = ['#36B37E', '#4AAEE8', '#EE6748', '#8b5cf6', '#06b6d4', '#ec4899'];
   const [selectedColor, setSelectedColor] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
+  const [isSaving, setIsSaving] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSaving) return;
     if (!name.trim() && !nameKh.trim()) {
       setErrorMsg(isKh ? 'សូមបញ្ចូលឈ្មោះកូន។' : 'Please enter child’s name.');
       return;
@@ -131,7 +134,7 @@ export const AddChildModal: React.FC<AddChildModalProps> = ({
       name: name.trim() || nameKh.trim(),
       nameKh: nameKh.trim() || name.trim(),
       gender,
-      photoUrl: selectedAvatar || undefined,
+      photoUrl: selectedAvatar,
       birthDate,
       birthTime,
       birthLocation,
@@ -139,19 +142,17 @@ export const AddChildModal: React.FC<AddChildModalProps> = ({
       allergies: allergies.trim() || 'None recorded',
       colorTheme: selectedColor,
       vaccines: generatedVaccines,
-      growthRecords: [
-        {
-          id: `g-${Date.now()}`,
-          date: birthDate,
-          ageMonths: 0,
-          weightKg: 3.2,
-          heightCm: 50.0,
-          headCircumferenceCm: 35.0,
-        },
-      ],
+      growthRecords: [],
     };
 
-    onSave(newChild);
+    setIsSaving(true);
+    try {
+      await onSave(newChild, { hasReceivedBirthVaccines });
+    } catch (err) {
+      console.error('Failed to register child:', err);
+      setErrorMsg(saveErrorMessage(err, isKh));
+      setIsSaving(false);
+    }
   };
 
   return (
@@ -409,7 +410,7 @@ export const AddChildModal: React.FC<AddChildModalProps> = ({
             </div>
             <div className="min-w-0">
               <label className="block text-xs font-black text-black mb-1 flex items-center gap-1">
-                <AlertCircle className="w-2.5 h-2.5 text-black stroke-[2.5] shrink-0" />
+                <CircleAlert className="w-2.5 h-2.5 text-black stroke-[2.5] shrink-0" />
                 <span className="truncate">{t.allergy || 'Allergies'}</span>
               </label>
               <input
@@ -477,9 +478,10 @@ export const AddChildModal: React.FC<AddChildModalProps> = ({
             <button
               id="btn-save-new-child"
               type="submit"
-              className="flex-1 py-2.5 text-xs font-black text-black bg-[#FABE2C] hover:bg-[#F5B51B] rounded-2xl border-2 border-black shadow-xs active:translate-y-0.5 transition-all"
+              disabled={isSaving}
+              className="flex-1 py-2.5 text-xs font-black text-black bg-[#FABE2C] hover:bg-[#F5B51B] rounded-2xl border-2 border-black shadow-xs active:translate-y-0.5 transition-all disabled:opacity-60 disabled:cursor-wait"
             >
-              {isKh ? 'ចុះឈ្មោះកូន' : 'Register Child'}
+              {isSaving ? (isKh ? 'កំពុងរក្សាទុក...' : 'Saving...') : (isKh ? 'ចុះឈ្មោះកូន' : 'Register Child')}
             </button>
           </div>
         </form>

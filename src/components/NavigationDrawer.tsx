@@ -3,7 +3,7 @@ import {
   ArrowLeft,
   User,
   KeyRound,
-  HelpCircle,
+  CircleQuestionMark,
   LogOut,
   ChevronRight 
 } from 'lucide-react';
@@ -141,7 +141,7 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
         >
           <div className="flex items-center gap-3">
             <div className="p-1.5 rounded-xl bg-[#EBF5FC] border border-black text-[#4AAEE8]">
-              <HelpCircle className="w-4 h-4 stroke-[2.5]" />
+              <CircleQuestionMark className="w-4 h-4 stroke-[2.5]" />
             </div>
             <span className="text-xs font-black">
               {isKh ? 'ជំនួយ & លេខសង្គ្រោះ' : 'Help & Hotlines'}

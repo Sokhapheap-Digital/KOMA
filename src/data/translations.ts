@@ -106,6 +106,11 @@ export const translations = {
     developmentalMilestones: 'Common developmental milestones',
     nutritionGuidance: 'Nutrition & Breastfeeding',
     vitaminDewormingCampaign: 'Vitamin A and Deworming pill intake',
+    weightLabel: 'Weight (kg)',
+    heightLabel: 'Height (cm)',
+    headCircumferenceLabel: 'Head Circumference (cm)',
+    cancelAction: 'Cancel',
+    savePassword: 'Save',
   },
   kh: {
     appName: 'កុមារ (KOMA)',
@@ -214,5 +219,10 @@ export const translations = {
     developmentalMilestones: 'ដំណាក់កាលលូតលាស់របស់កុមារ',
     nutritionGuidance: 'អាហារូបត្ថម្ភ និងការបំបៅកូន',
     vitaminDewormingCampaign: 'ការទទួលទានវីតាមីនអា និងថ្នាំទម្លាក់ព្រូន',
+    weightLabel: 'ទម្ងន់ (គីឡូក្រាម)',
+    heightLabel: 'កម្ពស់ (សង់ទីម៉ែត្រ)',
+    headCircumferenceLabel: 'ទំហំក្បាល (សង់ទីម៉ែត្រ)',
+    cancelAction: 'បោះបង់',
+    savePassword: 'រក្សាទុក',
   }
 };

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Home, Bell, Heart, Lightbulb } from 'lucide-react';
+import { House, Bell, Heart, Lightbulb } from 'lucide-react';
 import { Language } from '../types';
 import { translations } from '../data/translations';
 import { KidAvatarFace } from './KidMascot';
@@ -35,7 +35,7 @@ export const Navigation: React.FC<NavigationProps> = ({
           className={`flex-1 flex flex-col items-center justify-center py-1 transition-all ${activeTab === 'home' ? 'text-black font-extrabold' : 'text-stone-400 hover:text-black font-medium'
             }`}
         >
-          <Home className={`w-5 h-5 ${activeTab === 'home' ? 'stroke-[2.5]' : 'stroke-[1.8]'}`} />
+          <House className={`w-5 h-5 ${activeTab === 'home' ? 'stroke-[2.5]' : 'stroke-[1.8]'}`} />
           <span className="text-[10px] mt-0.5 tracking-tight">
             {t.tabHome || 'Home'}
           </span>

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { X, Lock, KeyRound, Check, AlertCircle, Eye, EyeOff } from 'lucide-react';
+import { X, Lock, KeyRound, Check, CircleAlert, Eye, EyeOff } from 'lucide-react';
 import { Language } from '../types';
 import { translations } from '../data/translations';
 

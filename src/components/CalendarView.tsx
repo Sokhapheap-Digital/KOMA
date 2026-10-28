@@ -3,12 +3,10 @@ import {
   ChevronLeft,
   ChevronRight,
   Calendar as CalendarIcon,
-  CheckCircle2,
+  CircleCheck,
   Syringe,
   ListFilter,
-  Clock,
-  ShieldCheck,
-  Edit3,
+  PenLine,
 } from 'lucide-react';
 import { Child, Language, VaccineDose, getChildName } from '../types';
 import { translations } from '../data/translations';
@@ -35,10 +33,12 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
   const [viewMode, setViewMode] = useState<'list' | 'calendar'>('calendar');
   const [selectedChildFilter, setSelectedChildFilter] = useState<'all' | string>('all');
 
-  // Calendar date state (defaults to October 2026, showing all events of the month)
-  const [currentYear, setCurrentYear] = useState(2026);
-  const [currentMonth, setCurrentMonth] = useState(9); // 9 is October (0-indexed)
+  // Calendar date state (opens on the current month, showing all events of the month)
+  const [currentYear, setCurrentYear] = useState(() => new Date().getFullYear());
+  const [currentMonth, setCurrentMonth] = useState(() => new Date().getMonth()); // 0-indexed
   const [selectedDay, setSelectedDay] = useState<number | null>(null);
+  const today = new Date();
+  const isCurrentMonth = today.getFullYear() === currentYear && today.getMonth() === currentMonth;
 
   const monthNamesEn = [
     'January', 'February', 'March', 'April', 'May', 'June',
@@ -283,7 +283,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
                       {item.vaccine.isCompleted ? (
                         <div className="flex items-center gap-2 shrink-0">
                           <div className="w-7 h-7 rounded-full border-2 border-[#20B26C] flex items-center justify-center text-[#20B26C] shrink-0">
-                            <CheckCircle2 className="w-4 h-4 stroke-[2.5]" />
+                            <CircleCheck className="w-4 h-4 stroke-[2.5]" />
                           </div>
                           <button
                             type="button"
@@ -292,7 +292,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
                             title={isKh ? 'កែប្រែទិន្នន័យ' : 'Edit record'}
                             aria-label={isKh ? 'កែប្រែទិន្នន័យ' : 'Edit record'}
                           >
-                            <Edit3 className="w-3.5 h-3.5 stroke-[2.5]" />
+                            <PenLine className="w-3.5 h-3.5 stroke-[2.5]" />
                           </button>
                         </div>
                       ) : (
@@ -366,6 +366,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
                 const dayNum = i + 1;
                 const dayEvents = monthEvents.filter((e) => e.day === dayNum);
                 const isSelected = selectedDay === dayNum;
+                const isToday = isCurrentMonth && today.getDate() === dayNum;
 
                 // Unique children with scheduled items on this day
                 const dayKidsMap = new Map<string, Child>();
@@ -384,8 +385,11 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
                     className={`h-10 rounded-2xl flex flex-col items-center justify-center relative transition-all border ${
                       isSelected
                         ? 'bg-black text-white font-black border-2 border-black shadow-xs'
+                        : isToday
+                        ? 'bg-[#FEF3D6] hover:bg-[#FDECC0] text-black font-black border-2 border-[#FABE2C] shadow-2xs'
                         : 'bg-white hover:bg-stone-50 text-black font-semibold border-stone-200 shadow-2xs'
                     }`}
+                    aria-current={isToday ? 'date' : undefined}
                   >
                     <span className="text-xs leading-none">{dayNum}</span>
 
@@ -464,7 +468,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
                   ) : (
                     <div className="flex items-center gap-2 shrink-0">
                       <div className="w-7 h-7 rounded-full border-2 border-[#20B26C] flex items-center justify-center text-[#20B26C] shrink-0">
-                        <CheckCircle2 className="w-4 h-4 stroke-[2.5]" />
+                        <CircleCheck className="w-4 h-4 stroke-[2.5]" />
                       </div>
                       <button
                         type="button"
@@ -473,7 +477,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
                         title={isKh ? 'កែប្រែទិន្នន័យ' : 'Edit record'}
                         aria-label={isKh ? 'កែប្រែទិន្នន័យ' : 'Edit record'}
                       >
-                        <Edit3 className="w-3.5 h-3.5 stroke-[2.5]" />
+                        <PenLine className="w-3.5 h-3.5 stroke-[2.5]" />
                       </button>
                     </div>
                   )}

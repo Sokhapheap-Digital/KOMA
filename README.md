@@ -211,20 +211,29 @@ npm install
 npm run dev
 ```
 
-### 2. Telegram Sign-in Configuration
+### 2. Backend Connection
+The app talks to the KOMA backend (`Final_KOMA_Backend` repo, deployed on Render). Configure it at build time
+(Cloudflare Pages: Settings > Environment variables), see `.env.example`:
+- `VITE_API_URL`: backend origin, default `https://koma-backend-xcek.onrender.com`. Only `VITE_` variables reach the app.
+- `VITE_TELEGRAM_BOT_USERNAME`: login widget bot, default `koma_login_bot`.
+
+The backend must list this site's origin in its `CORS_ORIGINS`. The Telegram bot token is a backend secret and is
+not needed by the frontend deployment. The cross-repo reference is `../KOMA_SYSTEM_REFERENCE.md`.
+
+### 3. Telegram Sign-in Configuration
 - Open **@BotFather** in Telegram.
-- Send `/setdomain` to register your public HTTPS URL (e.g. your Vercel deployment domain or static ngrok domain).
-- Ensure your bot username matches `koma_login_bot` in `src/components/LoginView.tsx`.
-- Set the server-side environment variable `TELEGRAM_BOT_TOKEN` in your deployment settings.
+- Send `/setdomain` to register your public HTTPS URL (e.g. `app.komakh.com`, or a static ngrok domain for local testing).
+- The bot must be the one configured as `VITE_TELEGRAM_BOT_USERNAME` (and as `TELEGRAM_BOT_TOKEN` on the backend).
 - For local tunnel testing:
   ```powershell
   ngrok http --url=YOUR-RESERVED-DOMAIN.ngrok-free.dev 3000
   ```
   *(Always access the app in your browser via the registered ngrok URL to prevent the "Bot domain invalid" error).*
 
-### 3. Production Build
+### 4. Production Build
 ```bash
-npm run build
+npm run lint     # tsc type-check
+npm run build    # outputs dist/ (Cloudflare Pages output directory)
 npm run preview
 ```
 

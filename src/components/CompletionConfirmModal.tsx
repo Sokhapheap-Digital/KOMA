@@ -1,9 +1,10 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { X, CheckCircle2, Building2, Calendar, Hash, Syringe, Edit3, RotateCcw, ChevronDown } from 'lucide-react';
+import { X, CircleCheck, Building2, Calendar, Hash, Syringe, PenLine, RotateCcw, ChevronDown } from 'lucide-react';
 import { Child, Language, VaccineDose, getChildName } from '../types';
 import { translations } from '../data/translations';
 import { CAMBODIAN_HOSPITALS } from '../data/cambodiaVaccineSchedule';
 import { KidAvatarFace } from './KidMascot';
+import { saveErrorMessage } from '../lib/errors';
 
 interface CompletionConfirmModalProps {
   child: Child;
@@ -18,7 +19,7 @@ interface CompletionConfirmModalProps {
     targetChildId?: string,
     targetVaccineId?: string,
     markIncomplete?: boolean
-  ) => void;
+  ) => Promise<void>;
   onClose: () => void;
 }
 
@@ -71,6 +72,7 @@ export const CompletionConfirmModal: React.FC<CompletionConfirmModalProps> = ({
   const [lotNumber, setLotNumber] = useState(currentVaccine?.lotNumber || '');
   const [notes, setNotes] = useState(currentVaccine?.notes || '');
   const [errorMsg, setErrorMsg] = useState('');
+  const [isSaving, setIsSaving] = useState(false);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -104,6 +106,19 @@ export const CompletionConfirmModal: React.FC<CompletionConfirmModalProps> = ({
     }
   };
 
+  const confirmWithErrorHandling = async (...args: Parameters<typeof onConfirm>) => {
+    if (isSaving) return;
+    setErrorMsg('');
+    setIsSaving(true);
+    try {
+      await onConfirm(...args);
+    } catch (err) {
+      console.error('Failed to save vaccination record:', err);
+      setErrorMsg(saveErrorMessage(err, isKh));
+      setIsSaving(false);
+    }
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!date.trim()) {
@@ -115,8 +130,7 @@ export const CompletionConfirmModal: React.FC<CompletionConfirmModalProps> = ({
       return;
     }
     if (!currentVaccine) return;
-    setErrorMsg('');
-    onConfirm(date, hospital, lotNumber, notes, currentChild.id, currentVaccine.id);
+    confirmWithErrorHandling(date, hospital, lotNumber, notes, currentChild.id, currentVaccine.id);
   };
 
   return (
@@ -136,9 +150,9 @@ export const CompletionConfirmModal: React.FC<CompletionConfirmModalProps> = ({
             <div className={`w-10 h-10 rounded-full border-2 border-black flex items-center justify-center shrink-0 ${isEditingCompleted ? 'bg-[#FAF7EE] text-black' : 'bg-[#E8F8F0] text-[#36B37E]'
               }`}>
               {isEditingCompleted ? (
-                <Edit3 className="w-5 h-5 stroke-[2.5]" />
+                <PenLine className="w-5 h-5 stroke-[2.5]" />
               ) : (
-                <CheckCircle2 className="w-5 h-5 stroke-[2.5]" />
+                <CircleCheck className="w-5 h-5 stroke-[2.5]" />
               )}
             </div>
             <div>
@@ -354,11 +368,14 @@ export const CompletionConfirmModal: React.FC<CompletionConfirmModalProps> = ({
             <button
               id="btn-confirm-save-vaccine"
               type="submit"
-              className="flex-1 py-2.5 px-3 bg-[#36B37E] hover:bg-[#2FA270] text-white border-2 border-black rounded-2xl font-black text-xs active:translate-y-0.5 transition-all shadow-xs flex items-center justify-center gap-1.5 cursor-pointer"
+              disabled={isSaving}
+              className="flex-1 py-2.5 px-3 bg-[#36B37E] hover:bg-[#2FA270] text-white border-2 border-black rounded-2xl font-black text-xs active:translate-y-0.5 transition-all shadow-xs flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-60 disabled:cursor-wait"
             >
-              <CheckCircle2 className="w-3.5 h-3.5 stroke-[2.5]" />
+              <CircleCheck className="w-3.5 h-3.5 stroke-[2.5]" />
               <span>
-                {isEditingCompleted
+                {isSaving
+                  ? (isKh ? 'កំពុងរក្សាទុក...' : 'Saving...')
+                  : isEditingCompleted
                   ? (isKh ? 'រក្សាទុកការកែប្រែ' : 'Save Changes')
                   : (isKh ? 'កត់ត្រារួចរាល់' : 'Save Record')}
               </span>
@@ -369,9 +386,10 @@ export const CompletionConfirmModal: React.FC<CompletionConfirmModalProps> = ({
             <div className="pt-1">
               <button
                 type="button"
+                disabled={isSaving}
                 onClick={() => {
                   if (currentVaccine) {
-                    onConfirm('', '', undefined, undefined, currentChild.id, currentVaccine.id, true);
+                    confirmWithErrorHandling('', '', undefined, undefined, currentChild.id, currentVaccine.id, true);
                   }
                 }}
                 className="w-full py-2 px-3 bg-[#FDF0ED] hover:bg-[#FCE3DD] text-[#EE6748] border-2 border-[#EE6748] rounded-2xl font-bold text-xs active:translate-y-0.5 transition-all flex items-center justify-center gap-1.5 cursor-pointer"

@@ -3,12 +3,13 @@ import { X, TrendingUp, Calendar } from 'lucide-react';
 import { Child, GrowthRecord, Language, getChildName } from '../types';
 import { translations } from '../data/translations';
 import { KidAvatarFace } from './KidMascot';
+import { saveErrorMessage } from '../lib/errors';
 
 interface AddGrowthModalProps {
   child: Child;
   allChildren?: Child[];
   language: Language;
-  onSave: (record: GrowthRecord, targetChildId?: string) => void;
+  onSave: (record: GrowthRecord, targetChildId?: string) => Promise<void>;
   onClose: () => void;
 }
 
@@ -31,26 +32,27 @@ export const AddGrowthModal: React.FC<AddGrowthModalProps> = ({
 }) => {
   const t = translations[language];
   const isKh = language === 'kh';
-  const todayStr = new Date().toISOString().split('T')[0];
-
   const [selectedChildId, setSelectedChildId] = useState(initialChild.id);
   const currentChild = allChildren?.find((c) => c.id === selectedChildId) || initialChild;
-
-  const latestRec = currentChild.growthRecords[currentChild.growthRecords.length - 1];
 
   const [date, setDate] = useState('');
   const [weightKg, setWeightKg] = useState('');
   const [heightCm, setHeightCm] = useState('');
   const [headCircumferenceCm, setHeadCircumferenceCm] = useState('');
+  const [errorMsg, setErrorMsg] = useState('');
+  const [isSaving, setIsSaving] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!date) return;
+    if (!date || isSaving) return;
     const w = parseFloat(weightKg);
     const h = parseFloat(heightCm);
     const head = headCircumferenceCm ? parseFloat(headCircumferenceCm) : undefined;
 
-    if (isNaN(w) || isNaN(h)) return;
+    if (isNaN(w) || isNaN(h) || w <= 0 || h <= 0) {
+      setErrorMsg(isKh ? 'សូមបញ្ចូលទម្ងន់ និងកម្ពស់ឱ្យបានត្រឹមត្រូវ។' : 'Please enter a valid weight and height.');
+      return;
+    }
 
     const [by, bm, bd] = currentChild.birthDate.split('-').map(Number);
     const [ry, rm, rd] = date.split('-').map(Number);
@@ -67,7 +69,15 @@ export const AddGrowthModal: React.FC<AddGrowthModalProps> = ({
       headCircumferenceCm: head,
     };
 
-    onSave(newRecord, currentChild.id);
+    setErrorMsg('');
+    setIsSaving(true);
+    try {
+      await onSave(newRecord, currentChild.id);
+    } catch (err) {
+      console.error('Failed to save growth record:', err);
+      setErrorMsg(saveErrorMessage(err, isKh));
+      setIsSaving(false);
+    }
   };
 
   return (
@@ -216,6 +226,12 @@ export const AddGrowthModal: React.FC<AddGrowthModalProps> = ({
             />
           </div>
 
+          {errorMsg && (
+            <p className="text-xs font-bold text-[#EE6748] text-center bg-[#FDF0ED] p-2 rounded-xl border border-[#EE6748]">
+              {errorMsg}
+            </p>
+          )}
+
           <div className="flex items-center gap-2 pt-2">
             <button
               type="button"
@@ -226,9 +242,10 @@ export const AddGrowthModal: React.FC<AddGrowthModalProps> = ({
             </button>
             <button
               type="submit"
-              className="flex-1 py-2.5 px-3 bg-[#36B37E] hover:bg-[#2FA270] text-white border-2 border-black rounded-2xl font-black text-xs active:translate-y-0.5 transition-all shadow-xs cursor-pointer"
+              disabled={isSaving}
+              className="flex-1 py-2.5 px-3 bg-[#36B37E] hover:bg-[#2FA270] text-white border-2 border-black rounded-2xl font-black text-xs active:translate-y-0.5 transition-all shadow-xs cursor-pointer disabled:opacity-60 disabled:cursor-wait"
             >
-              {t.saveRecord || 'Save'}
+              {isSaving ? (isKh ? 'កំពុងរក្សាទុក...' : 'Saving...') : (t.saveRecord || 'Save')}
             </button>
           </div>
         </form>

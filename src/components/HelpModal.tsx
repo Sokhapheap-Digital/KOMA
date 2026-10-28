@@ -1,5 +1,5 @@
 import React from 'react';
-import { X, Phone, AlertCircle, HeartPulse } from 'lucide-react';
+import { X, Phone, CircleAlert, HeartPulse } from 'lucide-react';
 import { Language } from '../types';
 
 interface HelpModalProps {
@@ -79,7 +79,7 @@ export const HelpModal: React.FC<HelpModalProps> = ({ language, onClose }) => {
           >
             <div className="flex items-center gap-2.5">
               <div className="w-8 h-8 rounded-full bg-[#FABE2C] text-black border border-black flex items-center justify-center">
-                <AlertCircle className="w-4 h-4 stroke-[2.5]" />
+                <CircleAlert className="w-4 h-4 stroke-[2.5]" />
               </div>
               <div>
                 <span className="text-xs font-black text-black block leading-tight">
