@@ -98,6 +98,9 @@ export default function App() {
           allowsBackForwardNavigationGestures={true}
           pullToRefreshEnabled={true}
           startInLoadingState={true}
+          allowsInlineMediaPlayback={true}
+          mediaPlaybackRequiresUserAction={false}
+          allowsFullscreenVideo={true}
           renderLoading={() => (
             <View style={styles.loadingContainer}>
               <ActivityIndicator size="large" color="#FABE2C" />

@@ -23,9 +23,9 @@ export const VIDEO_GUIDES: VideoGuideItem[] = [
     briefEn: 'Essential guidelines on newborn care, home safety, hygiene, and daily protective health practices.',
     briefKh: 'ការណែនាំស្តីពីការថែទាំទារកទើបកើត និងកុមារតូចៗឱ្យមានសុខភាពល្អ និងសុវត្ថិភាព។',
     fullDescriptionEn:
-      'Official health educational guidance by the Ministry of Health Cambodia on daily safe care for newborns and young infants. Focuses on proper infant hygiene, skin-to-skin bonding, preventing accidental home hazards, and recognizing danger signs that require urgent hospital consultation.',
+    'Official health educational guidance by the Ministry of Health Cambodia on daily safe care for newborns and young infants. Focuses on proper infant hygiene, skin-to-skin bonding, preventing accidental home hazards, and recognizing danger signs that require urgent hospital consultation.',
     fullDescriptionKh:
-      'វីដេអូអប់រំសុខភាពរបស់ក្រសួងសុខាភិបាល ស្តីពីការថែទាំទារកទើបកើត និងកុមារតូចៗប្រកបដោយសុវត្ថិភាព។ ផ្តោតលើការរក្សាអនាម័យ ការបំបៅដោះ ការពារគ្រោះថ្នាក់ក្នុងផ្ទះ និងការតាមដានសញ្ញាគ្រោះថ្នាក់ដែលត្រូវនាំកូនទៅមន្ទីរពេទ្យ។',
+    'វីដេអូអប់រំសុខភាពរបស់ក្រសួងសុខាភិបាល ស្តីពីការថែទាំទារកទើបកើត និងកុមារតូចៗប្រកបដោយសុវត្ថិភាព។ ផ្តោតលើការរក្សាអនាម័យ ការបំបៅដោះ ការពារគ្រោះថ្នាក់ក្នុងផ្ទះ និងការតាមដានសញ្ញាគ្រោះថ្នាក់ដែលត្រូវនាំកូនទៅមន្ទីរពេទ្យ។',
     sourceEn: 'Ministry of Health Cambodia (ក្រសួងសុខាភិបាល)',
     sourceKh: 'ក្រសួងសុខាភិបាល Ministry of Health',
     videoUrl: 'https://youtu.be/sZG-wua_ytE',
@@ -40,9 +40,9 @@ export const VIDEO_GUIDES: VideoGuideItem[] = [
     briefEn: 'Learn why iron/folic acid supplements and routine deworming protect children from chronic anemia and malnutrition.',
     briefKh: 'ស្វែងយល់ពីសារៈសំខាន់នៃការលេបថ្នាំជាតិដែក និងថ្នាំទម្លាក់ព្រូនដើម្បីការពារភាពស្លេកស្លាំង។',
     fullDescriptionEn:
-      'The Ministry of Health explains the vital benefits of iron and folic acid supplementation alongside routine biannual deworming for mothers and young children. This prevents iron-deficiency anemia, stimulates cognitive vitality, and ensures nutrients are fully absorbed by growing bodies.',
+    'The Ministry of Health explains the vital benefits of iron and folic acid supplementation alongside routine biannual deworming for mothers and young children. This prevents iron-deficiency anemia, stimulates cognitive vitality, and ensures nutrients are fully absorbed by growing bodies.',
     fullDescriptionKh:
-      'ក្រសួងសុខាភិបាលពន្យល់ពីសារៈសំខាន់នៃការផ្តល់គ្រាប់ថ្នាំជាតិដែក/អាស៊ីដហ្វូលីក និងការផ្តល់ថ្នាំទម្លាក់ព្រូនជាប្រចាំ ដើម្បីការពារកុមារពីជំងឺខ្វះឈាមក្រហម (ស្លេកស្លាំង) និងជួយឱ្យរាងកាយស្រូបយកជីវជាតិបានល្អ ធំធាត់លូតលាស់រឹងមាំ។',
+    'ក្រសួងសុខាភិបាលពន្យល់ពីសារៈសំខាន់នៃការផ្តល់គ្រាប់ថ្នាំជាតិដែក/អាស៊ីដហ្វូលីក និងការផ្តល់ថ្នាំទម្លាក់ព្រូនជាប្រចាំ ដើម្បីការពារកុមារពីជំងឺខ្វះឈាមក្រហម (ស្លេកស្លាំង) និងជួយឱ្យរាងកាយស្រូបយកជីវជាតិបានល្អ ធំធាត់លូតលាស់រឹងមាំ។',
     sourceEn: 'Ministry of Health Cambodia (ក្រសួងសុខាភិបាល)',
     sourceKh: 'ក្រសួងសុខាភិបាល Ministry of Health',
     videoUrl: 'https://youtu.be/7-i-O1ttrFw',
@@ -108,9 +108,9 @@ export const VIDEO_GUIDES: VideoGuideItem[] = [
     briefEn: 'How to adapt nutritious family table meals into soft, bite-sized portions for children 9 months and older.',
     briefKh: 'វិធីកែច្នៃម្ហូបគ្រួសារជាអាហារទន់ៗ សមស្របសម្រាប់កុមារអាយុ ៩ ខែឡើង។',
     fullDescriptionEn:
-      'Practical guidance for parents on modifying everyday family dishes into safe, nutrient-dense finger foods and mashed meals for toddlers aged 9 months and above, bridging the transition from baby porridge to the family dining table.',
+    'Practical guidance for parents on modifying everyday family dishes into safe, nutrient-dense finger foods and mashed meals for toddlers aged 9 months and above, bridging the transition from baby porridge to the family dining table.',
     fullDescriptionKh:
-      'ណែនាំឪពុកម្តាយពីវិធីកែច្នៃម្ហូបអាហារគ្រួសារធម្មតា យកមកធ្វើជាអាហារបន្ថែមដែលទន់ សុវត្ថិភាព និងមានជីវជាតិសម្រាប់កុមារអាយុចាប់ពី ៩ ខែឡើង ដោយមិនចាំបាច់ស្លបបរដាច់ដោយឡែកឡើយ។',
+    'ណែនាំឪពុកម្តាយពីវិធីកែច្នៃម្ហូបអាហារគ្រួសារធម្មតា យកមកធ្វើជាអាហារបន្ថែមដែលទន់ សុវត្ថិភាព និងមានជីវជាតិសម្រាប់កុមារអាយុចាប់ពី ៩ ខែឡើង ដោយមិនចាំបាច់ស្លបបរដាច់ដោយឡែកឡើយ។',
     sourceEn: 'Ministry of Health Cambodia (ក្រសួងសុខាភិបាល)',
     sourceKh: 'ក្រសួងសុខាភិបាល Ministry of Health',
     videoUrl: 'https://youtu.be/bsRQxa2XT0w',
@@ -125,9 +125,9 @@ export const VIDEO_GUIDES: VideoGuideItem[] = [
     briefEn: 'Causes of pediatric fever (colds, respiratory infections, dengue), safe home care, and warning signs.',
     briefKh: 'មូលហេតុនៃអាការៈក្តៅខ្លួនលើកុមារ ការថែទាំត្រឹមត្រូវ និងសញ្ញាគ្រោះថ្នាក់។',
     fullDescriptionEn:
-      'Explains common causes of childhood fever, from common respiratory infections to seasonal dengue fever. Provides actionable instructions on temperature monitoring, cool damp-cloth sponging, fluid intake, and red-flag symptoms requiring urgent hospital care.',
+    'Explains common causes of childhood fever, from common respiratory infections to seasonal dengue fever. Provides actionable instructions on temperature monitoring, cool damp-cloth sponging, fluid intake, and red-flag symptoms requiring urgent hospital care.',
     fullDescriptionKh:
-      'វីដេអូពន្យល់ពីអាការៈក្តៅខ្លួនលើកុមារតូច ដែលអាចបណ្តាលមកពីការឆ្លងមេរោគផ្លូវដង្ហើម ជំងឺផ្តាសាយ រលាកបំពង់ក ឬជំងឺគ្រុនឈាម។ បង្រៀនពីវិធីជូតខ្លួនបញ្ចុះកម្តៅ ផ្តល់ជាតិទឹក និងសញ្ញាអាសន្នដែលត្រូវបញ្ជូនទៅមន្ទីរពេទ្យជាបន្ទាន់។',
+    'វីដេអូពន្យល់ពីអាការៈក្តៅខ្លួនលើកុមារតូច ដែលអាចបណ្តាលមកពីការឆ្លងមេរោគផ្លូវដង្ហើម ជំងឺផ្តាសាយ រលាកបំពង់ក ឬជំងឺគ្រុនឈាម។ បង្រៀនពីវិធីជូតខ្លួនបញ្ចុះកម្តៅ ផ្តល់ជាតិទឹក និងសញ្ញាអាសន្នដែលត្រូវបញ្ជូនទៅមន្ទីរពេទ្យជាបន្ទាន់។',
     sourceEn: 'Ministry of Health Cambodia (ក្រសួងសុខាភិបាល)',
     sourceKh: 'ក្រសួងសុខាភិបាល Ministry of Health',
     videoUrl: 'https://youtu.be/U3Qau5bqqbQ',
@@ -142,9 +142,9 @@ export const VIDEO_GUIDES: VideoGuideItem[] = [
     briefEn: 'Immediate first aid steps after dog/cat bites or scratches, and life-saving rabies post-exposure vaccines.',
     briefKh: 'វិធីសង្គ្រោះបន្ទាន់ពេលឆ្កែ ឬឆ្មាខាំ/ខ្វាច និងសារៈសំខាន់នៃការចាក់វ៉ាក់សាំងការពារជំងឺឆ្កែឆ្កួត។',
     fullDescriptionEn:
-      'Crucial public health guidance on preventing rabies. Outlines emergency wound washing under running water with soap for at least 15 minutes immediately after any animal bite or scratch, followed by urgent post-exposure prophylaxis (PEP) vaccination.',
+    'Crucial public health guidance on preventing rabies. Outlines emergency wound washing under running water with soap for at least 15 minutes immediately after any animal bite or scratch, followed by urgent post-exposure prophylaxis (PEP) vaccination.',
     fullDescriptionKh:
-      'សារអប់រំដ៏មានសារៈសំខាន់ពីគ្រោះថ្នាក់នៃជំងឺឆ្កែឆ្កួត ដែលបណ្តាលមកពីសត្វឆ្កែ ឬឆ្មាខាំ ឬខ្វាច។ បង្ហាញពីវិធីលាងរបួសភ្លាមៗជាមួយសាប៊ូ និងទឹកហូរយ៉ាងតិច ១៥ នាទី រួចប្រញាប់ទៅចាក់វ៉ាក់សាំងការពារជំងឺឆ្កែឆ្កួតនៅមណ្ឌលសុខភាពជាបន្ទាន់។',
+    'សារអប់រំដ៏មានសារៈសំខាន់ពីគ្រោះថ្នាក់នៃជំងឺឆ្កែឆ្កួត ដែលបណ្តាលមកពីសត្វឆ្កែ ឬឆ្មាខាំ ឬខ្វាច។ បង្ហាញពីវិធីលាងរបួសភ្លាមៗជាមួយសាប៊ូ និងទឹកហូរយ៉ាងតិច ១៥ នាទី រួចប្រញាប់ទៅចាក់វ៉ាក់សាំងការពារជំងឺឆ្កែឆ្កួតនៅមណ្ឌលសុខភាពជាបន្ទាន់។',
     sourceEn: 'Ministry of Health Cambodia (ក្រសួងសុខាភិបាល)',
     sourceKh: 'ក្រសួងសុខាភិបាល Ministry of Health',
     videoUrl: 'https://youtu.be/FNRnA74GiXs',

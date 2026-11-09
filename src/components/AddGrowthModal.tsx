@@ -173,7 +173,7 @@ export const AddGrowthModal: React.FC<AddGrowthModalProps> = ({
           <div className="grid grid-cols-2 gap-2.5">
             <div className="min-w-0">
               <label className="block text-xs font-black text-black mb-1">
-                {isKh ? 'ទម្ងន់ (គីឡូក្រាម) *' : `${t.weightLabel || 'Weight (kg)'} *`}
+                {isKh ? 'ទម្ងន់ (គីឡូក្រាម) *' : `${t.weight || 'Weight'} (kg) *`}
               </label>
               <input
                 type="number"
@@ -188,7 +188,7 @@ export const AddGrowthModal: React.FC<AddGrowthModalProps> = ({
 
             <div className="min-w-0">
               <label className="block text-xs font-black text-black mb-1">
-                {isKh ? 'កម្ពស់ (សង់ទីម៉ែត្រ) *' : `${t.heightLabel || 'Height (cm)'} *`}
+                {isKh ? 'កម្ពស់ (សង់ទីម៉ែត្រ) *' : `${t.height || 'Height'} (cm) *`}
               </label>
               <input
                 type="number"
@@ -204,7 +204,7 @@ export const AddGrowthModal: React.FC<AddGrowthModalProps> = ({
 
           <div>
             <label className="block text-xs font-black text-black mb-1">
-              {isKh ? 'ទំហំក្បាល (សង់ទីម៉ែត្រ) (ស្រេចចិត្ត)' : `${t.headCircumferenceLabel || 'Head Circumference (cm)'} (Optional)`}
+              {isKh ? 'ទំហំក្បាល (សង់ទីម៉ែត្រ) (ស្រេចចិត្ត)' : `${t.headCircumference || 'Head Circumference'} (cm) (Optional)`}
             </label>
             <input
               type="number"
@@ -222,7 +222,7 @@ export const AddGrowthModal: React.FC<AddGrowthModalProps> = ({
               onClick={onClose}
               className="flex-1 py-2.5 px-3 bg-white hover:bg-stone-50 text-black border-2 border-black rounded-2xl font-black text-xs active:translate-y-0.5 transition-all cursor-pointer"
             >
-              {t.cancelAction || 'Cancel'}
+              {t.cancel || 'Cancel'}
             </button>
             <button
               type="submit"
