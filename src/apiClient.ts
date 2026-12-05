@@ -6,7 +6,11 @@
 
 import { Child, DueReminderItem, BotConnectivityStatus, ParentProfile, VaccineDose, GrowthRecord } from './types';
 
-export const API_BASE_URL = (import.meta.env.VITE_API_URL || 'https://koma-backend-xcek.onrender.com').replace(/\/+$/, ''); // strip trailing slash
+export const API_BASE_URL = (
+  import.meta.env.REACT_APP_API_URL ||
+  import.meta.env.VITE_API_URL ||
+  'https://koma-backend-xcek.onrender.com'
+).replace(/\/+$/, ''); // strip trailing slash
 
 export const TELEGRAM_BOT_USERNAME = import.meta.env.VITE_TELEGRAM_BOT_USERNAME || 'koma_login_bot';
 
