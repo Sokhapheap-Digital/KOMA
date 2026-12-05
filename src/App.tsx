@@ -20,7 +20,7 @@ import { EditChildModal } from './components/EditChildModal';
 import { EditParentModal } from './components/EditParentModal';
 import { AddGrowthModal } from './components/AddGrowthModal';
 import { ChangePasswordModal } from './components/ChangePasswordModal';
-import { AddVaccineModal } from './components/AddVaccineModal';
+import { AddVaccineModal } from './components/AddCustomeVaccineModal';
 import { LoginView } from './components/LoginView';
 import { QuickActionsModal } from './components/QuickActionsModal';
 import {
